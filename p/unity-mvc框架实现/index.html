@@ -6,23 +6,43 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-mvc%E6%A1%86%E6%9E%B6%E5%AE%9E%E7%8E%B0/'>
 
-<link rel="stylesheet" href="/scss/style.min.19d9be3f60f2721fb07f6d63c1853bde9d114ebbeffc0f011716547b8fde294a.css"><meta property='og:title' content="Unity MVC框架实现">
+<link rel="stylesheet" href="/scss/style.min.01920ba5c68bf2479477d7e8949bb767b4a83411c650904db3f4a360a6793dc3.css"><meta property='og:title' content="Unity MVC框架实现">
 <meta property='og:description' content="MVC（Model-View-Controller）是一种经典的设计模式，通过将数据、界面、逻辑分离，使代码结构更清晰、更易维护。本文展示在 Unity 中实现 MVC 框架的完整流程。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-mvc%E6%A1%86%E6%9E%B6%E5%AE%9E%E7%8E%B0/'>
 <meta property='og:site_name' content='IBN5100'>
 <meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='设计模式' /><meta property='article:tag' content='MVC' /><meta property='article:published_time' content='2026-07-17T18:20:00&#43;08:00'/><meta property='article:modified_time' content='2026-07-17T18:20:00&#43;08:00'/>
 <meta name="twitter:title" content="Unity MVC框架实现">
-<meta name="twitter:description" content="MVC（Model-View-Controller）是一种经典的设计模式，通过将数据、界面、逻辑分离，使代码结构更清晰、更易维护。本文展示在 Unity 中实现 MVC 框架的完整流程。\n">
-
+<meta name="twitter:description" content="MVC（Model-View-Controller）是一种经典的设计模式，通过将数据、界面、逻辑分离，使代码结构更清晰、更易维护。本文展示在 Unity 中实现 MVC 框架的完整流程。\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
     </head>
     <body class="
     article-page
+    
     ">
     <script>
         (function() {
             const colorSchemeKey = 'StackColorScheme';
             if(!localStorage.getItem(colorSchemeKey)){
-                localStorage.setItem(colorSchemeKey, "auto");
+                localStorage.setItem(colorSchemeKey, "light");
             }
         })();
     </script><script>
@@ -40,113 +60,19 @@
         }
     })();
 </script>
-<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
-    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
-        <span class="hamburger-box">
-            <span class="hamburger-inner"></span>
-        </span>
-    </button>
-
-    <header>
-        
-            
-            <figure class="site-avatar">
-                <a href="/">
-                
-                    
-                    
-                    
-                        
-                        <img src="/img/avatar_hu_93e389bf4708e7c7.png" width="300"
-                            height="300" class="site-logo" loading="lazy" alt="Avatar">
-                    
-                
-                </a>
-                
-                    <span class="emoji">🤔</span>
-                
-            </figure>
-            
-        
-        
-        <div class="site-meta">
-            <h1 class="site-name"><a href="/">IBN5100</a></h1>
-            <h2 class="site-description">记录C#,Unity及.Net相关技术</h2>
-        </div>
-    </header><ol class="menu-social">
-            
-                <li>
-                    <a 
-                        href='https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0'
-                        target="_blank"
-                        title="BiliBili"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg>
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://github.com/kimkitsuragi0571/hugo-main/actions'
-                        target="_blank"
-                        title="GitAction"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg>
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://github.com/CaiJimmy/hugo-theme-stack'
-                        target="_blank"
-                        title="GitHub"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
   <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
 </svg>
 
 
-
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://steamcommunity.com/profiles/76561199047374887/'
-                        target="_blank"
-                        title="Steam"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg>
-                        
-                    </a>
-                </li>
-            
-        </ol><ol class="menu" id="main-menu">
-        
-        
-        
-        <li >
-            <a href='/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <polyline points="5 12 3 12 12 3 21 12 19 12" />
   <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
@@ -154,38 +80,17 @@
 </svg>
 
 
-
-                
-                <span>主页</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/%E7%9B%B8%E5%85%B3/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="7" r="4" />
   <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
 </svg>
 
 
-
-                
-                <span>相关</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/archives/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <rect x="3" y="4" width="18" height="4" rx="2" />
   <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
@@ -193,86 +98,8 @@
 </svg>
 
 
-
-                
-                <span>归档</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/search/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="10" cy="10" r="7" />
-  <line x1="21" y1="21" x2="15" y2="15" />
-</svg>
-
-
-
-                
-                <span>搜索</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/%E9%93%BE%E6%8E%A5/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
-  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
-</svg>
-
-
-
-                
-                <span>链接</span>
-            </a>
-        </li>
-        
-        <li class="menu-bottom-section">
-            <ol class="menu">
-
-                
-                    <li id="dark-mode-toggle">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="8" cy="12" r="2" />
-  <rect x="2" y="6" width="20" height="12" rx="6" />
-</svg>
-
-
-
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="16" cy="12" r="2" />
-  <rect x="2" y="6" width="20" height="12" rx="6" />
-</svg>
-
-
-
-                        <span>暗色模式</span>
-                    </li>
-                
-            </ol>
-        </li>
-    </ol>
-</aside>
-
-    <aside class="sidebar right-sidebar sticky">
-        
-            
-                
-    <section class="widget archives">
-        <div class="widget-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <line x1="5" y1="9" x2="19" y2="9" />
   <line x1="5" y1="15" x2="19" y2="15" />
@@ -281,39 +108,12 @@
 </svg>
 
 
-
-        </div>
-        <h2 class="widget-title section-title">目录</h2>
-        
-        <div class="widget--toc">
-            <nav id="TableOfContents">
-  <ol>
-    <li><a href="#一model层playermodel">一、Model层：PlayerModel</a></li>
-    <li><a href="#二mainpanel主面板的-view-与-controller">二、MainPanel：主面板的 View 与 Controller</a>
-      <ol>
-        <li><a href="#1-mainview">1. MainView</a></li>
-        <li><a href="#2-maincontroller">2. MainController</a></li>
-      </ol>
-    </li>
-    <li><a href="#三rolepanel角色面板的-view-与-controller">三、RolePanel：角色面板的 View 与 Controller</a>
-      <ol>
-        <li><a href="#1-roleview">1. RoleView</a></li>
-        <li><a href="#2-rolecontroller">2. RoleController</a></li>
-      </ol>
-    </li>
-    <li><a href="#四测试入口mvctest">四、测试入口：MVCTest</a></li>
-    <li><a href="#五mvc-数据流向总结">五、MVC 数据流向总结</a></li>
-  </ol>
-</nav>
-        </div>
-    </section>
-
-            
-        
-    </aside>
-
-
-            <main class="main full-width">
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
     <article class="main-article">
     <header class="article-header">
 
@@ -399,652 +199,318 @@
 ></p>
 <h2 id="一model层playermodel">一、Model层：PlayerModel
 </h2><p>Model 层主要负责存储和管理数据，不依赖 MonoBehaviour。这里使用单例模式保证数据唯一性，并通过事件机制通知外部更新。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span><span class="lnt">24
-</span><span class="lnt">25
-</span><span class="lnt">26
-</span><span class="lnt">27
-</span><span class="lnt">28
-</span><span class="lnt">29
-</span><span class="lnt">30
-</span><span class="lnt">31
-</span><span class="lnt">32
-</span><span class="lnt">33
-</span><span class="lnt">34
-</span><span class="lnt">35
-</span><span class="lnt">36
-</span><span class="lnt">37
-</span><span class="lnt">38
-</span><span class="lnt">39
-</span><span class="lnt">40
-</span><span class="lnt">41
-</span><span class="lnt">42
-</span><span class="lnt">43
-</span><span class="lnt">44
-</span><span class="lnt">45
-</span><span class="lnt">46
-</span><span class="lnt">47
-</span><span class="lnt">48
-</span><span class="lnt">49
-</span><span class="lnt">50
-</span><span class="lnt">51
-</span><span class="lnt">52
-</span><span class="lnt">53
-</span><span class="lnt">54
-</span><span class="lnt">55
-</span><span class="lnt">56
-</span><span class="lnt">57
-</span><span class="lnt">58
-</span><span class="lnt">59
-</span><span class="lnt">60
-</span><span class="lnt">61
-</span><span class="lnt">62
-</span><span class="lnt">63
-</span><span class="lnt">64
-</span><span class="lnt">65
-</span><span class="lnt">66
-</span><span class="lnt">67
-</span><span class="lnt">68
-</span><span class="lnt">69
-</span><span class="lnt">70
-</span><span class="lnt">71
-</span><span class="lnt">72
-</span><span class="lnt">73
-</span><span class="lnt">74
-</span><span class="lnt">75
-</span><span class="lnt">76
-</span><span class="lnt">77
-</span><span class="lnt">78
-</span><span class="lnt">79
-</span><span class="lnt">80
-</span><span class="lnt">81
-</span><span class="lnt">82
-</span><span class="lnt">83
-</span><span class="lnt">84
-</span><span class="lnt">85
-</span><span class="lnt">86
-</span><span class="lnt">87
-</span><span class="lnt">88
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.Events</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//主要存储数据,不需要继承Mono</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">PlayerModel</span> 
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//数据类具有唯一性,这里直接做成单例</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kd">static</span> <span class="n">PlayerModel</span> <span class="n">instance</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">static</span> <span class="n">PlayerModel</span> <span class="n">Instance</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">get</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">            <span class="p">{</span>
-</span></span><span class="line"><span class="cl">                <span class="n">instance</span> <span class="p">=</span> <span class="k">new</span> <span class="n">PlayerModel</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">                <span class="n">Instance</span><span class="p">.</span><span class="n">Init</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">            <span class="p">}</span>   
-</span></span><span class="line"><span class="cl">            <span class="k">return</span> <span class="n">instance</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="c1">//数据内容</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kt">string</span> <span class="n">playerName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kt">int</span> <span class="n">lev</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kt">int</span> <span class="n">atk</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//事件用于Model通知外部数据更新,而非直接获取外部面板</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">event</span> <span class="n">UnityAction</span><span class="p">&lt;</span><span class="n">PlayerModel</span><span class="p">&gt;</span> <span class="n">updateEvent</span><span class="p">;</span> 
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="c1">//每个变量都制作public属性方便外部访问</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">PlayerName</span> <span class="p">=&gt;</span> <span class="n">playerName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">Level</span> <span class="p">=&gt;</span> <span class="n">lev</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">Atk</span> <span class="p">=&gt;</span> <span class="n">atk</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="c1">//初始化(和直接略过的一样使用PlayerPrefs)</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">Init</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//查看项目注册表Key数值,默认为JOJO</span>
-</span></span><span class="line"><span class="cl">        <span class="n">playerName</span> <span class="p">=</span> <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="s">&#34;PlayerName&#34;</span><span class="p">,</span><span class="s">&#34;JOJO&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">lev</span> <span class="p">=</span> <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">GetInt</span><span class="p">(</span><span class="s">&#34;PlayerLev&#34;</span><span class="p">,</span> <span class="m">1</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">atk</span> <span class="p">=</span> <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">GetInt</span><span class="p">(</span><span class="s">&#34;PlayerAtk&#34;</span><span class="p">,</span> <span class="m">20</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="c1">//更新</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">LevUp</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//升级 改变内容</span>
-</span></span><span class="line"><span class="cl">        <span class="n">lev</span> <span class="p">+=</span> <span class="m">1</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="n">atk</span> <span class="p">+=</span> <span class="n">lev</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//改变后自动调用保存方法</span>
-</span></span><span class="line"><span class="cl">        <span class="n">SaveData</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//当 Model 层的数据发生变化时，自动通知所有需要刷新界面的 UI 组件</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//UI只需要注册事件,不需要让这个Model层获取组件</span>
-</span></span><span class="line"><span class="cl">        <span class="n">UpdateInfo</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="c1">//保存方法</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">void</span> <span class="n">SaveData</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">SetInt</span><span class="p">(</span><span class="s">&#34;PlayerLev&#34;</span><span class="p">,</span> <span class="n">lev</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">SetInt</span><span class="p">(</span><span class="s">&#34;PlayerAtk&#34;</span><span class="p">,</span> <span class="n">atk</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="c1">//增减事件监听的方法,外部传入有PlayerModel类型作为参数的方法</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//想要传入方法作为参数,肯定只能用委托啊笨</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">AddEvent</span><span class="p">(</span><span class="n">UnityAction</span><span class="p">&lt;</span><span class="n">PlayerModel</span><span class="p">&gt;</span> <span class="n">action</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">updateEvent</span> <span class="p">+=</span> <span class="n">action</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">RemoveEvent</span><span class="p">(</span><span class="n">UnityAction</span><span class="p">&lt;</span><span class="n">PlayerModel</span><span class="p">&gt;</span> <span class="n">action</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">updateEvent</span> <span class="p">-=</span> <span class="n">action</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="c1">//通知外部更新数据的方法</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">updateEvent</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//PlayerModel的唯一实例Instance作为参数传入已经加入事件订阅的方法中</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//这些方法内部写明提取Instance的哪些属性就可以了</span>
-</span></span><span class="line"><span class="cl">            <span class="n">updateEvent</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><hr>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.Events</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="c1">//主要存储数据,不需要继承Mono</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">PlayerModel</span> 
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="c1">//数据类具有唯一性,这里直接做成单例</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="kd">private</span> <span class="kd">static</span> <span class="n">PlayerModel</span> <span class="n">instance</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    <span class="kd">public</span> <span class="kd">static</span> <span class="n">PlayerModel</span> <span class="n">Instance</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">        <span class="k">get</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">                <span class="n">instance</span> <span class="p">=</span> <span class="k">new</span> <span class="n">PlayerModel</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">                <span class="n">Instance</span><span class="p">.</span><span class="n">Init</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">            <span class="p">}</span>   
+</span></span><span class="line"><span class="ln">21</span><span class="cl">            <span class="k">return</span> <span class="n">instance</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">    
+</span></span><span class="line"><span class="ln">25</span><span class="cl">    <span class="c1">//数据内容</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">    <span class="kd">private</span> <span class="kt">string</span> <span class="n">playerName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">    <span class="kd">private</span> <span class="kt">int</span> <span class="n">lev</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">    <span class="kd">private</span> <span class="kt">int</span> <span class="n">atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">    <span class="c1">//事件用于Model通知外部数据更新,而非直接获取外部面板</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">    <span class="kd">private</span> <span class="k">event</span> <span class="n">UnityAction</span><span class="p">&lt;</span><span class="n">PlayerModel</span><span class="p">&gt;</span> <span class="n">updateEvent</span><span class="p">;</span> 
+</span></span><span class="line"><span class="ln">31</span><span class="cl">    
+</span></span><span class="line"><span class="ln">32</span><span class="cl">    <span class="c1">//每个变量都制作public属性方便外部访问</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">PlayerName</span> <span class="p">=&gt;</span> <span class="n">playerName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">34</span><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">Level</span> <span class="p">=&gt;</span> <span class="n">lev</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">35</span><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">Atk</span> <span class="p">=&gt;</span> <span class="n">atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">36</span><span class="cl">
+</span></span><span class="line"><span class="ln">37</span><span class="cl">    <span class="c1">//初始化(和直接略过的一样使用PlayerPrefs)</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">Init</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">39</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">40</span><span class="cl">        <span class="c1">//查看项目注册表Key数值,默认为JOJO</span>
+</span></span><span class="line"><span class="ln">41</span><span class="cl">        <span class="n">playerName</span> <span class="p">=</span> <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="s">&#34;PlayerName&#34;</span><span class="p">,</span><span class="s">&#34;JOJO&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">42</span><span class="cl">        <span class="n">lev</span> <span class="p">=</span> <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">GetInt</span><span class="p">(</span><span class="s">&#34;PlayerLev&#34;</span><span class="p">,</span> <span class="m">1</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">        <span class="n">atk</span> <span class="p">=</span> <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">GetInt</span><span class="p">(</span><span class="s">&#34;PlayerAtk&#34;</span><span class="p">,</span> <span class="m">20</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">44</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">    
+</span></span><span class="line"><span class="ln">46</span><span class="cl">    <span class="c1">//更新</span>
+</span></span><span class="line"><span class="ln">47</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">LevUp</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">48</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">49</span><span class="cl">        <span class="c1">//升级 改变内容</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">        <span class="n">lev</span> <span class="p">+=</span> <span class="m">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">51</span><span class="cl">        <span class="n">atk</span> <span class="p">+=</span> <span class="n">lev</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">52</span><span class="cl">        <span class="c1">//改变后自动调用保存方法</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl">        <span class="n">SaveData</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">54</span><span class="cl">        <span class="c1">//当 Model 层的数据发生变化时，自动通知所有需要刷新界面的 UI 组件</span>
+</span></span><span class="line"><span class="ln">55</span><span class="cl">        <span class="c1">//UI只需要注册事件,不需要让这个Model层获取组件</span>
+</span></span><span class="line"><span class="ln">56</span><span class="cl">        <span class="n">UpdateInfo</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">57</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">58</span><span class="cl">    
+</span></span><span class="line"><span class="ln">59</span><span class="cl">    <span class="c1">//保存方法</span>
+</span></span><span class="line"><span class="ln">60</span><span class="cl">    <span class="kd">private</span> <span class="k">void</span> <span class="n">SaveData</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">61</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">62</span><span class="cl">        <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">SetInt</span><span class="p">(</span><span class="s">&#34;PlayerLev&#34;</span><span class="p">,</span> <span class="n">lev</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">63</span><span class="cl">        <span class="n">PlayerPrefs</span><span class="p">.</span><span class="n">SetInt</span><span class="p">(</span><span class="s">&#34;PlayerAtk&#34;</span><span class="p">,</span> <span class="n">atk</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">64</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">65</span><span class="cl">    
+</span></span><span class="line"><span class="ln">66</span><span class="cl">    <span class="c1">//增减事件监听的方法,外部传入有PlayerModel类型作为参数的方法</span>
+</span></span><span class="line"><span class="ln">67</span><span class="cl">    <span class="c1">//想要传入方法作为参数,肯定只能用委托啊笨</span>
+</span></span><span class="line"><span class="ln">68</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">AddEvent</span><span class="p">(</span><span class="n">UnityAction</span><span class="p">&lt;</span><span class="n">PlayerModel</span><span class="p">&gt;</span> <span class="n">action</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">69</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">70</span><span class="cl">        <span class="n">updateEvent</span> <span class="p">+=</span> <span class="n">action</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">71</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">72</span><span class="cl">    
+</span></span><span class="line"><span class="ln">73</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">RemoveEvent</span><span class="p">(</span><span class="n">UnityAction</span><span class="p">&lt;</span><span class="n">PlayerModel</span><span class="p">&gt;</span> <span class="n">action</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">74</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">75</span><span class="cl">        <span class="n">updateEvent</span> <span class="p">-=</span> <span class="n">action</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">76</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">77</span><span class="cl">
+</span></span><span class="line"><span class="ln">78</span><span class="cl">    <span class="c1">//通知外部更新数据的方法</span>
+</span></span><span class="line"><span class="ln">79</span><span class="cl">    <span class="kd">private</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">80</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">81</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">updateEvent</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">82</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">83</span><span class="cl">            <span class="c1">//PlayerModel的唯一实例Instance作为参数传入已经加入事件订阅的方法中</span>
+</span></span><span class="line"><span class="ln">84</span><span class="cl">            <span class="c1">//这些方法内部写明提取Instance的哪些属性就可以了</span>
+</span></span><span class="line"><span class="ln">85</span><span class="cl">            <span class="n">updateEvent</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">(</span><span class="k">this</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">86</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">87</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">88</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
 <h2 id="二mainpanel主面板的-view-与-controller">二、MainPanel：主面板的 View 与 Controller
 </h2><h3 id="1-mainview">1. MainView
 </h3><p>View 层只负责获取控件和提供更新界面的方法，不处理任何业务逻辑。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span><span class="lnt">24
-</span><span class="lnt">25
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.UI</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//这个是针对MainPanel面板</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">MainView</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">  <span class="c1">//1.获取控件(挂载后关联控件)</span>
-</span></span><span class="line"><span class="cl">  <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnRole</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">  <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnSill</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">  
-</span></span><span class="line"><span class="cl">  <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">  <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtLev</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">  <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtPower</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">  <span class="c1">//2.提供面板更新的方法给外部(外部调用UpdateInfo方法就可以修改类中数据了)</span>
-</span></span><span class="line"><span class="cl">  <span class="c1">//数据更新:这里传入PlayerModel中的最新数据,赋值到View</span>
-</span></span><span class="line"><span class="cl">  <span class="c1">//同样只是和PlayerModel中的UpdateInfo同名</span>
-</span></span><span class="line"><span class="cl">  <span class="kd">public</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">  <span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="n">txtName</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">PlayerName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="n">txtLev</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">Level</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">    <span class="n">txtPower</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">Atk</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">  <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="2-maincontroller">2. MainController
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.UI</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="c1">//这个是针对MainPanel面板</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">MainView</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">  <span class="c1">//1.获取控件(挂载后关联控件)</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">  <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnRole</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">  <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnSill</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">  
+</span></span><span class="line"><span class="ln">13</span><span class="cl">  <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">  <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtLev</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">  <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtPower</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">  <span class="c1">//2.提供面板更新的方法给外部(外部调用UpdateInfo方法就可以修改类中数据了)</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">  <span class="c1">//数据更新:这里传入PlayerModel中的最新数据,赋值到View</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">  <span class="c1">//同样只是和PlayerModel中的UpdateInfo同名</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">  <span class="kd">public</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">  <span class="p">{</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">    <span class="n">txtName</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">PlayerName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">    <span class="n">txtLev</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">Level</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">    <span class="n">txtPower</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">Atk</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="2-maincontroller">2. MainController
 </h3><p>Controller 层负责界面的显隐、按钮事件绑定，以及接收 Model 数据并转发给 View。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span><span class="lnt">24
-</span><span class="lnt">25
-</span><span class="lnt">26
-</span><span class="lnt">27
-</span><span class="lnt">28
-</span><span class="lnt">29
-</span><span class="lnt">30
-</span><span class="lnt">31
-</span><span class="lnt">32
-</span><span class="lnt">33
-</span><span class="lnt">34
-</span><span class="lnt">35
-</span><span class="lnt">36
-</span><span class="lnt">37
-</span><span class="lnt">38
-</span><span class="lnt">39
-</span><span class="lnt">40
-</span><span class="lnt">41
-</span><span class="lnt">42
-</span><span class="lnt">43
-</span><span class="lnt">44
-</span><span class="lnt">45
-</span><span class="lnt">46
-</span><span class="lnt">47
-</span><span class="lnt">48
-</span><span class="lnt">49
-</span><span class="lnt">50
-</span><span class="lnt">51
-</span><span class="lnt">52
-</span><span class="lnt">53
-</span><span class="lnt">54
-</span><span class="lnt">55
-</span><span class="lnt">56
-</span><span class="lnt">57
-</span><span class="lnt">58
-</span><span class="lnt">59
-</span><span class="lnt">60
-</span><span class="lnt">61
-</span><span class="lnt">62
-</span><span class="lnt">63
-</span><span class="lnt">64
-</span><span class="lnt">65
-</span><span class="lnt">66
-</span><span class="lnt">67
-</span><span class="lnt">68
-</span><span class="lnt">69
-</span><span class="lnt">70
-</span><span class="lnt">71
-</span><span class="lnt">72
-</span><span class="lnt">73
-</span><span class="lnt">74
-</span><span class="lnt">75
-</span><span class="lnt">76
-</span><span class="lnt">77
-</span><span class="lnt">78
-</span><span class="lnt">79
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">Unity.VisualScripting</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//挂载到MainPanel上</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">MainController</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">   <span class="c1">//获取View脚本</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="n">MainView</span> <span class="n">mainView</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">   
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="kd">static</span> <span class="n">MainController</span> <span class="n">instance</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">   <span class="kd">public</span> <span class="kd">static</span> <span class="n">MainController</span> <span class="n">Instance</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="k">get</span>
-</span></span><span class="line"><span class="cl">      <span class="p">{</span>
-</span></span><span class="line"><span class="cl">         <span class="k">return</span> <span class="n">instance</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">      <span class="p">}</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">   <span class="c1">//1.界面的显隐</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">ShowView</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">      <span class="p">{</span>
-</span></span><span class="line"><span class="cl">         <span class="c1">//实例化面板对象</span>
-</span></span><span class="line"><span class="cl">         <span class="n">GameObject</span> <span class="n">res</span> <span class="p">=</span> <span class="n">Resources</span><span class="p">.</span><span class="n">Load</span><span class="p">&lt;</span><span class="n">GameObject</span><span class="p">&gt;(</span><span class="s">&#34;UI/MainPanel&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">         <span class="n">GameObject</span> <span class="n">obj</span> <span class="p">=</span> <span class="n">Instantiate</span><span class="p">(</span><span class="n">res</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">         <span class="c1">//设置它的父对象 为Canvas</span>
-</span></span><span class="line"><span class="cl">         <span class="n">obj</span><span class="p">.</span><span class="n">transform</span><span class="p">.</span><span class="n">SetParent</span><span class="p">(</span><span class="n">GameObject</span><span class="p">.</span><span class="n">Find</span><span class="p">(</span><span class="s">&#34;Canvas&#34;</span><span class="p">).</span><span class="n">transform</span><span class="p">,</span> <span class="kc">false</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">         <span class="n">instance</span> <span class="p">=</span> <span class="n">obj</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">MainController</span><span class="p">&gt;();</span>
-</span></span><span class="line"><span class="cl">      <span class="p">}</span>
-</span></span><span class="line"><span class="cl">      <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">   <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">HideView</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">      <span class="p">{</span>
-</span></span><span class="line"><span class="cl">         <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">      <span class="p">}</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">   <span class="c1">//当调用ShowView-&gt;激活instance-&gt;Start周期函数自动调用</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="c1">//获取挂载在同一个对象上的view脚本,赋值给mainView</span>
-</span></span><span class="line"><span class="cl">      <span class="n">mainView</span> <span class="p">=</span> <span class="k">this</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">MainView</span><span class="p">&gt;();</span>
-</span></span><span class="line"><span class="cl">      <span class="c1">//第一次界面更新,主动将Model数据传给View,而不是等事件通知(保证面板有初始值)</span>
-</span></span><span class="line"><span class="cl">      <span class="n">mainView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">      <span class="c1">//为btnRole添加监听,点击显示Role面板</span>
-</span></span><span class="line"><span class="cl">      <span class="n">mainView</span><span class="p">.</span><span class="n">btnRole</span><span class="p">.</span><span class="n">onClick</span><span class="p">.</span><span class="n">AddListener</span><span class="p">(</span><span class="n">ClickRoleBtn</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">      <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">AddEvent</span><span class="p">(</span><span class="n">UpdateInfo</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">   <span class="c1">//点击按钮显示角色面板</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">ClickRoleBtn</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="n">RoleController</span><span class="p">.</span><span class="n">ShowView</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl">   
-</span></span><span class="line"><span class="cl">   <span class="c1">//收到PlayerModel传来的数据包,如果mainView不为空,则将其传入View面板更新</span>
-</span></span><span class="line"><span class="cl">   <span class="c1">//和PlayerInfo中的方法同名没有啥实际作用,只是为了代码简单</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="k">if</span> <span class="p">(</span><span class="n">mainView</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">      <span class="p">{</span>
-</span></span><span class="line"><span class="cl">         <span class="n">mainView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">player</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">      <span class="p">}</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">OnDestroy</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">   <span class="p">{</span>
-</span></span><span class="line"><span class="cl">      <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">RemoveEvent</span><span class="p">(</span><span class="n">UpdateInfo</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">   <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><hr>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">Unity.VisualScripting</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="c1">//挂载到MainPanel上</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">MainController</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">   <span class="c1">//获取View脚本</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">   <span class="kd">private</span> <span class="n">MainView</span> <span class="n">mainView</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">   
+</span></span><span class="line"><span class="ln">13</span><span class="cl">   <span class="kd">private</span> <span class="kd">static</span> <span class="n">MainController</span> <span class="n">instance</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">
+</span></span><span class="line"><span class="ln">15</span><span class="cl">   <span class="kd">public</span> <span class="kd">static</span> <span class="n">MainController</span> <span class="n">Instance</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">      <span class="k">get</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">      <span class="p">{</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">         <span class="k">return</span> <span class="n">instance</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">      <span class="p">}</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">
+</span></span><span class="line"><span class="ln">23</span><span class="cl">   <span class="c1">//1.界面的显隐</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">   <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">ShowView</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">      <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">      <span class="p">{</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">         <span class="c1">//实例化面板对象</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">         <span class="n">GameObject</span> <span class="n">res</span> <span class="p">=</span> <span class="n">Resources</span><span class="p">.</span><span class="n">Load</span><span class="p">&lt;</span><span class="n">GameObject</span><span class="p">&gt;(</span><span class="s">&#34;UI/MainPanel&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">         <span class="n">GameObject</span> <span class="n">obj</span> <span class="p">=</span> <span class="n">Instantiate</span><span class="p">(</span><span class="n">res</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">31</span><span class="cl">         <span class="c1">//设置它的父对象 为Canvas</span>
+</span></span><span class="line"><span class="ln">32</span><span class="cl">         <span class="n">obj</span><span class="p">.</span><span class="n">transform</span><span class="p">.</span><span class="n">SetParent</span><span class="p">(</span><span class="n">GameObject</span><span class="p">.</span><span class="n">Find</span><span class="p">(</span><span class="s">&#34;Canvas&#34;</span><span class="p">).</span><span class="n">transform</span><span class="p">,</span> <span class="kc">false</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl">
+</span></span><span class="line"><span class="ln">34</span><span class="cl">         <span class="n">instance</span> <span class="p">=</span> <span class="n">obj</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">MainController</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">35</span><span class="cl">      <span class="p">}</span>
+</span></span><span class="line"><span class="ln">36</span><span class="cl">      <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">37</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">
+</span></span><span class="line"><span class="ln">39</span><span class="cl">   <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">HideView</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">40</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">41</span><span class="cl">      <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">42</span><span class="cl">      <span class="p">{</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">         <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">44</span><span class="cl">      <span class="p">}</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">46</span><span class="cl">
+</span></span><span class="line"><span class="ln">47</span><span class="cl">   <span class="c1">//当调用ShowView-&gt;激活instance-&gt;Start周期函数自动调用</span>
+</span></span><span class="line"><span class="ln">48</span><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">49</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">      <span class="c1">//获取挂载在同一个对象上的view脚本,赋值给mainView</span>
+</span></span><span class="line"><span class="ln">51</span><span class="cl">      <span class="n">mainView</span> <span class="p">=</span> <span class="k">this</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">MainView</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">52</span><span class="cl">      <span class="c1">//第一次界面更新,主动将Model数据传给View,而不是等事件通知(保证面板有初始值)</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl">      <span class="n">mainView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">54</span><span class="cl">      <span class="c1">//为btnRole添加监听,点击显示Role面板</span>
+</span></span><span class="line"><span class="ln">55</span><span class="cl">      <span class="n">mainView</span><span class="p">.</span><span class="n">btnRole</span><span class="p">.</span><span class="n">onClick</span><span class="p">.</span><span class="n">AddListener</span><span class="p">(</span><span class="n">ClickRoleBtn</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">56</span><span class="cl">      <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">AddEvent</span><span class="p">(</span><span class="n">UpdateInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">57</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">58</span><span class="cl">
+</span></span><span class="line"><span class="ln">59</span><span class="cl">   <span class="c1">//点击按钮显示角色面板</span>
+</span></span><span class="line"><span class="ln">60</span><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">ClickRoleBtn</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">61</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">62</span><span class="cl">      <span class="n">RoleController</span><span class="p">.</span><span class="n">ShowView</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">63</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">64</span><span class="cl">   
+</span></span><span class="line"><span class="ln">65</span><span class="cl">   <span class="c1">//收到PlayerModel传来的数据包,如果mainView不为空,则将其传入View面板更新</span>
+</span></span><span class="line"><span class="ln">66</span><span class="cl">   <span class="c1">//和PlayerInfo中的方法同名没有啥实际作用,只是为了代码简单</span>
+</span></span><span class="line"><span class="ln">67</span><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">68</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">69</span><span class="cl">      <span class="k">if</span> <span class="p">(</span><span class="n">mainView</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">70</span><span class="cl">      <span class="p">{</span>
+</span></span><span class="line"><span class="ln">71</span><span class="cl">         <span class="n">mainView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">player</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">72</span><span class="cl">      <span class="p">}</span>
+</span></span><span class="line"><span class="ln">73</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">74</span><span class="cl">
+</span></span><span class="line"><span class="ln">75</span><span class="cl">   <span class="kd">private</span> <span class="k">void</span> <span class="n">OnDestroy</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">76</span><span class="cl">   <span class="p">{</span>
+</span></span><span class="line"><span class="ln">77</span><span class="cl">      <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">RemoveEvent</span><span class="p">(</span><span class="n">UpdateInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">78</span><span class="cl">   <span class="p">}</span>
+</span></span><span class="line"><span class="ln">79</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
 <h2 id="三rolepanel角色面板的-view-与-controller">三、RolePanel：角色面板的 View 与 Controller
 </h2><h3 id="1-roleview">1. RoleView
-</h3><div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.UI</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//针对RolePanel面板的方法(需要挂载到物体上,所以还是要继承Mono的)</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">RoleView</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnLevelUp</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnClose</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtLev</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">txtLev</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">Level</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="2-rolecontroller">2. RoleController
-</h3><div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span><span class="lnt">24
-</span><span class="lnt">25
-</span><span class="lnt">26
-</span><span class="lnt">27
-</span><span class="lnt">28
-</span><span class="lnt">29
-</span><span class="lnt">30
-</span><span class="lnt">31
-</span><span class="lnt">32
-</span><span class="lnt">33
-</span><span class="lnt">34
-</span><span class="lnt">35
-</span><span class="lnt">36
-</span><span class="lnt">37
-</span><span class="lnt">38
-</span><span class="lnt">39
-</span><span class="lnt">40
-</span><span class="lnt">41
-</span><span class="lnt">42
-</span><span class="lnt">43
-</span><span class="lnt">44
-</span><span class="lnt">45
-</span><span class="lnt">46
-</span><span class="lnt">47
-</span><span class="lnt">48
-</span><span class="lnt">49
-</span><span class="lnt">50
-</span><span class="lnt">51
-</span><span class="lnt">52
-</span><span class="lnt">53
-</span><span class="lnt">54
-</span><span class="lnt">55
-</span><span class="lnt">56
-</span><span class="lnt">57
-</span><span class="lnt">58
-</span><span class="lnt">59
-</span><span class="lnt">60
-</span><span class="lnt">61
-</span><span class="lnt">62
-</span><span class="lnt">63
-</span><span class="lnt">64
-</span><span class="lnt">65
-</span><span class="lnt">66
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.UI</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">RoleController</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">RoleView</span> <span class="n">roleView</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kd">static</span> <span class="n">RoleController</span> <span class="n">instance</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kd">static</span> <span class="n">RoleController</span> <span class="n">Controller</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">get</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">                <span class="k">return</span>  <span class="n">instance</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">       <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">ShowView</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">       <span class="p">{</span>
-</span></span><span class="line"><span class="cl">          <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">          <span class="p">{</span>
-</span></span><span class="line"><span class="cl">             <span class="n">GameObject</span> <span class="n">res</span> <span class="p">=</span> <span class="n">Resources</span><span class="p">.</span><span class="n">Load</span><span class="p">&lt;</span><span class="n">GameObject</span><span class="p">&gt;(</span><span class="s">&#34;UI/RolePanel&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">             <span class="n">GameObject</span> <span class="n">obj</span> <span class="p">=</span> <span class="n">Instantiate</span><span class="p">(</span><span class="n">res</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">             <span class="n">obj</span><span class="p">.</span><span class="n">transform</span><span class="p">.</span><span class="n">SetParent</span><span class="p">(</span><span class="n">GameObject</span><span class="p">.</span><span class="n">Find</span><span class="p">(</span><span class="s">&#34;Canvas&#34;</span><span class="p">).</span><span class="n">transform</span><span class="p">,</span> <span class="kc">false</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">             <span class="n">instance</span> <span class="p">=</span> <span class="n">obj</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">RoleController</span><span class="p">&gt;();</span>
-</span></span><span class="line"><span class="cl">          <span class="p">}</span>
-</span></span><span class="line"><span class="cl">          <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">       <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">       <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">HideView</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">       <span class="p">{</span>
-</span></span><span class="line"><span class="cl">          <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">          <span class="p">{</span>
-</span></span><span class="line"><span class="cl">             <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">          <span class="p">}</span>
-</span></span><span class="line"><span class="cl">       <span class="p">}</span>
-</span></span><span class="line"><span class="cl">       
-</span></span><span class="line"><span class="cl">       <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">       <span class="p">{</span>
-</span></span><span class="line"><span class="cl">          <span class="n">roleView</span> <span class="p">=</span> <span class="k">this</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">RoleView</span><span class="p">&gt;();</span>
-</span></span><span class="line"><span class="cl">          <span class="n">roleView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">          <span class="n">roleView</span><span class="p">.</span><span class="n">btnClose</span><span class="p">.</span><span class="n">onClick</span><span class="p">.</span><span class="n">AddListener</span><span class="p">(</span><span class="n">ClickCloseBtn</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">          <span class="n">roleView</span><span class="p">.</span><span class="n">btnLevelUp</span><span class="p">.</span><span class="n">onClick</span><span class="p">.</span><span class="n">AddListener</span><span class="p">(</span><span class="n">ClickLevUpBtn</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">          <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">AddEvent</span><span class="p">(</span><span class="n">UpdateInfo</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">       <span class="p">}</span>
-</span></span><span class="line"><span class="cl">       
-</span></span><span class="line"><span class="cl">       <span class="kd">private</span> <span class="k">void</span> <span class="n">ClickCloseBtn</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">       <span class="p">{</span>
-</span></span><span class="line"><span class="cl">         <span class="n">HideView</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">       <span class="p">}</span>
-</span></span><span class="line"><span class="cl">       
-</span></span><span class="line"><span class="cl">       <span class="kd">private</span> <span class="k">void</span> <span class="n">ClickLevUpBtn</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">       <span class="p">{</span>
-</span></span><span class="line"><span class="cl">         <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">LevUp</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">       <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">       <span class="kd">private</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">       <span class="p">{</span>
-</span></span><span class="line"><span class="cl">          <span class="k">if</span><span class="p">(</span><span class="n">roleView</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">          <span class="p">{</span>
-</span></span><span class="line"><span class="cl">             <span class="n">roleView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">player</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">          <span class="p">}</span>
-</span></span><span class="line"><span class="cl">       <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><hr>
+</h3><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.UI</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="c1">//针对RolePanel面板的方法(需要挂载到物体上,所以还是要继承Mono的)</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">RoleView</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnLevelUp</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="kd">public</span> <span class="n">Button</span> <span class="n">btnClose</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">    <span class="kd">public</span> <span class="n">Text</span> <span class="n">txtLev</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">
+</span></span><span class="line"><span class="ln">13</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">        <span class="n">txtLev</span><span class="p">.</span><span class="n">text</span> <span class="p">=</span> <span class="n">player</span><span class="p">.</span><span class="n">Level</span><span class="p">.</span><span class="n">ToString</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="2-rolecontroller">2. RoleController
+</h3><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.UI</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">RoleController</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">    <span class="kd">private</span> <span class="n">RoleView</span> <span class="n">roleView</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="kd">private</span> <span class="kd">static</span> <span class="n">RoleController</span> <span class="n">instance</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">
+</span></span><span class="line"><span class="ln">11</span><span class="cl">    <span class="kd">public</span> <span class="kd">static</span> <span class="n">RoleController</span> <span class="n">Controller</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">        <span class="k">get</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">                <span class="k">return</span>  <span class="n">instance</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">    
+</span></span><span class="line"><span class="ln">19</span><span class="cl">       <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">ShowView</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">       <span class="p">{</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">          <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">          <span class="p">{</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">             <span class="n">GameObject</span> <span class="n">res</span> <span class="p">=</span> <span class="n">Resources</span><span class="p">.</span><span class="n">Load</span><span class="p">&lt;</span><span class="n">GameObject</span><span class="p">&gt;(</span><span class="s">&#34;UI/RolePanel&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">             <span class="n">GameObject</span> <span class="n">obj</span> <span class="p">=</span> <span class="n">Instantiate</span><span class="p">(</span><span class="n">res</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl">             <span class="n">obj</span><span class="p">.</span><span class="n">transform</span><span class="p">.</span><span class="n">SetParent</span><span class="p">(</span><span class="n">GameObject</span><span class="p">.</span><span class="n">Find</span><span class="p">(</span><span class="s">&#34;Canvas&#34;</span><span class="p">).</span><span class="n">transform</span><span class="p">,</span> <span class="kc">false</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">    
+</span></span><span class="line"><span class="ln">27</span><span class="cl">             <span class="n">instance</span> <span class="p">=</span> <span class="n">obj</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">RoleController</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">          <span class="p">}</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">          <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">true</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">       <span class="p">}</span>
+</span></span><span class="line"><span class="ln">31</span><span class="cl">    
+</span></span><span class="line"><span class="ln">32</span><span class="cl">       <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">HideView</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl">       <span class="p">{</span>
+</span></span><span class="line"><span class="ln">34</span><span class="cl">          <span class="k">if</span> <span class="p">(</span><span class="n">instance</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">35</span><span class="cl">          <span class="p">{</span>
+</span></span><span class="line"><span class="ln">36</span><span class="cl">             <span class="n">instance</span><span class="p">.</span><span class="n">gameObject</span><span class="p">.</span><span class="n">SetActive</span><span class="p">(</span><span class="kc">false</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">37</span><span class="cl">          <span class="p">}</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">       <span class="p">}</span>
+</span></span><span class="line"><span class="ln">39</span><span class="cl">       
+</span></span><span class="line"><span class="ln">40</span><span class="cl">       <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">41</span><span class="cl">       <span class="p">{</span>
+</span></span><span class="line"><span class="ln">42</span><span class="cl">          <span class="n">roleView</span> <span class="p">=</span> <span class="k">this</span><span class="p">.</span><span class="n">GetComponent</span><span class="p">&lt;</span><span class="n">RoleView</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">          <span class="n">roleView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">44</span><span class="cl">          <span class="n">roleView</span><span class="p">.</span><span class="n">btnClose</span><span class="p">.</span><span class="n">onClick</span><span class="p">.</span><span class="n">AddListener</span><span class="p">(</span><span class="n">ClickCloseBtn</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">          <span class="n">roleView</span><span class="p">.</span><span class="n">btnLevelUp</span><span class="p">.</span><span class="n">onClick</span><span class="p">.</span><span class="n">AddListener</span><span class="p">(</span><span class="n">ClickLevUpBtn</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">46</span><span class="cl">          <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">AddEvent</span><span class="p">(</span><span class="n">UpdateInfo</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">47</span><span class="cl">       <span class="p">}</span>
+</span></span><span class="line"><span class="ln">48</span><span class="cl">       
+</span></span><span class="line"><span class="ln">49</span><span class="cl">       <span class="kd">private</span> <span class="k">void</span> <span class="n">ClickCloseBtn</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">       <span class="p">{</span>
+</span></span><span class="line"><span class="ln">51</span><span class="cl">         <span class="n">HideView</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">52</span><span class="cl">       <span class="p">}</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl">       
+</span></span><span class="line"><span class="ln">54</span><span class="cl">       <span class="kd">private</span> <span class="k">void</span> <span class="n">ClickLevUpBtn</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">55</span><span class="cl">       <span class="p">{</span>
+</span></span><span class="line"><span class="ln">56</span><span class="cl">         <span class="n">PlayerModel</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">LevUp</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">57</span><span class="cl">       <span class="p">}</span>
+</span></span><span class="line"><span class="ln">58</span><span class="cl">
+</span></span><span class="line"><span class="ln">59</span><span class="cl">       <span class="kd">private</span> <span class="k">void</span> <span class="n">UpdateInfo</span><span class="p">(</span><span class="n">PlayerModel</span> <span class="n">player</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">60</span><span class="cl">       <span class="p">{</span>
+</span></span><span class="line"><span class="ln">61</span><span class="cl">          <span class="k">if</span><span class="p">(</span><span class="n">roleView</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">62</span><span class="cl">          <span class="p">{</span>
+</span></span><span class="line"><span class="ln">63</span><span class="cl">             <span class="n">roleView</span><span class="p">.</span><span class="n">UpdateInfo</span><span class="p">(</span><span class="n">player</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">64</span><span class="cl">          <span class="p">}</span>
+</span></span><span class="line"><span class="ln">65</span><span class="cl">       <span class="p">}</span>
+</span></span><span class="line"><span class="ln">66</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
 <h2 id="四测试入口mvctest">四、测试入口：MVCTest
 </h2><p>负责调用 MainController，通过键盘按键控制主面板的显示与隐藏。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">MVCTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">J</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">MainController</span><span class="p">.</span><span class="n">ShowView</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">K</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">MainController</span><span class="p">.</span><span class="n">HideView</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><hr>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">MVCTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">        
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">    
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">J</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">            <span class="n">MainController</span><span class="p">.</span><span class="n">ShowView</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">K</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">            <span class="n">MainController</span><span class="p">.</span><span class="n">HideView</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
 <h2 id="五mvc-数据流向总结">五、MVC 数据流向总结
 </h2><ol>
 <li><strong>View → Controller</strong>：用户在界面上点击按钮，View 上的事件被 Controller 监听并处理</li>
@@ -1092,220 +558,37 @@
 
     
 
-<aside class="related-content--wrapper">
-    <h2 class="section-title">相关文章</h2>
-    <div class="related-content">
-        <div class="flex article-list--tile">
-            
-                
-<article class="">
-    <a href="/p/puremvc-framework-example/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity PureMVC 框架示例</h2>
-        </div>
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/puremvc-framework-example/">
+      <span class="app-related-t">Unity PureMVC 框架示例</span>
+      <span class="app-related-m">2026-09-17</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/dependency-injection-example/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">依赖注入代码示例（DI / ServiceCollection / 构造函数注入）</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity%E5%AF%B9%E8%B1%A1%E7%BC%93%E5%AD%98%E6%B1%A0%E5%AE%9E%E7%8E%B0/">
+      <span class="app-related-t">Unity对象缓存池实现</span>
+      <span class="app-related-m">2026-07-17</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity%E5%AF%B9%E8%B1%A1%E7%BC%93%E5%AD%98%E6%B1%A0%E5%AE%9E%E7%8E%B0/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity对象缓存池实现</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity-mvp%E6%A1%86%E6%9E%B6%E5%AE%9E%E7%8E%B0/">
+      <span class="app-related-t">Unity MVP框架实现</span>
+      <span class="app-related-m">2026-07-17</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity-mvp%E6%A1%86%E6%9E%B6%E5%AE%9E%E7%8E%B0/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity MVP框架实现</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F%E5%AE%9E%E7%8E%B0%E6%80%BB%E7%BB%93/">
+      <span class="app-related-t">Unity单例模式实现总结</span>
+      <span class="app-related-m">2026-07-16</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F%E5%AE%9E%E7%8E%B0%E6%80%BB%E7%BB%93/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity单例模式实现总结</h2>
-        </div>
+    <a class="app-related-item" href="/p/csharp-dict-principle/">
+      <span class="app-related-t">C# 字典底层实现原理</span>
+      <span class="app-related-m">2026-09-08</span>
     </a>
-</article>
-
-            
-        </div>
-    </div>
+  </div>
 </aside>
+
 
      
     
         
     
-
-    <footer class="site-footer">
-    <section class="copyright">
-        &copy; 
-        
-            2025 - 
-        
-        2026 KimKitsuragi
-    </section>
-    
-
-
-   
-<section class="count_info">
-    <div>
-        本站稳定运行：
-        <span id="ds" class="running-days number-highlight"></span>
-        天
-        <span id="hs" class="running-days number-highlight"></span>
-        小时
-        <span id="ms" class="running-days number-highlight"></span>
-        分钟
-    </div>
-    <div>
-        
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-        共发表文章数：
-        <span class="number-highlight">25</span>
-        篇 · 总计
-        <span class="number-highlight">72.36</span>
-        k 字
-    </div>
-    <div>
-        <span id="busuanzi_container_site_pv">
-            本站总访问量：
-            <span id="busuanzi_value_site_pv" class="number-highlight"></span>
-            次
-        </span>
-    </div>
-</section>
-
-
-<script>
-(function() {
-    
-    const startDate = '2026-01-01';
-    const s1 = new Date(startDate.replace(/-/g, "/"));
-    const s2 = new Date();
-    const diff = s2.getTime() - s1.getTime();
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-    const ds = document.getElementById('ds');
-    const hs = document.getElementById('hs');
-    const ms = document.getElementById('ms');
-
-    if (ds) ds.textContent = days;
-    if (hs) hs.textContent = hours;
-    if (ms) ms.textContent = minutes;
-
-    const pv = document.getElementById('busuanzi_value_site_pv');
-    if (pv) {
-        pv.classList.add('number-highlight');
-        
-        pv.addEventListener('DOMNodeInserted', function() {
-            const value = parseInt(this.textContent);
-            if (value > 1000) {
-                this.textContent = '1';
-            }
-        });
-    }
-})();
-</script>
-
-
-<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
     
 <div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
@@ -1387,6 +670,49 @@
     
 
             </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一model层playermodel">一、Model层：PlayerModel</a></li>
+    <li><a href="#二mainpanel主面板的-view-与-controller">二、MainPanel：主面板的 View 与 Controller</a>
+      <ol>
+        <li><a href="#1-mainview">1. MainView</a></li>
+        <li><a href="#2-maincontroller">2. MainController</a></li>
+      </ol>
+    </li>
+    <li><a href="#三rolepanel角色面板的-view-与-controller">三、RolePanel：角色面板的 View 与 Controller</a>
+      <ol>
+        <li><a href="#1-roleview">1. RoleView</a></li>
+        <li><a href="#2-rolecontroller">2. RoleController</a></li>
+      </ol>
+    </li>
+    <li><a href="#四测试入口mvctest">四、测试入口：MVCTest</a></li>
+    <li><a href="#五mvc-数据流向总结">五、MVC 数据流向总结</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
         </div>
         <script 
                 src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
@@ -1405,34 +731,6 @@
     }());
 </script>
 
-
-
-
-<style>
-  @font-face {
-    font-family: 'MengWaXiYuan';
-    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root {
-    --font-primary: 'MengWaXiYuan', sans-serif;
-  }
-  html, body,
-  .article-content,
-  .single__contents,
-  .widget--toc,
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-primary) !important;
-  }
-  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
-    font-family: inherit !important;
-  }
-</style>
-
-
-
 <style>
   #TableOfContents > ul ul,
   #TableOfContents > ul ol,
@@ -1448,10 +746,9 @@
 
 <style>
   #backTopBtn {
-    display: none;
     position: fixed;
     bottom: 30px;
-    right: 20px;  
+    right: 20px;
     z-index: 99;
     cursor: pointer;
     width: 30px;
@@ -1462,7 +759,12 @@
     background-position: center;
     border: none;
     outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
   }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
 </style>
 
 <script>
@@ -1505,22 +807,43 @@
 
     
     function initScrollTop() {
-      const rightSidebar = document.querySelector(".right-sidebar");
-      if (!rightSidebar) return;
-
       const btn = document.createElement("div");
       btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
       btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-      rightSidebar.appendChild(btn);
+      document.body.appendChild(btn);
 
-      window.addEventListener('scroll', () => {
-        btn.style.display = window.scrollY > 20 ? "block" : "none";
-      });
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
     }
 
     
     initTocHide();
     initScrollTop();
+    initReveal();
   });
 </script>
 
@@ -1599,66 +922,6 @@
   document.addEventListener('DOMContentLoaded', initCodeMoreBox);
 </script>
 
-<div id="jsi-flying-fish-container"></div>
-
-
-<style>
-#jsi-flying-fish-container {
-    position: fixed;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 120px;
-    z-index: -1;
-    opacity: 0;           
-    overflow: hidden;
-    pointer-events: none;
-    transition: opacity .3s;
-}
- 
-.show-fish #jsi-flying-fish-container {
-    opacity: .5;
-}
-</style>
-
-
-<script>
-window.initFlyingFish = function () {
-    const container = document.getElementById('jsi-flying-fish-container');
-    if (!container) return;
-
-     
-    const oldCanvas = container.querySelector('canvas');
-    if (oldCanvas) oldCanvas.remove();
-
-     
-    const script = document.createElement('script');
-    script.src = 'https://cdn.meimolihan.eu.org/hugo/fish/fish.js';
-    script.onload = function () {
-        if (typeof RENDERER !== 'undefined') RENDERER.init();
-    };
-    document.head.appendChild(script);
-
-     
-    function checkBottom() {
-        const doc = document.documentElement;
-        const isBottom = (window.innerHeight + Math.ceil(window.pageYOffset))
-                         >= (doc.scrollHeight - 10);
-        document.body.classList.toggle('show-fish', isBottom);
-    }
-
-     
-    window.addEventListener('scroll', checkBottom);
-    checkBottom(); 
-};
-
- 
-document.addEventListener('DOMContentLoaded', initFlyingFish);
-
- 
-document.addEventListener('pjax:complete', initFlyingFish);
-</script>
-
 
 <div id="toast-stack"></div>
 
@@ -1723,8 +986,11 @@ document.addEventListener('pjax:complete', initFlyingFish);
     container.addEventListener('click', e => {
       if (!e.target.matches('.copyCodeButton')) return;
       const wrap = e.target.closest('pre, .highlight');
-      const codeTd = wrap?.querySelector('td:nth-child(2)') || wrap;
-      const txt = codeTd ? codeTd.textContent.trim() : '';
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
       navigator.clipboard.writeText(txt)
         .then(() => pushToast())
         .catch(err => alert('复制失败：' + err));
@@ -1735,358 +1001,89 @@ document.addEventListener('pjax:complete', initFlyingFish);
 
 <style>
  
-.copyCodeButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  border-radius: 4px;
-  border: 1px solid #333;
-  background: #3d3c3c;
-  color: #fff;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background .2s;
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
 }
-.copyCodeButton:hover {
-  background: var(--hover-text-color);
-  color: #fff;
-}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
 
  
-.snack-left-top {
-  position: fixed;
-  left: 20px;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  transform: translateX(calc(-100% - 20px));
-  width: 300px;
-  height: 60px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 15px;
-  background: var(--hover-text-color);
-  color: #fff;
-  box-shadow: 4px 4px 14px rgba(0, 0, 0, .35);
-  z-index: 9999;
-  font-size: 18px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
 }
- 
-.snack-left-top.show {
-  transform: translateX(0);
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
 }
- 
-#toast-stack {
-  position: fixed;
-  left: 0;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  z-index: 9999;
-  pointer-events: none;
-}
-
- 
-#toast-stack .snack-left-top {
-  position: relative;    
-  margin-bottom: 12px;   
-  pointer-events: auto;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1),
-              opacity   .35s cubic-bezier(.4, 0, .2, 1);
-  opacity: 0;
-  transform: translateX(calc(-100% - 20px));
-}
-
-#toast-stack .snack-left-top.show {
-  opacity: 1;
-  transform: translateX(0);
-}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
 </style>
-
-<style>
-   
-  .fixed-ghost-box {
-    position: fixed;
-    bottom: 90px;      
-    right: 20px;       
-    z-index: 10;       
-    background-color: transparent;
-    margin: 0;
-    pointer-events: none;  
-    overflow: visible;
-  }
-
-   
-  #ghost {
-    position: relative;
-    transform: scale(0.3);   
-    transform-origin: center center;  
-    pointer-events: none;
-  }
-
-  #red {
-    animation: upNDown infinite 0.5s;
-    position: relative;
-    width: 140px;
-    height: 140px;
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    grid-template-rows: repeat(14, 1fr);
-    grid-column-gap: 0px;
-    grid-row-gap: 0px;
-    grid-template-areas:
-      "a1  a2  a3  a4  a5  top0  top0  top0  top0  a10 a11 a12 a13 a14"
-      "b1  b2  b3  top1 top1 top1 top1 top1 top1 top1 top1 b12 b13 b14"
-      "c1 c2 top2 top2 top2 top2 top2 top2 top2 top2 top2 top2 c13 c14"
-      "d1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 d14"
-      "e1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 e14"
-      "f1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 f14"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "st0 st0 an4 st1 an7 st2 an10 an10 st3 an13 st4 an16 st5 st5"
-      "an1 an2 an3 an5 an6 an8 an9 an9 an11 an12 an14 an15 an17 an18";
-  }
-
-  @keyframes upNDown {
-    0%,49% { transform: translateY(0px); }
-    50%,100% { transform: translateY(-10px); }
-  }
-
-  #top0,#top1,#top2,#top3,#top4,#st0,#st1,#st2,#st3,#st4,#st5 {
-    background-color: rgba(255, 0, 0, 0.397);
-  }
-  #top0 { grid-area: top0; }
-  #top1 { grid-area: top1; }
-  #top2 { grid-area: top2; }
-  #top3 { grid-area: top3; }
-  #top4 { grid-area: top4; }
-  #st0 { grid-area: st0; }
-  #st1 { grid-area: st1; }
-  #st2 { grid-area: st2; }
-  #st3 { grid-area: st3; }
-  #st4 { grid-area: st4; }
-  #st5 { grid-area: st5; }
-
-  #an1 { grid-area: an1; animation: flicker0 infinite 0.5s; }
-  #an18 { grid-area: an18; animation: flicker0 infinite 0.5s; }
-  #an2 { grid-area: an2; animation: flicker1 infinite 0.5s; }
-  #an17 { grid-area: an17; animation: flicker1 infinite 0.5s; }
-  #an3 { grid-area: an3; animation: flicker1 infinite 0.5s; }
-  #an16 { grid-area: an16; animation: flicker1 infinite 0.5s; }
-  #an4 { grid-area: an4; animation: flicker1 infinite 0.5s; }
-  #an15 { grid-area: an15; animation: flicker1 infinite 0.5s; }
-  #an6 { grid-area: an6; animation: flicker0 infinite 0.5s; }
-  #an12 { grid-area: an12; animation: flicker0 infinite 0.5s; }
-  #an7 { grid-area: an7; animation: flicker0 infinite 0.5s; }
-  #an13 { grid-area: an13; animation: flicker0 infinite 0.5s; }
-  #an9 { grid-area: an9; animation: flicker1 infinite 0.5s; }
-  #an10 { grid-area: an10; animation: flicker1 infinite 0.5s; }
-  #an8 { grid-area: an8; animation: flicker0 infinite 0.5s; }
-  #an11 { grid-area: an11; animation: flicker0 infinite 0.5s; }
-
-  @keyframes flicker0 {
-    0%,49% { background-color: rgba(255, 0, 0, 0.397); }
-    50%,100% { background-color: transparent; }
-  }
-  @keyframes flicker1 {
-    0%,49% { background-color: transparent; }
-    50%,100% { background-color: rgba(255, 0, 0, 0.397); }
-  }
-
-  #eye { width: 40px; height: 50px; position: absolute; top: 30px; left: 10px; }
-  #eye::before { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute; }
-  #eye::after { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute; }
-
-  #eye1 { width: 40px; height: 50px; position: absolute; top: 30px; right: 30px; }
-  #eye1::before { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute; }
-  #eye1::after { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute; }
-
-  #pupil { width: 20px; height: 20px; background-color: rgba(101, 81, 248, 0.277); position: absolute; top: 50px; left: 10px; z-index: 1; animation: eyesMovement infinite 3s; }
-  #pupil1 { width: 20px; height: 20px; background-color: rgba(101, 81, 248, 0.277); position: absolute; top: 50px; right: 50px; z-index: 1; animation: eyesMovement infinite 3s; }
-
-  @keyframes eyesMovement {
-    0%,49% { transform: translateX(0px); }
-    50%,99% { transform: translateX(10px); }
-    100% { transform: translateX(0px); }
-  }
-
-  #shadow {
-    background-color: black;
-    width: 140px;
-    height: 140px;
-    position: absolute;
-	border-radius: 50%;
-    transform: rotateX(80deg);
-    filter: blur(20px);
-    top: 80%;
-    animation: shadowMovement infinite 0.5s;
-  }
-  @keyframes shadowMovement {
-    0%,49% { opacity: 0.5; }
-    50%,100% { opacity: 0.2; }
-  }
-
-   
-  @media (max-width: 1444px) {
-    #ghost { 
-      transform: scale(0.3) !important; 
-      transform-origin: center center !important;
-    }
-    .fixed-ghost-box {
-      bottom: 90px !important;
-      right: 5px !important;
-    }
-  }
-</style>
-
-
-<div class="fixed-ghost-box">
-  <div id="ghost">
-    <div id="red">
-      <div id="pupil"></div>
-      <div id="pupil1"></div>
-      <div id="eye"></div>
-      <div id="eye1"></div>
-      <div id="top0"></div>
-      <div id="top1"></div>
-      <div id="top2"></div>
-      <div id="top3"></div>
-      <div id="top4"></div>
-      <div id="st0"></div>
-      <div id="st1"></div>
-      <div id="st2"></div>
-      <div id="st3"></div>
-      <div id="st4"></div>
-      <div id="st5"></div>
-      <div id="an1"></div>
-      <div id="an2"></div>
-      <div id="an3"></div>
-      <div id="an4"></div>
-      <div id="an5"></div>
-      <div id="an6"></div>
-      <div id="an7"></div>
-      <div id="an8"></div>
-      <div id="an9"></div>
-      <div id="an10"></div>
-      <div id="an11"></div>
-      <div id="an12"></div>
-      <div id="an13"></div>
-      <div id="an14"></div>
-      <div id="an15"></div>
-      <div id="an16"></div>
-      <div id="an17"></div>
-      <div id="an18"></div>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">25</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">71.61</span>k 字</span>
     </div>
-    <div id="shadow"></div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>
-</div>
-
-
-<style>
-   
-  .btn-wrap {
-    color: #ffffff95;
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    display: inline-block;
-    position: relative;
-  }
-
-   
-  .footer-hover-btn {
-    color: #ffffff95;
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    font-weight: 600;
-    font-family: 'Poppins', sans-serif;
-    cursor: pointer;
-    outline: none;
-    padding: 12px 20px;
-    margin: 0;
-    display: inline-block;
-    position: relative;
-    pointer-events: none;
-  }
-
-   
-  .btn-wrap::before {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #1900ff;
-    transition: 0.5s ease;
-    position: absolute;
-    left: 0;
-    top: 8px;
-  }
-  .btn-wrap::after {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #f44336;
-    transition: 0.5s ease;
-    position: absolute;
-    right: 0;
-    top: 8px;
-  }
-
-   
-  .footer-hover-btn::before {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #1900ff;
-    transition: 0.5s ease;
-    position: absolute;
-    left: 0;
-    bottom: 8px;
-  }
-  .footer-hover-btn::after {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #f44336;
-    transition: 0.5s ease;
-    position: absolute;
-    right: 0;
-    bottom: 8px;
-  }
-
-   
-  .btn-wrap:hover::before,
-  .btn-wrap:hover::after,
-  .btn-wrap:hover .footer-hover-btn::before,
-  .btn-wrap:hover .footer-hover-btn::after {
-    width: 50%;
-  }
-
-   
-  @media (max-width: 768px) {
-    .footer-hover-btn {
-      padding: 8px 12px;
-    }
-  }
-</style>
-
-<div class="btn-wrap">
-  <button class="footer-hover-btn">
-    --KK57-0803.0815--
-  </button>
-</div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
 
     </body>
 </html>

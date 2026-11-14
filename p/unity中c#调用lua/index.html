@@ -6,23 +6,43 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity%E4%B8%ADc%23%E8%B0%83%E7%94%A8lua/'>
 
-<link rel="stylesheet" href="/scss/style.min.19d9be3f60f2721fb07f6d63c1853bde9d114ebbeffc0f011716547b8fde294a.css"><meta property='og:title' content="Unity中C#调用Lua">
+<link rel="stylesheet" href="/scss/style.min.01920ba5c68bf2479477d7e8949bb767b4a83411c650904db3f4a360a6793dc3.css"><meta property='og:title' content="Unity中C#调用Lua">
 <meta property='og:description' content="本文基于 Lua 文件重定向管理器，演示 C# 调用 Lua 中各种成员的方法：函数、类、List、Dictionary、普通变量等。委托类型声明独立放在专门脚本中，和函数调用脚本分离。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity%E4%B8%ADc%23%E8%B0%83%E7%94%A8lua/'>
 <meta property='og:site_name' content='IBN5100'>
 <meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='xLua' /><meta property='article:tag' content='Lua' /><meta property='article:tag' content='C#调用Lua' /><meta property='article:tag' content='委托' /><meta property='article:tag' content='接口' /><meta property='article:published_time' content='2026-08-11T22:00:00&#43;08:00'/><meta property='article:modified_time' content='2026-08-11T22:00:00&#43;08:00'/>
 <meta name="twitter:title" content="Unity中C#调用Lua">
-<meta name="twitter:description" content="本文基于 Lua 文件重定向管理器，演示 C# 调用 Lua 中各种成员的方法：函数、类、List、Dictionary、普通变量等。委托类型声明独立放在专门脚本中，和函数调用脚本分离。\n">
-
+<meta name="twitter:description" content="本文基于 Lua 文件重定向管理器，演示 C# 调用 Lua 中各种成员的方法：函数、类、List、Dictionary、普通变量等。委托类型声明独立放在专门脚本中，和函数调用脚本分离。\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
     </head>
     <body class="
     article-page
+    
     ">
     <script>
         (function() {
             const colorSchemeKey = 'StackColorScheme';
             if(!localStorage.getItem(colorSchemeKey)){
-                localStorage.setItem(colorSchemeKey, "auto");
+                localStorage.setItem(colorSchemeKey, "light");
             }
         })();
     </script><script>
@@ -40,113 +60,19 @@
         }
     })();
 </script>
-<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
-    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
-        <span class="hamburger-box">
-            <span class="hamburger-inner"></span>
-        </span>
-    </button>
-
-    <header>
-        
-            
-            <figure class="site-avatar">
-                <a href="/">
-                
-                    
-                    
-                    
-                        
-                        <img src="/img/avatar_hu_93e389bf4708e7c7.png" width="300"
-                            height="300" class="site-logo" loading="lazy" alt="Avatar">
-                    
-                
-                </a>
-                
-                    <span class="emoji">🤔</span>
-                
-            </figure>
-            
-        
-        
-        <div class="site-meta">
-            <h1 class="site-name"><a href="/">IBN5100</a></h1>
-            <h2 class="site-description">记录C#,Unity及.Net相关技术</h2>
-        </div>
-    </header><ol class="menu-social">
-            
-                <li>
-                    <a 
-                        href='https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0'
-                        target="_blank"
-                        title="BiliBili"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg>
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://github.com/kimkitsuragi0571/hugo-main/actions'
-                        target="_blank"
-                        title="GitAction"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg>
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://github.com/CaiJimmy/hugo-theme-stack'
-                        target="_blank"
-                        title="GitHub"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
   <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
 </svg>
 
 
-
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://steamcommunity.com/profiles/76561199047374887/'
-                        target="_blank"
-                        title="Steam"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg>
-                        
-                    </a>
-                </li>
-            
-        </ol><ol class="menu" id="main-menu">
-        
-        
-        
-        <li >
-            <a href='/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <polyline points="5 12 3 12 12 3 21 12 19 12" />
   <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
@@ -154,38 +80,17 @@
 </svg>
 
 
-
-                
-                <span>主页</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/%E7%9B%B8%E5%85%B3/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="7" r="4" />
   <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
 </svg>
 
 
-
-                
-                <span>相关</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/archives/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <rect x="3" y="4" width="18" height="4" rx="2" />
   <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
@@ -193,86 +98,8 @@
 </svg>
 
 
-
-                
-                <span>归档</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/search/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="10" cy="10" r="7" />
-  <line x1="21" y1="21" x2="15" y2="15" />
-</svg>
-
-
-
-                
-                <span>搜索</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/%E9%93%BE%E6%8E%A5/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
-  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
-</svg>
-
-
-
-                
-                <span>链接</span>
-            </a>
-        </li>
-        
-        <li class="menu-bottom-section">
-            <ol class="menu">
-
-                
-                    <li id="dark-mode-toggle">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="8" cy="12" r="2" />
-  <rect x="2" y="6" width="20" height="12" rx="6" />
-</svg>
-
-
-
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="16" cy="12" r="2" />
-  <rect x="2" y="6" width="20" height="12" rx="6" />
-</svg>
-
-
-
-                        <span>暗色模式</span>
-                    </li>
-                
-            </ol>
-        </li>
-    </ol>
-</aside>
-
-    <aside class="sidebar right-sidebar sticky">
-        
-            
-                
-    <section class="widget archives">
-        <div class="widget-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <line x1="5" y1="9" x2="19" y2="9" />
   <line x1="5" y1="15" x2="19" y2="15" />
@@ -281,33 +108,12 @@
 </svg>
 
 
-
-        </div>
-        <h2 class="widget-title section-title">目录</h2>
-        
-        <div class="widget--toc">
-            <nav id="TableOfContents">
-  <ol>
-    <li><a href="#一委托类型声明-xdel_reloaddel">一、委托类型声明 xDel_ReLoadDel</a></li>
-    <li><a href="#二c-调用-lua-函数-x3_reloadfunctiontest">二、C# 调用 Lua 函数 x3_ReLoadFunctionTest</a></li>
-    <li><a href="#三c-调用-lua-数据结构-x4_reloaddstest">三、C# 调用 Lua 数据结构 x4_ReLoadDSTest</a>
-      <ol>
-        <li><a href="#按键对应功能">按键对应功能</a></li>
-        <li><a href="#两种映射方式对比">两种映射方式对比</a></li>
-      </ol>
-    </li>
-    <li><a href="#四注意事项">四、注意事项</a></li>
-  </ol>
-</nav>
-        </div>
-    </section>
-
-            
-        
-    </aside>
-
-
-            <main class="main full-width">
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
     <article class="main-article">
     <header class="article-header">
 
@@ -379,75 +185,38 @@
     <p>本文基于 <strong>Lua 文件重定向管理器</strong>，演示 C# 调用 Lua 中各种成员的方法：函数、类、List、Dictionary、普通变量等。委托类型声明独立放在专门脚本中，和函数调用脚本分离。</p>
 <h2 id="一委托类型声明-xdel_reloaddel">一、委托类型声明 xDel_ReLoadDel
 </h2><p>委托类型声明单独放一个脚本，直接写在<strong>命名空间裸区域</strong>而非类内部（因为本身就是类型声明）。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span><span class="lnt">24
-</span><span class="lnt">25
-</span><span class="lnt">26
-</span><span class="lnt">27
-</span><span class="lnt">28
-</span><span class="lnt">29
-</span><span class="lnt">30
-</span><span class="lnt">31
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">XLua</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//委托类型声明单独放一个脚本</span>
-</span></span><span class="line"><span class="cl"><span class="c1">//直接不需要写在类内部了,裸区域声明(因为本来就是类型声明嘛)</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl"><span class="c1">//只有存储无参无返回值的委托不需要使用特性(Unity自动识别)</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="k">void</span> <span class="n">CustomCall</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl"><span class="c1">//有参有返回值  使用特性就需要点击生成代码</span>
-</span></span><span class="line"><span class="cl"><span class="na">[CSharpCallLua]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="kt">string</span> <span class="n">CustomCall2</span><span class="p">(</span><span class="kt">int</span> <span class="n">val</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl"><span class="c1">//多返回值   out参数对应Lua多个返回值   </span>
-</span></span><span class="line"><span class="cl"><span class="na">[CSharpCallLua]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="kt">int</span> <span class="n">CustomCall3</span><span class="p">(</span><span class="kt">int</span> <span class="n">val</span><span class="p">,</span> <span class="k">out</span> <span class="kt">int</span> <span class="n">ret0</span><span class="p">,</span> <span class="k">out</span> <span class="kt">string</span> <span class="n">ret1</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl"><span class="c1">//变长参数  params object[]对应变长参数   本身也可以有固定参数</span>
-</span></span><span class="line"><span class="cl"><span class="na">[CSharpCallLua]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="k">void</span> <span class="n">CustomCall4</span><span class="p">(</span><span class="kt">string</span> <span class="n">msg</span><span class="p">,</span> <span class="k">params</span> <span class="kt">object</span><span class="p">[]</span> <span class="n">args</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">xDel_ReLoadDel</span><span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Awake</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;----------------启动委托类型声明的脚本(类型声明都在裸区域而非类内)--------------&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><p><strong>四种委托类型说明：</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">XLua</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="c1">//委托类型声明单独放一个脚本</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="c1">//直接不需要写在类内部了,裸区域声明(因为本来就是类型声明嘛)</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    
+</span></span><span class="line"><span class="ln">10</span><span class="cl"><span class="c1">//只有存储无参无返回值的委托不需要使用特性(Unity自动识别)</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="k">void</span> <span class="n">CustomCall</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    
+</span></span><span class="line"><span class="ln">13</span><span class="cl"><span class="c1">//有参有返回值  使用特性就需要点击生成代码</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl"><span class="na">[CSharpCallLua]</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="kt">string</span> <span class="n">CustomCall2</span><span class="p">(</span><span class="kt">int</span> <span class="n">val</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl"><span class="c1">//多返回值   out参数对应Lua多个返回值   </span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl"><span class="na">[CSharpCallLua]</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="kt">int</span> <span class="n">CustomCall3</span><span class="p">(</span><span class="kt">int</span> <span class="n">val</span><span class="p">,</span> <span class="k">out</span> <span class="kt">int</span> <span class="n">ret0</span><span class="p">,</span> <span class="k">out</span> <span class="kt">string</span> <span class="n">ret1</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl"><span class="c1">//变长参数  params object[]对应变长参数   本身也可以有固定参数</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl"><span class="na">[CSharpCallLua]</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl"><span class="kd">public</span> <span class="k">delegate</span> <span class="k">void</span> <span class="n">CustomCall4</span><span class="p">(</span><span class="kt">string</span> <span class="n">msg</span><span class="p">,</span> <span class="k">params</span> <span class="kt">object</span><span class="p">[]</span> <span class="n">args</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">
+</span></span><span class="line"><span class="ln">23</span><span class="cl">
+</span></span><span class="line"><span class="ln">24</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">xDel_ReLoadDel</span><span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">    <span class="k">void</span> <span class="n">Awake</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;----------------启动委托类型声明的脚本(类型声明都在裸区域而非类内)--------------&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">
+</span></span><span class="line"><span class="ln">31</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p><strong>四种委托类型说明：</strong></p>
 <div class="table-wrapper"><table>
 	<thead>
 			<tr>
@@ -490,181 +259,91 @@
 <hr>
 <h2 id="二c-调用-lua-函数-x3_reloadfunctiontest">二、C# 调用 Lua 函数 x3_ReLoadFunctionTest
 </h2><p>通过重定向管理器加载 Lua 脚本返回的 table，将其中的函数通过委托接收，按键调用测试。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
-</span><span class="lnt"> 2
-</span><span class="lnt"> 3
-</span><span class="lnt"> 4
-</span><span class="lnt"> 5
-</span><span class="lnt"> 6
-</span><span class="lnt"> 7
-</span><span class="lnt"> 8
-</span><span class="lnt"> 9
-</span><span class="lnt">10
-</span><span class="lnt">11
-</span><span class="lnt">12
-</span><span class="lnt">13
-</span><span class="lnt">14
-</span><span class="lnt">15
-</span><span class="lnt">16
-</span><span class="lnt">17
-</span><span class="lnt">18
-</span><span class="lnt">19
-</span><span class="lnt">20
-</span><span class="lnt">21
-</span><span class="lnt">22
-</span><span class="lnt">23
-</span><span class="lnt">24
-</span><span class="lnt">25
-</span><span class="lnt">26
-</span><span class="lnt">27
-</span><span class="lnt">28
-</span><span class="lnt">29
-</span><span class="lnt">30
-</span><span class="lnt">31
-</span><span class="lnt">32
-</span><span class="lnt">33
-</span><span class="lnt">34
-</span><span class="lnt">35
-</span><span class="lnt">36
-</span><span class="lnt">37
-</span><span class="lnt">38
-</span><span class="lnt">39
-</span><span class="lnt">40
-</span><span class="lnt">41
-</span><span class="lnt">42
-</span><span class="lnt">43
-</span><span class="lnt">44
-</span><span class="lnt">45
-</span><span class="lnt">46
-</span><span class="lnt">47
-</span><span class="lnt">48
-</span><span class="lnt">49
-</span><span class="lnt">50
-</span><span class="lnt">51
-</span><span class="lnt">52
-</span><span class="lnt">53
-</span><span class="lnt">54
-</span><span class="lnt">55
-</span><span class="lnt">56
-</span><span class="lnt">57
-</span><span class="lnt">58
-</span><span class="lnt">59
-</span><span class="lnt">60
-</span><span class="lnt">61
-</span><span class="lnt">62
-</span><span class="lnt">63
-</span><span class="lnt">64
-</span><span class="lnt">65
-</span><span class="lnt">66
-</span><span class="lnt">67
-</span><span class="lnt">68
-</span><span class="lnt">69
-</span><span class="lnt">70
-</span><span class="lnt">71
-</span><span class="lnt">72
-</span><span class="lnt">73
-</span><span class="lnt">74
-</span><span class="lnt">75
-</span><span class="lnt">76
-</span><span class="lnt">77
-</span><span class="lnt">78
-</span><span class="lnt">79
-</span><span class="lnt">80
-</span><span class="lnt">81
-</span><span class="lnt">82
-</span><span class="lnt">83
-</span><span class="lnt">84
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">XLua</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">x3_ReLoadFunctionTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//注意我们这里为了规范还是把委托单独写一个C#文件</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//提前声明所有委托类型对应实例</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall</span>  <span class="n">_stuRun</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall2</span> <span class="n">_stuSpeak</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall3</span> <span class="n">_stuGrade</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall4</span> <span class="n">_stuParams</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//缓存req2_LuaRequireStu返回的表</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="n">LuaTable</span> <span class="n">_req2Table</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span> 
-</span></span><span class="line"><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;--------------------现在开始调用Lua文件中的函数(类型声明在单独脚本)---------------------------&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Init</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//DoString执行require语句获取返回表到G_Req2上</span>
-</span></span><span class="line"><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">DoString</span><span class="p">(</span><span class="s">&#34;G_Req2 = require(&#39;req2_luaRequireStu&#39;)&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//取出req2的返回表(详解我放后面的图片了)</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_req2Table</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">LuaTable</span><span class="p">&gt;(</span><span class="s">&#34;G_Req2&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_req2Table</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">Debug</span><span class="p">.</span><span class="n">LogError</span><span class="p">(</span><span class="s">&#34;_req2Table表是空的,加载失败&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="k">return</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//总之还是C#委托作为Lua函数的容器</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuRun</span>    <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall</span><span class="p">&gt;(</span><span class="s">&#34;stuRun&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuSpeak</span>  <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall2</span><span class="p">&gt;(</span><span class="s">&#34;stuSpeak&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuGrade</span>  <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall3</span><span class="p">&gt;(</span><span class="s">&#34;stuGrade&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuParams</span> <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall4</span><span class="p">&gt;(</span><span class="s">&#34;stuParams&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha1</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用无参无返回值函数&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">_stuRun</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha2</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用有参有返回值函数&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">string</span> <span class="n">ret</span> <span class="p">=</span> <span class="n">_stuSpeak</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">(</span><span class="m">100</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;返回值为:&#34;</span><span class="p">+</span><span class="n">ret</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha3</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用多返回值函数&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//注意后面两个不是变长参数哈,是返回值</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">int</span> <span class="n">gradeCode</span> <span class="p">=</span> <span class="n">_stuGrade</span><span class="p">.</span><span class="n">Invoke</span><span class="p">(</span><span class="m">996</span><span class="p">,</span> <span class="k">out</span> <span class="kt">int</span> <span class="n">score</span><span class="p">,</span> <span class="k">out</span> <span class="kt">string</span> <span class="n">level</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">           <span class="n">print</span><span class="p">(</span><span class="s">&#34;返回值依次是&#34;</span><span class="p">+</span><span class="n">gradeCode</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">           <span class="n">print</span><span class="p">(</span><span class="n">score</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">           <span class="n">print</span><span class="p">(</span><span class="n">level</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha4</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用变长函数&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">_stuParams</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">(</span><span class="s">&#34;hello&#34;</span><span class="p">,</span> <span class="m">1</span><span class="p">,</span> <span class="m">2.5f</span><span class="p">,</span> <span class="s">&#34;world&#34;</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//这个好像在xLua工具中自带,不释放会导致没法卸载热更新旧代码+内存泄露</span>
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">OnDestroy</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuRun</span>    <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuSpeak</span>  <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuGrade</span>  <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="n">_stuParams</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_req2Table</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">_req2Table</span><span class="p">.</span><span class="n">Dispose</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">            <span class="n">_req2Table</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;🧹 Lua 资源已释放&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><p><strong>核心步骤：</strong></p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">XLua</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">x3_ReLoadFunctionTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">    <span class="c1">//注意我们这里为了规范还是把委托单独写一个C#文件</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="c1">//提前声明所有委托类型对应实例</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall</span>  <span class="n">_stuRun</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall2</span> <span class="n">_stuSpeak</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall3</span> <span class="n">_stuGrade</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">    <span class="kd">private</span> <span class="n">CustomCall4</span> <span class="n">_stuParams</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">    <span class="c1">//缓存req2_LuaRequireStu返回的表</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">    <span class="kd">private</span> <span class="n">LuaTable</span> <span class="n">_req2Table</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">    <span class="p">{</span> 
+</span></span><span class="line"><span class="ln">18</span><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;--------------------现在开始调用Lua文件中的函数(类型声明在单独脚本)---------------------------&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Init</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">        <span class="c1">//DoString执行require语句获取返回表到G_Req2上</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">DoString</span><span class="p">(</span><span class="s">&#34;G_Req2 = require(&#39;req2_luaRequireStu&#39;)&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">        <span class="c1">//取出req2的返回表(详解我放后面的图片了)</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">        <span class="n">_req2Table</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">LuaTable</span><span class="p">&gt;(</span><span class="s">&#34;G_Req2&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_req2Table</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">            <span class="n">Debug</span><span class="p">.</span><span class="n">LogError</span><span class="p">(</span><span class="s">&#34;_req2Table表是空的,加载失败&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">            <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">        <span class="c1">//总之还是C#委托作为Lua函数的容器</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">        <span class="n">_stuRun</span>    <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall</span><span class="p">&gt;(</span><span class="s">&#34;stuRun&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">31</span><span class="cl">        <span class="n">_stuSpeak</span>  <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall2</span><span class="p">&gt;(</span><span class="s">&#34;stuSpeak&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">32</span><span class="cl">        <span class="n">_stuGrade</span>  <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall3</span><span class="p">&gt;(</span><span class="s">&#34;stuGrade&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl">        <span class="n">_stuParams</span> <span class="p">=</span> <span class="n">_req2Table</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">CustomCall4</span><span class="p">&gt;(</span><span class="s">&#34;stuParams&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">34</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">35</span><span class="cl">
+</span></span><span class="line"><span class="ln">36</span><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">37</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha1</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">39</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">40</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用无参无返回值函数&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">41</span><span class="cl">            <span class="n">_stuRun</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">42</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">
+</span></span><span class="line"><span class="ln">44</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha2</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">46</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用有参有返回值函数&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">47</span><span class="cl">            <span class="kt">string</span> <span class="n">ret</span> <span class="p">=</span> <span class="n">_stuSpeak</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">(</span><span class="m">100</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">48</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;返回值为:&#34;</span><span class="p">+</span><span class="n">ret</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">49</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">
+</span></span><span class="line"><span class="ln">51</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha3</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">52</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用多返回值函数&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">54</span><span class="cl">            <span class="c1">//注意后面两个不是变长参数哈,是返回值</span>
+</span></span><span class="line"><span class="ln">55</span><span class="cl">            <span class="kt">int</span> <span class="n">gradeCode</span> <span class="p">=</span> <span class="n">_stuGrade</span><span class="p">.</span><span class="n">Invoke</span><span class="p">(</span><span class="m">996</span><span class="p">,</span> <span class="k">out</span> <span class="kt">int</span> <span class="n">score</span><span class="p">,</span> <span class="k">out</span> <span class="kt">string</span> <span class="n">level</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">56</span><span class="cl">           <span class="n">print</span><span class="p">(</span><span class="s">&#34;返回值依次是&#34;</span><span class="p">+</span><span class="n">gradeCode</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">57</span><span class="cl">           <span class="n">print</span><span class="p">(</span><span class="n">score</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">58</span><span class="cl">           <span class="n">print</span><span class="p">(</span><span class="n">level</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">59</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">60</span><span class="cl">
+</span></span><span class="line"><span class="ln">61</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha4</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">62</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">63</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始调用变长函数&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">64</span><span class="cl">            <span class="n">_stuParams</span><span class="p">?.</span><span class="n">Invoke</span><span class="p">(</span><span class="s">&#34;hello&#34;</span><span class="p">,</span> <span class="m">1</span><span class="p">,</span> <span class="m">2.5f</span><span class="p">,</span> <span class="s">&#34;world&#34;</span><span class="p">,</span> <span class="kc">true</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">65</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">66</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">67</span><span class="cl">    <span class="c1">//这个好像在xLua工具中自带,不释放会导致没法卸载热更新旧代码+内存泄露</span>
+</span></span><span class="line"><span class="ln">68</span><span class="cl">    <span class="k">void</span> <span class="n">OnDestroy</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">69</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">70</span><span class="cl">        <span class="n">_stuRun</span>    <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">71</span><span class="cl">        <span class="n">_stuSpeak</span>  <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">72</span><span class="cl">        <span class="n">_stuGrade</span>  <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">73</span><span class="cl">        <span class="n">_stuParams</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">74</span><span class="cl">
+</span></span><span class="line"><span class="ln">75</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_req2Table</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">76</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">77</span><span class="cl">            <span class="n">_req2Table</span><span class="p">.</span><span class="n">Dispose</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">78</span><span class="cl">            <span class="n">_req2Table</span> <span class="p">=</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">79</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">80</span><span class="cl">
+</span></span><span class="line"><span class="ln">81</span><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;🧹 Lua 资源已释放&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">82</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">83</span><span class="cl">    
+</span></span><span class="line"><span class="ln">84</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p><strong>核心步骤：</strong></p>
 <ol>
 <li><code>LuaReloadMgr.Instance.Init()</code> — 初始化 Lua 环境</li>
 <li><code>DoString(&quot;G_Req2 = require('req2_luaRequireStu')&quot;)</code> — 执行 require，把返回表挂到全局</li>
@@ -707,215 +386,108 @@
 <hr>
 <h2 id="三c-调用-lua-数据结构-x4_reloaddstest">三、C# 调用 Lua 数据结构 x4_ReLoadDSTest
 </h2><p>包含 Lua 类映射到 C# 类、映射到 C# 接口、List / Dictionary / 普通变量等多种方式。</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">  1
-</span><span class="lnt">  2
-</span><span class="lnt">  3
-</span><span class="lnt">  4
-</span><span class="lnt">  5
-</span><span class="lnt">  6
-</span><span class="lnt">  7
-</span><span class="lnt">  8
-</span><span class="lnt">  9
-</span><span class="lnt"> 10
-</span><span class="lnt"> 11
-</span><span class="lnt"> 12
-</span><span class="lnt"> 13
-</span><span class="lnt"> 14
-</span><span class="lnt"> 15
-</span><span class="lnt"> 16
-</span><span class="lnt"> 17
-</span><span class="lnt"> 18
-</span><span class="lnt"> 19
-</span><span class="lnt"> 20
-</span><span class="lnt"> 21
-</span><span class="lnt"> 22
-</span><span class="lnt"> 23
-</span><span class="lnt"> 24
-</span><span class="lnt"> 25
-</span><span class="lnt"> 26
-</span><span class="lnt"> 27
-</span><span class="lnt"> 28
-</span><span class="lnt"> 29
-</span><span class="lnt"> 30
-</span><span class="lnt"> 31
-</span><span class="lnt"> 32
-</span><span class="lnt"> 33
-</span><span class="lnt"> 34
-</span><span class="lnt"> 35
-</span><span class="lnt"> 36
-</span><span class="lnt"> 37
-</span><span class="lnt"> 38
-</span><span class="lnt"> 39
-</span><span class="lnt"> 40
-</span><span class="lnt"> 41
-</span><span class="lnt"> 42
-</span><span class="lnt"> 43
-</span><span class="lnt"> 44
-</span><span class="lnt"> 45
-</span><span class="lnt"> 46
-</span><span class="lnt"> 47
-</span><span class="lnt"> 48
-</span><span class="lnt"> 49
-</span><span class="lnt"> 50
-</span><span class="lnt"> 51
-</span><span class="lnt"> 52
-</span><span class="lnt"> 53
-</span><span class="lnt"> 54
-</span><span class="lnt"> 55
-</span><span class="lnt"> 56
-</span><span class="lnt"> 57
-</span><span class="lnt"> 58
-</span><span class="lnt"> 59
-</span><span class="lnt"> 60
-</span><span class="lnt"> 61
-</span><span class="lnt"> 62
-</span><span class="lnt"> 63
-</span><span class="lnt"> 64
-</span><span class="lnt"> 65
-</span><span class="lnt"> 66
-</span><span class="lnt"> 67
-</span><span class="lnt"> 68
-</span><span class="lnt"> 69
-</span><span class="lnt"> 70
-</span><span class="lnt"> 71
-</span><span class="lnt"> 72
-</span><span class="lnt"> 73
-</span><span class="lnt"> 74
-</span><span class="lnt"> 75
-</span><span class="lnt"> 76
-</span><span class="lnt"> 77
-</span><span class="lnt"> 78
-</span><span class="lnt"> 79
-</span><span class="lnt"> 80
-</span><span class="lnt"> 81
-</span><span class="lnt"> 82
-</span><span class="lnt"> 83
-</span><span class="lnt"> 84
-</span><span class="lnt"> 85
-</span><span class="lnt"> 86
-</span><span class="lnt"> 87
-</span><span class="lnt"> 88
-</span><span class="lnt"> 89
-</span><span class="lnt"> 90
-</span><span class="lnt"> 91
-</span><span class="lnt"> 92
-</span><span class="lnt"> 93
-</span><span class="lnt"> 94
-</span><span class="lnt"> 95
-</span><span class="lnt"> 96
-</span><span class="lnt"> 97
-</span><span class="lnt"> 98
-</span><span class="lnt"> 99
-</span><span class="lnt">100
-</span><span class="lnt">101
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.Events</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">XLua</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">x4_ReLoadDSTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span>  <span class="n">StuClass</span> <span class="n">stu</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">   <span class="kd">private</span> <span class="n">ICallLua</span> <span class="n">iCallLua</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Init</span><span class="p">(</span><span class="s">&#34;reqluads&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">DoString</span><span class="p">(</span><span class="s">&#34;require (&#39;req3_luaDS&#39;)&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//C#调用Lua中的类(StuClass是一个用于接收的自定义类)</span>
-</span></span><span class="line"><span class="cl">        <span class="n">stu</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">StuClass</span><span class="p">&gt;(</span><span class="s">&#34;testStuClass&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="c1">//内部类table用C#接口接收</span>
-</span></span><span class="line"><span class="cl">         <span class="n">iCallLua</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">ICallLua</span><span class="p">&gt;(</span><span class="s">&#34;testStuClass&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha1</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua类(对象在Start中赋值)&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">stu</span><span class="p">.</span><span class="n">stuName</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">stu</span><span class="p">.</span><span class="n">stuIsDead</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//调用Lua中成员函数--LuaFunction的调用只是方便,还是建议用前面的委托</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//需要传入实例而非StuClass类型(Lua中函数定义传入self)</span>
-</span></span><span class="line"><span class="cl">            <span class="n">stu</span><span class="p">.</span><span class="n">stuWork</span><span class="p">.</span><span class="n">Call</span><span class="p">(</span><span class="n">stu</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//调用内部类(LuaTable装填)</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span> <span class="n">stu</span><span class="p">.</span><span class="n">testTopStu</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;(</span><span class="s">&#34;stuName&#34;</span><span class="p">));</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha2</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua中Dict和List&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="kt">int</span><span class="p">&gt;</span> <span class="n">list</span> <span class="p">=</span>  <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">List</span><span class="p">&lt;</span><span class="kt">int</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testList&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//多类型的List用Object装填</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//记得小写别识别为Unity中Object了</span>
-</span></span><span class="line"><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">&gt;</span> <span class="n">list1</span> <span class="p">=</span>  <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">List</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testListType&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            
-</span></span><span class="line"><span class="cl">            <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">int</span><span class="p">&gt;</span> <span class="n">dict</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">int</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testDict&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//对于多类型Key的Dict(即使这里Value都是int类型),仍然建立kv均用Object</span>
-</span></span><span class="line"><span class="cl">            <span class="c1">//这里会自动识别为Unity的Objdect导致报错,使用object小写,即System.Object的别名</span>
-</span></span><span class="line"><span class="cl">            <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">,</span> <span class="kt">object</span><span class="p">&gt;</span> <span class="n">dict1</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">,</span> <span class="kt">object</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testDictType&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">list</span><span class="p">[</span><span class="m">0</span><span class="p">]);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">list1</span><span class="p">[</span><span class="m">0</span><span class="p">]);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">dict</span><span class="p">[</span><span class="s">&#34;1&#34;</span><span class="p">]);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">dict1</span><span class="p">[</span><span class="kc">true</span><span class="p">]);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha3</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua中普通变量&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">int</span> <span class="n">testInt</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">int</span><span class="p">&gt;(</span><span class="s">&#34;testInt&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">bool</span> <span class="n">testBool</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">bool</span><span class="p">&gt;(</span><span class="s">&#34;testBool&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">string</span> <span class="n">testStr</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;(</span><span class="s">&#34;testStr&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">testInt</span><span class="p">);</span>  
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">testBool</span><span class="p">);</span>  
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">testStr</span><span class="p">);</span>   
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha4</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua中table做为C#接口&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">iCallLua</span><span class="p">.</span><span class="n">stuName</span><span class="p">);</span>              <span class="c1">// AKI</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">iCallLua</span><span class="p">.</span><span class="n">stuIsDead</span><span class="p">);</span>            <span class="c1">// False</span>
-</span></span><span class="line"><span class="cl">            <span class="n">iCallLua</span><span class="p">.</span><span class="n">stuWork</span><span class="p">();</span>                   <span class="c1">// 直接调用</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">iCallLua</span><span class="p">.</span><span class="n">testTopStu</span><span class="p">.</span><span class="n">stuName</span><span class="p">);</span>   <span class="c1">// JP</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">StuClass</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//与Lua成员同名,必须是public</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//table可以用LuaTable类型</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">stuName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">bool</span> <span class="n">stuIsDead</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">LuaFunction</span> <span class="n">stuWork</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">LuaTable</span> <span class="n">testTopStu</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="na">
-</span></span></span><span class="line"><span class="cl"><span class="na">[CSharpCallLua]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">interface</span> <span class="nc">ICallLua</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">     <span class="kt">string</span> <span class="n">stuName</span> <span class="p">{</span><span class="k">get</span><span class="p">;</span><span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="kt">bool</span> <span class="n">stuIsDead</span> <span class="p">{</span><span class="k">get</span><span class="p">;</span><span class="k">set</span><span class="p">;}</span>
-</span></span><span class="line"><span class="cl">    <span class="n">UnityAction</span> <span class="n">stuWork</span> <span class="p">{</span><span class="k">get</span><span class="p">;</span><span class="k">set</span><span class="p">;}</span>
-</span></span><span class="line"><span class="cl">    <span class="c1">//接口类型嵌套接收内部table</span>
-</span></span><span class="line"><span class="cl">    <span class="n">ITopStu</span> <span class="n">testTopStu</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="c1">//接口中不能直接嵌套内部类,需要单独定义接口</span>
-</span></span><span class="line"><span class="cl"><span class="na">[CSharpCallLua]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">interface</span> <span class="nc">ITopStu</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kt">string</span> <span class="n">stuName</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><h3 id="按键对应功能">按键对应功能
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">  1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  3</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  4</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine.Events</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  5</span><span class="cl"><span class="k">using</span> <span class="nn">XLua</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  6</span><span class="cl">
+</span></span><span class="line"><span class="ln">  7</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">x4_ReLoadDSTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln">  8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">  9</span><span class="cl">   <span class="kd">private</span>  <span class="n">StuClass</span> <span class="n">stu</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 10</span><span class="cl">   <span class="kd">private</span> <span class="n">ICallLua</span> <span class="n">iCallLua</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 11</span><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 12</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 13</span><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Init</span><span class="p">(</span><span class="s">&#34;reqluads&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 14</span><span class="cl">        <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">DoString</span><span class="p">(</span><span class="s">&#34;require (&#39;req3_luaDS&#39;)&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 15</span><span class="cl">        <span class="c1">//C#调用Lua中的类(StuClass是一个用于接收的自定义类)</span>
+</span></span><span class="line"><span class="ln"> 16</span><span class="cl">        <span class="n">stu</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">StuClass</span><span class="p">&gt;(</span><span class="s">&#34;testStuClass&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 17</span><span class="cl">        <span class="c1">//内部类table用C#接口接收</span>
+</span></span><span class="line"><span class="ln"> 18</span><span class="cl">         <span class="n">iCallLua</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">ICallLua</span><span class="p">&gt;(</span><span class="s">&#34;testStuClass&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 19</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 20</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 21</span><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 22</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 23</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha1</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 24</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 25</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua类(对象在Start中赋值)&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 26</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">stu</span><span class="p">.</span><span class="n">stuName</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 27</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">stu</span><span class="p">.</span><span class="n">stuIsDead</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 28</span><span class="cl">            <span class="c1">//调用Lua中成员函数--LuaFunction的调用只是方便,还是建议用前面的委托</span>
+</span></span><span class="line"><span class="ln"> 29</span><span class="cl">            <span class="c1">//需要传入实例而非StuClass类型(Lua中函数定义传入self)</span>
+</span></span><span class="line"><span class="ln"> 30</span><span class="cl">            <span class="n">stu</span><span class="p">.</span><span class="n">stuWork</span><span class="p">.</span><span class="n">Call</span><span class="p">(</span><span class="n">stu</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 31</span><span class="cl">            <span class="c1">//调用内部类(LuaTable装填)</span>
+</span></span><span class="line"><span class="ln"> 32</span><span class="cl">            <span class="n">print</span><span class="p">(</span> <span class="n">stu</span><span class="p">.</span><span class="n">testTopStu</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;(</span><span class="s">&#34;stuName&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln"> 33</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 34</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha2</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 35</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 36</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua中Dict和List&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 37</span><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="kt">int</span><span class="p">&gt;</span> <span class="n">list</span> <span class="p">=</span>  <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">List</span><span class="p">&lt;</span><span class="kt">int</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testList&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 38</span><span class="cl">            <span class="c1">//多类型的List用Object装填</span>
+</span></span><span class="line"><span class="ln"> 39</span><span class="cl">            <span class="c1">//记得小写别识别为Unity中Object了</span>
+</span></span><span class="line"><span class="ln"> 40</span><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">&gt;</span> <span class="n">list1</span> <span class="p">=</span>  <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">List</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testListType&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 41</span><span class="cl">            
+</span></span><span class="line"><span class="ln"> 42</span><span class="cl">            <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">int</span><span class="p">&gt;</span> <span class="n">dict</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">int</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testDict&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 43</span><span class="cl">            <span class="c1">//对于多类型Key的Dict(即使这里Value都是int类型),仍然建立kv均用Object</span>
+</span></span><span class="line"><span class="ln"> 44</span><span class="cl">            <span class="c1">//这里会自动识别为Unity的Objdect导致报错,使用object小写,即System.Object的别名</span>
+</span></span><span class="line"><span class="ln"> 45</span><span class="cl">            <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">,</span> <span class="kt">object</span><span class="p">&gt;</span> <span class="n">dict1</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">object</span><span class="p">,</span> <span class="kt">object</span><span class="p">&gt;&gt;(</span><span class="s">&#34;testDictType&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 46</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">list</span><span class="p">[</span><span class="m">0</span><span class="p">]);</span>
+</span></span><span class="line"><span class="ln"> 47</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">list1</span><span class="p">[</span><span class="m">0</span><span class="p">]);</span>
+</span></span><span class="line"><span class="ln"> 48</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">dict</span><span class="p">[</span><span class="s">&#34;1&#34;</span><span class="p">]);</span>
+</span></span><span class="line"><span class="ln"> 49</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">dict1</span><span class="p">[</span><span class="kc">true</span><span class="p">]);</span>
+</span></span><span class="line"><span class="ln"> 50</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 51</span><span class="cl">        
+</span></span><span class="line"><span class="ln"> 52</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha3</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 53</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 54</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua中普通变量&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 55</span><span class="cl">            <span class="kt">int</span> <span class="n">testInt</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">int</span><span class="p">&gt;(</span><span class="s">&#34;testInt&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 56</span><span class="cl">            <span class="kt">bool</span> <span class="n">testBool</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">bool</span><span class="p">&gt;(</span><span class="s">&#34;testBool&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 57</span><span class="cl">            <span class="kt">string</span> <span class="n">testStr</span> <span class="p">=</span> <span class="n">LuaReloadMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Global</span><span class="p">.</span><span class="n">Get</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">&gt;(</span><span class="s">&#34;testStr&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 58</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 59</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">testInt</span><span class="p">);</span>  
+</span></span><span class="line"><span class="ln"> 60</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">testBool</span><span class="p">);</span>  
+</span></span><span class="line"><span class="ln"> 61</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">testStr</span><span class="p">);</span>   
+</span></span><span class="line"><span class="ln"> 62</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 63</span><span class="cl">        
+</span></span><span class="line"><span class="ln"> 64</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha4</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 65</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 66</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;开始测试调用Lua中table做为C#接口&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 67</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">iCallLua</span><span class="p">.</span><span class="n">stuName</span><span class="p">);</span>              <span class="c1">// AKI</span>
+</span></span><span class="line"><span class="ln"> 68</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">iCallLua</span><span class="p">.</span><span class="n">stuIsDead</span><span class="p">);</span>            <span class="c1">// False</span>
+</span></span><span class="line"><span class="ln"> 69</span><span class="cl">            <span class="n">iCallLua</span><span class="p">.</span><span class="n">stuWork</span><span class="p">();</span>                   <span class="c1">// 直接调用</span>
+</span></span><span class="line"><span class="ln"> 70</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">iCallLua</span><span class="p">.</span><span class="n">testTopStu</span><span class="p">.</span><span class="n">stuName</span><span class="p">);</span>   <span class="c1">// JP</span>
+</span></span><span class="line"><span class="ln"> 71</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 72</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 73</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 74</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 75</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 76</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">StuClass</span>
+</span></span><span class="line"><span class="ln"> 77</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 78</span><span class="cl">    <span class="c1">//与Lua成员同名,必须是public</span>
+</span></span><span class="line"><span class="ln"> 79</span><span class="cl">    <span class="c1">//table可以用LuaTable类型</span>
+</span></span><span class="line"><span class="ln"> 80</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">stuName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 81</span><span class="cl">    <span class="kd">public</span> <span class="kt">bool</span> <span class="n">stuIsDead</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 82</span><span class="cl">    <span class="kd">public</span> <span class="n">LuaFunction</span> <span class="n">stuWork</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 83</span><span class="cl">    <span class="kd">public</span> <span class="n">LuaTable</span> <span class="n">testTopStu</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 84</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 85</span><span class="cl"><span class="na">
+</span></span></span><span class="line"><span class="ln"> 86</span><span class="cl"><span class="na">[CSharpCallLua]</span>
+</span></span><span class="line"><span class="ln"> 87</span><span class="cl"><span class="kd">public</span> <span class="k">interface</span> <span class="nc">ICallLua</span>
+</span></span><span class="line"><span class="ln"> 88</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 89</span><span class="cl">     <span class="kt">string</span> <span class="n">stuName</span> <span class="p">{</span><span class="k">get</span><span class="p">;</span><span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 90</span><span class="cl">    <span class="kt">bool</span> <span class="n">stuIsDead</span> <span class="p">{</span><span class="k">get</span><span class="p">;</span><span class="k">set</span><span class="p">;}</span>
+</span></span><span class="line"><span class="ln"> 91</span><span class="cl">    <span class="n">UnityAction</span> <span class="n">stuWork</span> <span class="p">{</span><span class="k">get</span><span class="p">;</span><span class="k">set</span><span class="p">;}</span>
+</span></span><span class="line"><span class="ln"> 92</span><span class="cl">    <span class="c1">//接口类型嵌套接收内部table</span>
+</span></span><span class="line"><span class="ln"> 93</span><span class="cl">    <span class="n">ITopStu</span> <span class="n">testTopStu</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 94</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 95</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 96</span><span class="cl"><span class="c1">//接口中不能直接嵌套内部类,需要单独定义接口</span>
+</span></span><span class="line"><span class="ln"> 97</span><span class="cl"><span class="na">[CSharpCallLua]</span>
+</span></span><span class="line"><span class="ln"> 98</span><span class="cl"><span class="kd">public</span> <span class="k">interface</span> <span class="nc">ITopStu</span>
+</span></span><span class="line"><span class="ln"> 99</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">100</span><span class="cl">    <span class="kt">string</span> <span class="n">stuName</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="ln">101</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h3 id="按键对应功能">按键对应功能
 </h3><div class="table-wrapper"><table>
 	<thead>
 			<tr>
@@ -1039,220 +611,37 @@
 
     
 
-<aside class="related-content--wrapper">
-    <h2 class="section-title">相关文章</h2>
-    <div class="related-content">
-        <div class="flex article-list--tile">
-            
-                
-<article class="">
-    <a href="/p/unity%E4%B8%ADlua%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E7%AE%A1%E7%90%86%E5%99%A8/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity中Lua文件重定向管理器</h2>
-        </div>
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/unity%E4%B8%ADlua%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E7%AE%A1%E7%90%86%E5%99%A8/">
+      <span class="app-related-t">Unity中Lua文件重定向管理器</span>
+      <span class="app-related-m">2026-07-19</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity-%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8%E6%97%A7%E7%89%88callback%E5%AE%9E%E7%8E%B0/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity 资源加载模块(使用旧版callback实现)</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity-%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8%E6%97%A7%E7%89%88callback%E5%AE%9E%E7%8E%B0/">
+      <span class="app-related-t">Unity 资源加载模块(使用旧版callback实现)</span>
+      <span class="app-related-m">2026-08-26</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity-%E6%94%AF%E6%8C%81%E6%B3%9B%E5%9E%8B%E7%9A%84%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity 支持泛型的事件中心模块</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity-%E6%94%AF%E6%8C%81%E6%B3%9B%E5%9E%8B%E7%9A%84%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/">
+      <span class="app-related-t">Unity 支持泛型的事件中心模块</span>
+      <span class="app-related-m">2026-08-25</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity-%E6%99%AE%E9%80%9A%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E4%BB%85%E6%94%AF%E6%8C%81%E6%97%A0%E5%8F%82%E5%87%BD%E6%95%B0%E8%AE%A2%E9%98%85/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity 普通事件中心(仅支持无参函数订阅)</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity-%E6%99%AE%E9%80%9A%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E4%BB%85%E6%94%AF%E6%8C%81%E6%97%A0%E5%8F%82%E5%87%BD%E6%95%B0%E8%AE%A2%E9%98%85/">
+      <span class="app-related-t">Unity 普通事件中心(仅支持无参函数订阅)</span>
+      <span class="app-related-m">2026-08-25</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/unity%E4%B8%ADlua%E8%BF%81%E7%A7%BB%E6%89%93%E5%8C%85%E5%B7%A5%E5%85%B7/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity中Lua迁移打包工具</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity%E4%B8%ADlua%E8%BF%81%E7%A7%BB%E6%89%93%E5%8C%85%E5%B7%A5%E5%85%B7/">
+      <span class="app-related-t">Unity中Lua迁移打包工具</span>
+      <span class="app-related-m">2026-08-22</span>
     </a>
-</article>
-
-            
-        </div>
-    </div>
+  </div>
 </aside>
+
 
      
     
         
     
-
-    <footer class="site-footer">
-    <section class="copyright">
-        &copy; 
-        
-            2025 - 
-        
-        2026 KimKitsuragi
-    </section>
-    
-
-
-   
-<section class="count_info">
-    <div>
-        本站稳定运行：
-        <span id="ds" class="running-days number-highlight"></span>
-        天
-        <span id="hs" class="running-days number-highlight"></span>
-        小时
-        <span id="ms" class="running-days number-highlight"></span>
-        分钟
-    </div>
-    <div>
-        
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-        共发表文章数：
-        <span class="number-highlight">25</span>
-        篇 · 总计
-        <span class="number-highlight">72.36</span>
-        k 字
-    </div>
-    <div>
-        <span id="busuanzi_container_site_pv">
-            本站总访问量：
-            <span id="busuanzi_value_site_pv" class="number-highlight"></span>
-            次
-        </span>
-    </div>
-</section>
-
-
-<script>
-(function() {
-    
-    const startDate = '2026-01-01';
-    const s1 = new Date(startDate.replace(/-/g, "/"));
-    const s2 = new Date();
-    const diff = s2.getTime() - s1.getTime();
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-    const ds = document.getElementById('ds');
-    const hs = document.getElementById('hs');
-    const ms = document.getElementById('ms');
-
-    if (ds) ds.textContent = days;
-    if (hs) hs.textContent = hours;
-    if (ms) ms.textContent = minutes;
-
-    const pv = document.getElementById('busuanzi_value_site_pv');
-    if (pv) {
-        pv.classList.add('number-highlight');
-        
-        pv.addEventListener('DOMNodeInserted', function() {
-            const value = parseInt(this.textContent);
-            if (value > 1000) {
-                this.textContent = '1';
-            }
-        });
-    }
-})();
-</script>
-
-
-<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
     
 <div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
@@ -1334,6 +723,43 @@
     
 
             </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一委托类型声明-xdel_reloaddel">一、委托类型声明 xDel_ReLoadDel</a></li>
+    <li><a href="#二c-调用-lua-函数-x3_reloadfunctiontest">二、C# 调用 Lua 函数 x3_ReLoadFunctionTest</a></li>
+    <li><a href="#三c-调用-lua-数据结构-x4_reloaddstest">三、C# 调用 Lua 数据结构 x4_ReLoadDSTest</a>
+      <ol>
+        <li><a href="#按键对应功能">按键对应功能</a></li>
+        <li><a href="#两种映射方式对比">两种映射方式对比</a></li>
+      </ol>
+    </li>
+    <li><a href="#四注意事项">四、注意事项</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
         </div>
         <script 
                 src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
@@ -1352,34 +778,6 @@
     }());
 </script>
 
-
-
-
-<style>
-  @font-face {
-    font-family: 'MengWaXiYuan';
-    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root {
-    --font-primary: 'MengWaXiYuan', sans-serif;
-  }
-  html, body,
-  .article-content,
-  .single__contents,
-  .widget--toc,
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-primary) !important;
-  }
-  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
-    font-family: inherit !important;
-  }
-</style>
-
-
-
 <style>
   #TableOfContents > ul ul,
   #TableOfContents > ul ol,
@@ -1395,10 +793,9 @@
 
 <style>
   #backTopBtn {
-    display: none;
     position: fixed;
     bottom: 30px;
-    right: 20px;  
+    right: 20px;
     z-index: 99;
     cursor: pointer;
     width: 30px;
@@ -1409,7 +806,12 @@
     background-position: center;
     border: none;
     outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
   }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
 </style>
 
 <script>
@@ -1452,22 +854,43 @@
 
     
     function initScrollTop() {
-      const rightSidebar = document.querySelector(".right-sidebar");
-      if (!rightSidebar) return;
-
       const btn = document.createElement("div");
       btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
       btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-      rightSidebar.appendChild(btn);
+      document.body.appendChild(btn);
 
-      window.addEventListener('scroll', () => {
-        btn.style.display = window.scrollY > 20 ? "block" : "none";
-      });
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
     }
 
     
     initTocHide();
     initScrollTop();
+    initReveal();
   });
 </script>
 
@@ -1546,66 +969,6 @@
   document.addEventListener('DOMContentLoaded', initCodeMoreBox);
 </script>
 
-<div id="jsi-flying-fish-container"></div>
-
-
-<style>
-#jsi-flying-fish-container {
-    position: fixed;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 120px;
-    z-index: -1;
-    opacity: 0;           
-    overflow: hidden;
-    pointer-events: none;
-    transition: opacity .3s;
-}
- 
-.show-fish #jsi-flying-fish-container {
-    opacity: .5;
-}
-</style>
-
-
-<script>
-window.initFlyingFish = function () {
-    const container = document.getElementById('jsi-flying-fish-container');
-    if (!container) return;
-
-     
-    const oldCanvas = container.querySelector('canvas');
-    if (oldCanvas) oldCanvas.remove();
-
-     
-    const script = document.createElement('script');
-    script.src = 'https://cdn.meimolihan.eu.org/hugo/fish/fish.js';
-    script.onload = function () {
-        if (typeof RENDERER !== 'undefined') RENDERER.init();
-    };
-    document.head.appendChild(script);
-
-     
-    function checkBottom() {
-        const doc = document.documentElement;
-        const isBottom = (window.innerHeight + Math.ceil(window.pageYOffset))
-                         >= (doc.scrollHeight - 10);
-        document.body.classList.toggle('show-fish', isBottom);
-    }
-
-     
-    window.addEventListener('scroll', checkBottom);
-    checkBottom(); 
-};
-
- 
-document.addEventListener('DOMContentLoaded', initFlyingFish);
-
- 
-document.addEventListener('pjax:complete', initFlyingFish);
-</script>
-
 
 <div id="toast-stack"></div>
 
@@ -1670,8 +1033,11 @@ document.addEventListener('pjax:complete', initFlyingFish);
     container.addEventListener('click', e => {
       if (!e.target.matches('.copyCodeButton')) return;
       const wrap = e.target.closest('pre, .highlight');
-      const codeTd = wrap?.querySelector('td:nth-child(2)') || wrap;
-      const txt = codeTd ? codeTd.textContent.trim() : '';
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
       navigator.clipboard.writeText(txt)
         .then(() => pushToast())
         .catch(err => alert('复制失败：' + err));
@@ -1682,358 +1048,89 @@ document.addEventListener('pjax:complete', initFlyingFish);
 
 <style>
  
-.copyCodeButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  border-radius: 4px;
-  border: 1px solid #333;
-  background: #3d3c3c;
-  color: #fff;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background .2s;
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
 }
-.copyCodeButton:hover {
-  background: var(--hover-text-color);
-  color: #fff;
-}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
 
  
-.snack-left-top {
-  position: fixed;
-  left: 20px;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  transform: translateX(calc(-100% - 20px));
-  width: 300px;
-  height: 60px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 15px;
-  background: var(--hover-text-color);
-  color: #fff;
-  box-shadow: 4px 4px 14px rgba(0, 0, 0, .35);
-  z-index: 9999;
-  font-size: 18px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
 }
- 
-.snack-left-top.show {
-  transform: translateX(0);
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
 }
- 
-#toast-stack {
-  position: fixed;
-  left: 0;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  z-index: 9999;
-  pointer-events: none;
-}
-
- 
-#toast-stack .snack-left-top {
-  position: relative;    
-  margin-bottom: 12px;   
-  pointer-events: auto;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1),
-              opacity   .35s cubic-bezier(.4, 0, .2, 1);
-  opacity: 0;
-  transform: translateX(calc(-100% - 20px));
-}
-
-#toast-stack .snack-left-top.show {
-  opacity: 1;
-  transform: translateX(0);
-}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
 </style>
-
-<style>
-   
-  .fixed-ghost-box {
-    position: fixed;
-    bottom: 90px;      
-    right: 20px;       
-    z-index: 10;       
-    background-color: transparent;
-    margin: 0;
-    pointer-events: none;  
-    overflow: visible;
-  }
-
-   
-  #ghost {
-    position: relative;
-    transform: scale(0.3);   
-    transform-origin: center center;  
-    pointer-events: none;
-  }
-
-  #red {
-    animation: upNDown infinite 0.5s;
-    position: relative;
-    width: 140px;
-    height: 140px;
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    grid-template-rows: repeat(14, 1fr);
-    grid-column-gap: 0px;
-    grid-row-gap: 0px;
-    grid-template-areas:
-      "a1  a2  a3  a4  a5  top0  top0  top0  top0  a10 a11 a12 a13 a14"
-      "b1  b2  b3  top1 top1 top1 top1 top1 top1 top1 top1 b12 b13 b14"
-      "c1 c2 top2 top2 top2 top2 top2 top2 top2 top2 top2 top2 c13 c14"
-      "d1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 d14"
-      "e1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 e14"
-      "f1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 f14"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "st0 st0 an4 st1 an7 st2 an10 an10 st3 an13 st4 an16 st5 st5"
-      "an1 an2 an3 an5 an6 an8 an9 an9 an11 an12 an14 an15 an17 an18";
-  }
-
-  @keyframes upNDown {
-    0%,49% { transform: translateY(0px); }
-    50%,100% { transform: translateY(-10px); }
-  }
-
-  #top0,#top1,#top2,#top3,#top4,#st0,#st1,#st2,#st3,#st4,#st5 {
-    background-color: rgba(255, 0, 0, 0.397);
-  }
-  #top0 { grid-area: top0; }
-  #top1 { grid-area: top1; }
-  #top2 { grid-area: top2; }
-  #top3 { grid-area: top3; }
-  #top4 { grid-area: top4; }
-  #st0 { grid-area: st0; }
-  #st1 { grid-area: st1; }
-  #st2 { grid-area: st2; }
-  #st3 { grid-area: st3; }
-  #st4 { grid-area: st4; }
-  #st5 { grid-area: st5; }
-
-  #an1 { grid-area: an1; animation: flicker0 infinite 0.5s; }
-  #an18 { grid-area: an18; animation: flicker0 infinite 0.5s; }
-  #an2 { grid-area: an2; animation: flicker1 infinite 0.5s; }
-  #an17 { grid-area: an17; animation: flicker1 infinite 0.5s; }
-  #an3 { grid-area: an3; animation: flicker1 infinite 0.5s; }
-  #an16 { grid-area: an16; animation: flicker1 infinite 0.5s; }
-  #an4 { grid-area: an4; animation: flicker1 infinite 0.5s; }
-  #an15 { grid-area: an15; animation: flicker1 infinite 0.5s; }
-  #an6 { grid-area: an6; animation: flicker0 infinite 0.5s; }
-  #an12 { grid-area: an12; animation: flicker0 infinite 0.5s; }
-  #an7 { grid-area: an7; animation: flicker0 infinite 0.5s; }
-  #an13 { grid-area: an13; animation: flicker0 infinite 0.5s; }
-  #an9 { grid-area: an9; animation: flicker1 infinite 0.5s; }
-  #an10 { grid-area: an10; animation: flicker1 infinite 0.5s; }
-  #an8 { grid-area: an8; animation: flicker0 infinite 0.5s; }
-  #an11 { grid-area: an11; animation: flicker0 infinite 0.5s; }
-
-  @keyframes flicker0 {
-    0%,49% { background-color: rgba(255, 0, 0, 0.397); }
-    50%,100% { background-color: transparent; }
-  }
-  @keyframes flicker1 {
-    0%,49% { background-color: transparent; }
-    50%,100% { background-color: rgba(255, 0, 0, 0.397); }
-  }
-
-  #eye { width: 40px; height: 50px; position: absolute; top: 30px; left: 10px; }
-  #eye::before { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute; }
-  #eye::after { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute; }
-
-  #eye1 { width: 40px; height: 50px; position: absolute; top: 30px; right: 30px; }
-  #eye1::before { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute; }
-  #eye1::after { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute; }
-
-  #pupil { width: 20px; height: 20px; background-color: rgba(101, 81, 248, 0.277); position: absolute; top: 50px; left: 10px; z-index: 1; animation: eyesMovement infinite 3s; }
-  #pupil1 { width: 20px; height: 20px; background-color: rgba(101, 81, 248, 0.277); position: absolute; top: 50px; right: 50px; z-index: 1; animation: eyesMovement infinite 3s; }
-
-  @keyframes eyesMovement {
-    0%,49% { transform: translateX(0px); }
-    50%,99% { transform: translateX(10px); }
-    100% { transform: translateX(0px); }
-  }
-
-  #shadow {
-    background-color: black;
-    width: 140px;
-    height: 140px;
-    position: absolute;
-	border-radius: 50%;
-    transform: rotateX(80deg);
-    filter: blur(20px);
-    top: 80%;
-    animation: shadowMovement infinite 0.5s;
-  }
-  @keyframes shadowMovement {
-    0%,49% { opacity: 0.5; }
-    50%,100% { opacity: 0.2; }
-  }
-
-   
-  @media (max-width: 1444px) {
-    #ghost { 
-      transform: scale(0.3) !important; 
-      transform-origin: center center !important;
-    }
-    .fixed-ghost-box {
-      bottom: 90px !important;
-      right: 5px !important;
-    }
-  }
-</style>
-
-
-<div class="fixed-ghost-box">
-  <div id="ghost">
-    <div id="red">
-      <div id="pupil"></div>
-      <div id="pupil1"></div>
-      <div id="eye"></div>
-      <div id="eye1"></div>
-      <div id="top0"></div>
-      <div id="top1"></div>
-      <div id="top2"></div>
-      <div id="top3"></div>
-      <div id="top4"></div>
-      <div id="st0"></div>
-      <div id="st1"></div>
-      <div id="st2"></div>
-      <div id="st3"></div>
-      <div id="st4"></div>
-      <div id="st5"></div>
-      <div id="an1"></div>
-      <div id="an2"></div>
-      <div id="an3"></div>
-      <div id="an4"></div>
-      <div id="an5"></div>
-      <div id="an6"></div>
-      <div id="an7"></div>
-      <div id="an8"></div>
-      <div id="an9"></div>
-      <div id="an10"></div>
-      <div id="an11"></div>
-      <div id="an12"></div>
-      <div id="an13"></div>
-      <div id="an14"></div>
-      <div id="an15"></div>
-      <div id="an16"></div>
-      <div id="an17"></div>
-      <div id="an18"></div>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">25</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">71.61</span>k 字</span>
     </div>
-    <div id="shadow"></div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>
-</div>
-
-
-<style>
-   
-  .btn-wrap {
-    color: #ffffff95;
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    display: inline-block;
-    position: relative;
-  }
-
-   
-  .footer-hover-btn {
-    color: #ffffff95;
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    font-weight: 600;
-    font-family: 'Poppins', sans-serif;
-    cursor: pointer;
-    outline: none;
-    padding: 12px 20px;
-    margin: 0;
-    display: inline-block;
-    position: relative;
-    pointer-events: none;
-  }
-
-   
-  .btn-wrap::before {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #1900ff;
-    transition: 0.5s ease;
-    position: absolute;
-    left: 0;
-    top: 8px;
-  }
-  .btn-wrap::after {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #f44336;
-    transition: 0.5s ease;
-    position: absolute;
-    right: 0;
-    top: 8px;
-  }
-
-   
-  .footer-hover-btn::before {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #1900ff;
-    transition: 0.5s ease;
-    position: absolute;
-    left: 0;
-    bottom: 8px;
-  }
-  .footer-hover-btn::after {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #f44336;
-    transition: 0.5s ease;
-    position: absolute;
-    right: 0;
-    bottom: 8px;
-  }
-
-   
-  .btn-wrap:hover::before,
-  .btn-wrap:hover::after,
-  .btn-wrap:hover .footer-hover-btn::before,
-  .btn-wrap:hover .footer-hover-btn::after {
-    width: 50%;
-  }
-
-   
-  @media (max-width: 768px) {
-    .footer-hover-btn {
-      padding: 8px 12px;
-    }
-  }
-</style>
-
-<div class="btn-wrap">
-  <button class="footer-hover-btn">
-    --KK57-0803.0815--
-  </button>
-</div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
 
     </body>
 </html>

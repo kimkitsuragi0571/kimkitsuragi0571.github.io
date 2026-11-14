@@ -6,23 +6,43 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-litjson/'>
 
-<link rel="stylesheet" href="/scss/style.min.19d9be3f60f2721fb07f6d63c1853bde9d114ebbeffc0f011716547b8fde294a.css"><meta property='og:title' content="Unity JSON 相关 API（JsonUtility / LitJson）">
+<link rel="stylesheet" href="/scss/style.min.01920ba5c68bf2479477d7e8949bb767b4a83411c650904db3f4a360a6793dc3.css"><meta property='og:title' content="Unity JSON 相关 API（JsonUtility / LitJson）">
 <meta property='og:description' content="JSON 是游戏存档、配置表、网络协议的通用格式。Unity 里常见的序列化方案有两套：Unity 内置的 JsonUtility（轻量、无第三方依赖）和 LitJson（更灵活，支持字典 / 顶层数组 / 直接从路径读取文件）。本文用一份 Lurker 玩家数据和 Weapon 武器列表，对比两者的用法、优缺点和坑点。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-litjson/'>
 <meta property='og:site_name' content='IBN5100'>
 <meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='JSON' /><meta property='article:tag' content='JsonUtility' /><meta property='article:tag' content='LitJson' /><meta property='article:tag' content='序列化' /><meta property='article:tag' content='存档' /><meta property='article:published_time' content='2026-09-01T15:55:00&#43;08:00'/><meta property='article:modified_time' content='2026-09-01T15:55:00&#43;08:00'/>
 <meta name="twitter:title" content="Unity JSON 相关 API（JsonUtility / LitJson）">
-<meta name="twitter:description" content="JSON 是游戏存档、配置表、网络协议的通用格式。Unity 里常见的序列化方案有两套：Unity 内置的 JsonUtility（轻量、无第三方依赖）和 LitJson（更灵活，支持字典 / 顶层数组 / 直接从路径读取文件）。本文用一份 Lurker 玩家数据和 Weapon 武器列表，对比两者的用法、优缺点和坑点。\n">
-
+<meta name="twitter:description" content="JSON 是游戏存档、配置表、网络协议的通用格式。Unity 里常见的序列化方案有两套：Unity 内置的 JsonUtility（轻量、无第三方依赖）和 LitJson（更灵活，支持字典 / 顶层数组 / 直接从路径读取文件）。本文用一份 Lurker 玩家数据和 Weapon 武器列表，对比两者的用法、优缺点和坑点。\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
     </head>
     <body class="
     article-page
+    
     ">
     <script>
         (function() {
             const colorSchemeKey = 'StackColorScheme';
             if(!localStorage.getItem(colorSchemeKey)){
-                localStorage.setItem(colorSchemeKey, "auto");
+                localStorage.setItem(colorSchemeKey, "light");
             }
         })();
     </script><script>
@@ -40,113 +60,19 @@
         }
     })();
 </script>
-<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
-    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-label="切换菜单">
-        <span class="hamburger-box">
-            <span class="hamburger-inner"></span>
-        </span>
-    </button>
-
-    <header>
-        
-            
-            <figure class="site-avatar">
-                <a href="/">
-                
-                    
-                    
-                    
-                        
-                        <img src="/img/avatar_hu_93e389bf4708e7c7.png" width="300"
-                            height="300" class="site-logo" loading="lazy" alt="Avatar">
-                    
-                
-                </a>
-                
-                    <span class="emoji">🤔</span>
-                
-            </figure>
-            
-        
-        
-        <div class="site-meta">
-            <h1 class="site-name"><a href="/">IBN5100</a></h1>
-            <h2 class="site-description">记录C#,Unity及.Net相关技术</h2>
-        </div>
-    </header><ol class="menu-social">
-            
-                <li>
-                    <a 
-                        href='https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0'
-                        target="_blank"
-                        title="BiliBili"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg>
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://github.com/kimkitsuragi0571/hugo-main/actions'
-                        target="_blank"
-                        title="GitAction"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg>
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://github.com/CaiJimmy/hugo-theme-stack'
-                        target="_blank"
-                        title="GitHub"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
   <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
 </svg>
 
 
-
-                        
-                    </a>
-                </li>
-            
-                <li>
-                    <a 
-                        href='https://steamcommunity.com/profiles/76561199047374887/'
-                        target="_blank"
-                        title="Steam"
-                        rel="me"
-                    >
-                        
-                        
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg>
-                        
-                    </a>
-                </li>
-            
-        </ol><ol class="menu" id="main-menu">
-        
-        
-        
-        <li >
-            <a href='/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <polyline points="5 12 3 12 12 3 21 12 19 12" />
   <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
@@ -154,38 +80,17 @@
 </svg>
 
 
-
-                
-                <span>主页</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/%E7%9B%B8%E5%85%B3/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="7" r="4" />
   <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
 </svg>
 
 
-
-                
-                <span>相关</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/archives/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <rect x="3" y="4" width="18" height="4" rx="2" />
   <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
@@ -193,86 +98,8 @@
 </svg>
 
 
-
-                
-                <span>归档</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/search/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="10" cy="10" r="7" />
-  <line x1="21" y1="21" x2="15" y2="15" />
-</svg>
-
-
-
-                
-                <span>搜索</span>
-            </a>
-        </li>
-        
-        
-        <li >
-            <a href='/%E9%93%BE%E6%8E%A5/' >
-                
-                
-                
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
-  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
-</svg>
-
-
-
-                
-                <span>链接</span>
-            </a>
-        </li>
-        
-        <li class="menu-bottom-section">
-            <ol class="menu">
-
-                
-                    <li id="dark-mode-toggle">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="8" cy="12" r="2" />
-  <rect x="2" y="6" width="20" height="12" rx="6" />
-</svg>
-
-
-
-                        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-  <path stroke="none" d="M0 0h24v24H0z"/>
-  <circle cx="16" cy="12" r="2" />
-  <rect x="2" y="6" width="20" height="12" rx="6" />
-</svg>
-
-
-
-                        <span>暗色模式</span>
-                    </li>
-                
-            </ol>
-        </li>
-    </ol>
-</aside>
-
-    <aside class="sidebar right-sidebar sticky">
-        
-            
-                
-    <section class="widget archives">
-        <div class="widget-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <line x1="5" y1="9" x2="19" y2="9" />
   <line x1="5" y1="15" x2="19" y2="15" />
@@ -281,40 +108,12 @@
 </svg>
 
 
-
-        </div>
-        <h2 class="widget-title section-title">目录</h2>
-        
-        <div class="widget--toc">
-            <nav id="TableOfContents">
-  <ol>
-    <li><a href="#一完整脚本">一、完整脚本</a></li>
-    <li><a href="#二七个按键速查">二、七个按键速查</a></li>
-    <li><a href="#三数据类的几个注意点">三、数据类的几个注意点</a>
-      <ol>
-        <li><a href="#31-systemserializable-属性">3.1 <code>[System.Serializable]</code> 属性</a></li>
-        <li><a href="#32-私有字段--public-属性都不会被-jsonutility-存储">3.2 私有字段 &amp; public 属性都<strong>不会</strong>被 JsonUtility 存储</a></li>
-        <li><a href="#33-数组-vs-字典">3.3 数组 vs 字典</a></li>
-        <li><a href="#34-weapon-类有自定义构造函数">3.4 Weapon 类有自定义构造函数</a></li>
-      </ol>
-    </li>
-    <li><a href="#四jsonutility-vs-litjson-对照">四、JsonUtility vs LitJson 对照</a>
-      <ol>
-        <li><a href="#顶层是数组时-jsonutility-的工作方式">顶层是数组时 JsonUtility 的工作方式</a></li>
-      </ol>
-    </li>
-    <li><a href="#五常见写入流程梳理">五、常见写入流程梳理</a></li>
-  </ol>
-</nav>
-        </div>
-    </section>
-
-            
-        
-    </aside>
-
-
-            <main class="main full-width">
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
     <article class="main-article">
     <header class="article-header">
 
@@ -368,7 +167,7 @@
 
 
                 <time class="article-time--reading">
-                    阅读时长: 6 分钟
+                    阅读时长: 5 分钟
                 </time>
             </div>
         
@@ -386,227 +185,114 @@
     <p>JSON 是游戏存档、配置表、网络协议的通用格式。Unity 里常见的序列化方案有两套：<strong>Unity 内置的 JsonUtility</strong>（轻量、无第三方依赖）和 <strong>LitJson</strong>（更灵活，支持字典 / 顶层数组 / 直接从路径读取文件）。本文用一份 Lurker 玩家数据和 Weapon 武器列表，对比两者的用法、优缺点和坑点。</p>
 <hr>
 <h2 id="一完整脚本">一、完整脚本
-</h2><div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">  1
-</span><span class="lnt">  2
-</span><span class="lnt">  3
-</span><span class="lnt">  4
-</span><span class="lnt">  5
-</span><span class="lnt">  6
-</span><span class="lnt">  7
-</span><span class="lnt">  8
-</span><span class="lnt">  9
-</span><span class="lnt"> 10
-</span><span class="lnt"> 11
-</span><span class="lnt"> 12
-</span><span class="lnt"> 13
-</span><span class="lnt"> 14
-</span><span class="lnt"> 15
-</span><span class="lnt"> 16
-</span><span class="lnt"> 17
-</span><span class="lnt"> 18
-</span><span class="lnt"> 19
-</span><span class="lnt"> 20
-</span><span class="lnt"> 21
-</span><span class="lnt"> 22
-</span><span class="lnt"> 23
-</span><span class="lnt"> 24
-</span><span class="lnt"> 25
-</span><span class="lnt"> 26
-</span><span class="lnt"> 27
-</span><span class="lnt"> 28
-</span><span class="lnt"> 29
-</span><span class="lnt"> 30
-</span><span class="lnt"> 31
-</span><span class="lnt"> 32
-</span><span class="lnt"> 33
-</span><span class="lnt"> 34
-</span><span class="lnt"> 35
-</span><span class="lnt"> 36
-</span><span class="lnt"> 37
-</span><span class="lnt"> 38
-</span><span class="lnt"> 39
-</span><span class="lnt"> 40
-</span><span class="lnt"> 41
-</span><span class="lnt"> 42
-</span><span class="lnt"> 43
-</span><span class="lnt"> 44
-</span><span class="lnt"> 45
-</span><span class="lnt"> 46
-</span><span class="lnt"> 47
-</span><span class="lnt"> 48
-</span><span class="lnt"> 49
-</span><span class="lnt"> 50
-</span><span class="lnt"> 51
-</span><span class="lnt"> 52
-</span><span class="lnt"> 53
-</span><span class="lnt"> 54
-</span><span class="lnt"> 55
-</span><span class="lnt"> 56
-</span><span class="lnt"> 57
-</span><span class="lnt"> 58
-</span><span class="lnt"> 59
-</span><span class="lnt"> 60
-</span><span class="lnt"> 61
-</span><span class="lnt"> 62
-</span><span class="lnt"> 63
-</span><span class="lnt"> 64
-</span><span class="lnt"> 65
-</span><span class="lnt"> 66
-</span><span class="lnt"> 67
-</span><span class="lnt"> 68
-</span><span class="lnt"> 69
-</span><span class="lnt"> 70
-</span><span class="lnt"> 71
-</span><span class="lnt"> 72
-</span><span class="lnt"> 73
-</span><span class="lnt"> 74
-</span><span class="lnt"> 75
-</span><span class="lnt"> 76
-</span><span class="lnt"> 77
-</span><span class="lnt"> 78
-</span><span class="lnt"> 79
-</span><span class="lnt"> 80
-</span><span class="lnt"> 81
-</span><span class="lnt"> 82
-</span><span class="lnt"> 83
-</span><span class="lnt"> 84
-</span><span class="lnt"> 85
-</span><span class="lnt"> 86
-</span><span class="lnt"> 87
-</span><span class="lnt"> 88
-</span><span class="lnt"> 89
-</span><span class="lnt"> 90
-</span><span class="lnt"> 91
-</span><span class="lnt"> 92
-</span><span class="lnt"> 93
-</span><span class="lnt"> 94
-</span><span class="lnt"> 95
-</span><span class="lnt"> 96
-</span><span class="lnt"> 97
-</span><span class="lnt"> 98
-</span><span class="lnt"> 99
-</span><span class="lnt">100
-</span><span class="lnt">101
-</span><span class="lnt">102
-</span><span class="lnt">103
-</span><span class="lnt">104
-</span><span class="lnt">105
-</span><span class="lnt">106
-</span><span class="lnt">107
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">System.IO</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">LitJson</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">J1_JsonReadAndWrite</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">   
-</span></span><span class="line"><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha0</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;写入特定字符串到Json文件中(但是这样也没有{}等符号,有点蠢)&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">File</span><span class="p">.</span><span class="n">WriteAllText</span>
-</span></span><span class="line"><span class="cl">            <span class="p">(</span>
-</span></span><span class="line"><span class="cl">                <span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">,</span>
-</span></span><span class="line"><span class="cl">                <span class="s">&#34;\&#34;PlayerName\&#34;:\&#34;Valira\&#34;&#34;</span>
-</span></span><span class="line"><span class="cl">            <span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha1</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;读取Json文件字符串&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">File</span><span class="p">.</span><span class="n">ReadAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">));</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha2</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;将对象JsonUtility序列化为string,然后写入文件&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Lurker</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">JsonUtility</span><span class="p">.</span><span class="n">ToJson</span><span class="p">(</span><span class="n">valira</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">File</span><span class="p">.</span><span class="n">WriteAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">,</span> <span class="n">val</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha3</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;读取Json文件中string,转化为对象&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">File</span><span class="p">.</span><span class="n">ReadAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="n">JsonUtility</span><span class="p">.</span><span class="n">FromJson</span><span class="p">&lt;</span><span class="n">Lurker</span><span class="p">&gt;(</span><span class="n">val</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha4</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;将对象LitJson序列化为string,然后写入文件&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Lurker</span><span class="p">();</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">JsonMapper</span><span class="p">.</span><span class="n">ToJson</span><span class="p">(</span><span class="n">valira</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">File</span><span class="p">.</span><span class="n">WriteAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">,</span> <span class="n">val</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha5</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;LitJson直接读取Json文件中顶层数据&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="n">Weapon</span><span class="p">&gt;</span> <span class="n">weapons</span> <span class="p">=</span>
-</span></span><span class="line"><span class="cl">                <span class="n">JsonMapper</span><span class="p">.</span><span class="n">ToObject</span><span class="p">&lt;</span><span class="n">List</span><span class="p">&lt;</span><span class="n">Weapon</span><span class="p">&gt;&gt;(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;WeaponData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha6</span><span class="p">))</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;LitJson反序列化Json中对象&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">File</span><span class="p">.</span><span class="n">ReadAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="n">JsonMapper</span><span class="p">.</span><span class="n">ToObject</span><span class="p">&lt;</span><span class="n">Lurker</span><span class="p">&gt;(</span><span class="n">val</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">valira</span><span class="p">.</span><span class="n">PlayerName</span><span class="p">);</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="na">
-</span></span></span><span class="line"><span class="cl"><span class="na">[System.Serializable]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">Lurker</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">PlayerName</span> <span class="p">=</span> <span class="s">&#34;Valira&#34;</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">Occupation</span> <span class="p">=</span> <span class="s">&#34;Wizard&#34;</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    
-</span></span><span class="line"><span class="cl">    <span class="c1">//private属性和public变量,都不会被存储</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">private</span> <span class="kt">string</span> <span class="n">hideSkill</span> <span class="p">=</span> <span class="s">&#34;Rasengan&#34;</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">HideSkill</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">get</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="k">return</span> <span class="n">hideSkill</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        <span class="k">set</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span>
-</span></span><span class="line"><span class="cl">            <span class="n">hideSkill</span> <span class="p">=</span> <span class="k">value</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">Weapon</span><span class="p">[]</span> <span class="n">Weapons</span> <span class="p">=</span> <span class="k">new</span><span class="p">[]</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">new</span> <span class="n">Weapon</span><span class="p">(</span><span class="s">&#34;Dagger&#34;</span><span class="p">,</span> <span class="m">1</span><span class="p">),</span>
-</span></span><span class="line"><span class="cl">        <span class="k">new</span> <span class="n">Weapon</span><span class="p">(</span><span class="s">&#34;machete&#34;</span><span class="p">,</span> <span class="m">2</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="p">};</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="c1">//不支持字典</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">string</span><span class="p">&gt;</span> <span class="n">missionDict</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">string</span><span class="p">&gt;()</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span> <span class="s">&#34;no.1&#34;</span><span class="p">,</span><span class="s">&#34;Kill 10 wolves&#34;</span> <span class="p">},</span>
-</span></span><span class="line"><span class="cl">        <span class="p">{</span> <span class="s">&#34;no.2&#34;</span><span class="p">,</span><span class="s">&#34;Talk to the villager&#34;</span> <span class="p">}</span>
-</span></span><span class="line"><span class="cl">    <span class="p">};</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="na">[System.Serializable]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">Weapon</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">WeaponName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">ATK</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">Weapon</span><span class="p">(</span><span class="kt">string</span> <span class="n">weaponName</span><span class="p">,</span> <span class="kt">int</span> <span class="n">atk</span><span class="p">)</span>
-</span></span><span class="line"><span class="cl">    <span class="p">{</span>
-</span></span><span class="line"><span class="cl">        <span class="k">this</span><span class="p">.</span><span class="n">WeaponName</span> <span class="p">=</span> <span class="n">weaponName</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">        <span class="k">this</span><span class="p">.</span><span class="n">ATK</span> <span class="p">=</span> <span class="n">atk</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl">    <span class="p">}</span>
-</span></span><span class="line"><span class="cl">        
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><hr>
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">  1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  3</span><span class="cl"><span class="k">using</span> <span class="nn">System.IO</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  4</span><span class="cl"><span class="k">using</span> <span class="nn">LitJson</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  5</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  6</span><span class="cl">
+</span></span><span class="line"><span class="ln">  7</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">J1_JsonReadAndWrite</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln">  8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">  9</span><span class="cl">   
+</span></span><span class="line"><span class="ln"> 10</span><span class="cl">    <span class="k">void</span> <span class="n">Update</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 11</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 12</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha0</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 13</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 14</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;写入特定字符串到Json文件中(但是这样也没有{}等符号,有点蠢)&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 15</span><span class="cl">            <span class="n">File</span><span class="p">.</span><span class="n">WriteAllText</span>
+</span></span><span class="line"><span class="ln"> 16</span><span class="cl">            <span class="p">(</span>
+</span></span><span class="line"><span class="ln"> 17</span><span class="cl">                <span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="ln"> 18</span><span class="cl">                <span class="s">&#34;\&#34;PlayerName\&#34;:\&#34;Valira\&#34;&#34;</span>
+</span></span><span class="line"><span class="ln"> 19</span><span class="cl">            <span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 20</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 21</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha1</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 22</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 23</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;读取Json文件字符串&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 24</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">File</span><span class="p">.</span><span class="n">ReadAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln"> 25</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 26</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha2</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 27</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 28</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;将对象JsonUtility序列化为string,然后写入文件&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 29</span><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Lurker</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 30</span><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">JsonUtility</span><span class="p">.</span><span class="n">ToJson</span><span class="p">(</span><span class="n">valira</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 31</span><span class="cl">            <span class="n">File</span><span class="p">.</span><span class="n">WriteAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">,</span> <span class="n">val</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 32</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 33</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha3</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 34</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 35</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;读取Json文件中string,转化为对象&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 36</span><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">File</span><span class="p">.</span><span class="n">ReadAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 37</span><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="n">JsonUtility</span><span class="p">.</span><span class="n">FromJson</span><span class="p">&lt;</span><span class="n">Lurker</span><span class="p">&gt;(</span><span class="n">val</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 38</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 39</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha4</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 40</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 41</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;将对象LitJson序列化为string,然后写入文件&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 42</span><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Lurker</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 43</span><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">JsonMapper</span><span class="p">.</span><span class="n">ToJson</span><span class="p">(</span><span class="n">valira</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 44</span><span class="cl">            <span class="n">File</span><span class="p">.</span><span class="n">WriteAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">,</span> <span class="n">val</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 45</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 46</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha5</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 47</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 48</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;LitJson直接读取Json文件中顶层数据&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 49</span><span class="cl">            <span class="n">List</span><span class="p">&lt;</span><span class="n">Weapon</span><span class="p">&gt;</span> <span class="n">weapons</span> <span class="p">=</span>
+</span></span><span class="line"><span class="ln"> 50</span><span class="cl">                <span class="n">JsonMapper</span><span class="p">.</span><span class="n">ToObject</span><span class="p">&lt;</span><span class="n">List</span><span class="p">&lt;</span><span class="n">Weapon</span><span class="p">&gt;&gt;(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;WeaponData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 51</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 52</span><span class="cl">        <span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">Alpha6</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln"> 53</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 54</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="s">&#34;LitJson反序列化Json中对象&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 55</span><span class="cl">            <span class="kt">string</span> <span class="n">val</span> <span class="p">=</span> <span class="n">File</span><span class="p">.</span><span class="n">ReadAllText</span><span class="p">(</span><span class="n">Application</span><span class="p">.</span><span class="n">persistentDataPath</span> <span class="p">+</span> <span class="s">&#34;/&#34;</span> <span class="p">+</span> <span class="s">&#34;PlayerData_Valira&#34;</span> <span class="p">+</span> <span class="s">&#34;.json&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 56</span><span class="cl">            <span class="n">Lurker</span> <span class="n">valira</span> <span class="p">=</span> <span class="n">JsonMapper</span><span class="p">.</span><span class="n">ToObject</span><span class="p">&lt;</span><span class="n">Lurker</span><span class="p">&gt;(</span><span class="n">val</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 57</span><span class="cl">            <span class="n">print</span><span class="p">(</span><span class="n">valira</span><span class="p">.</span><span class="n">PlayerName</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 58</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 59</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 60</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 61</span><span class="cl"><span class="na">
+</span></span></span><span class="line"><span class="ln"> 62</span><span class="cl"><span class="na">[System.Serializable]</span>
+</span></span><span class="line"><span class="ln"> 63</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">Lurker</span>
+</span></span><span class="line"><span class="ln"> 64</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 65</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">PlayerName</span> <span class="p">=</span> <span class="s">&#34;Valira&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 66</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">Occupation</span> <span class="p">=</span> <span class="s">&#34;Wizard&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 67</span><span class="cl">    
+</span></span><span class="line"><span class="ln"> 68</span><span class="cl">    <span class="c1">//private属性和public变量,都不会被存储</span>
+</span></span><span class="line"><span class="ln"> 69</span><span class="cl">    <span class="kd">private</span> <span class="kt">string</span> <span class="n">hideSkill</span> <span class="p">=</span> <span class="s">&#34;Rasengan&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 70</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">HideSkill</span>
+</span></span><span class="line"><span class="ln"> 71</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 72</span><span class="cl">        <span class="k">get</span>
+</span></span><span class="line"><span class="ln"> 73</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 74</span><span class="cl">            <span class="k">return</span> <span class="n">hideSkill</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 75</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 76</span><span class="cl">        <span class="k">set</span>
+</span></span><span class="line"><span class="ln"> 77</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 78</span><span class="cl">            <span class="n">hideSkill</span> <span class="p">=</span> <span class="k">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 79</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 80</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 81</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 82</span><span class="cl">    <span class="kd">public</span> <span class="n">Weapon</span><span class="p">[]</span> <span class="n">Weapons</span> <span class="p">=</span> <span class="k">new</span><span class="p">[]</span>
+</span></span><span class="line"><span class="ln"> 83</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 84</span><span class="cl">        <span class="k">new</span> <span class="n">Weapon</span><span class="p">(</span><span class="s">&#34;Dagger&#34;</span><span class="p">,</span> <span class="m">1</span><span class="p">),</span>
+</span></span><span class="line"><span class="ln"> 85</span><span class="cl">        <span class="k">new</span> <span class="n">Weapon</span><span class="p">(</span><span class="s">&#34;machete&#34;</span><span class="p">,</span> <span class="m">2</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 86</span><span class="cl">    <span class="p">};</span>
+</span></span><span class="line"><span class="ln"> 87</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 88</span><span class="cl">    <span class="c1">//不支持字典</span>
+</span></span><span class="line"><span class="ln"> 89</span><span class="cl">    <span class="kd">public</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">string</span><span class="p">&gt;</span> <span class="n">missionDict</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="kt">string</span><span class="p">&gt;()</span>
+</span></span><span class="line"><span class="ln"> 90</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 91</span><span class="cl">        <span class="p">{</span> <span class="s">&#34;no.1&#34;</span><span class="p">,</span><span class="s">&#34;Kill 10 wolves&#34;</span> <span class="p">},</span>
+</span></span><span class="line"><span class="ln"> 92</span><span class="cl">        <span class="p">{</span> <span class="s">&#34;no.2&#34;</span><span class="p">,</span><span class="s">&#34;Talk to the villager&#34;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 93</span><span class="cl">    <span class="p">};</span>
+</span></span><span class="line"><span class="ln"> 94</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 95</span><span class="cl"><span class="na">[System.Serializable]</span>
+</span></span><span class="line"><span class="ln"> 96</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">Weapon</span>
+</span></span><span class="line"><span class="ln"> 97</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 98</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">WeaponName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 99</span><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">ATK</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">100</span><span class="cl">
+</span></span><span class="line"><span class="ln">101</span><span class="cl">    <span class="kd">public</span> <span class="n">Weapon</span><span class="p">(</span><span class="kt">string</span> <span class="n">weaponName</span><span class="p">,</span> <span class="kt">int</span> <span class="n">atk</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">102</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">103</span><span class="cl">        <span class="k">this</span><span class="p">.</span><span class="n">WeaponName</span> <span class="p">=</span> <span class="n">weaponName</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">104</span><span class="cl">        <span class="k">this</span><span class="p">.</span><span class="n">ATK</span> <span class="p">=</span> <span class="n">atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">105</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">106</span><span class="cl">        
+</span></span><span class="line"><span class="ln">107</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
 <h2 id="二七个按键速查">二、七个按键速查
 </h2><div class="table-wrapper"><table>
 	<thead>
@@ -663,17 +349,9 @@
 <li><strong>LitJson</strong>：默认会把 public 字段 / 可读可写属性全部序列化，没有 <code>[Serializable]</code> 也能跑，但加了更稳妥，且和 Unity 其他系统兼容。</li>
 </ul>
 <h3 id="32-私有字段--public-属性都不会被-jsonutility-存储">3.2 私有字段 &amp; public 属性都<strong>不会</strong>被 JsonUtility 存储
-</h3><div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">private</span> <span class="kt">string</span> <span class="n">hideSkill</span> <span class="p">=</span> <span class="s">&#34;Rasengan&#34;</span><span class="p">;</span>     <span class="c1">// 私有字段：JsonUtility 不存</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="kt">string</span> <span class="n">HideSkill</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>       <span class="c1">// 属性：JsonUtility 不存</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><p>结果：<code>HideSkill</code> 在 JsonUtility 反序列化后为 <code>null</code>（因为 set 没被调用），如果代码里默认值又写在 backing field 里，那初始值也不会被保存。</p>
+</h3><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="kd">private</span> <span class="kt">string</span> <span class="n">hideSkill</span> <span class="p">=</span> <span class="s">&#34;Rasengan&#34;</span><span class="p">;</span>     <span class="c1">// 私有字段：JsonUtility 不存</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="kd">public</span> <span class="kt">string</span> <span class="n">HideSkill</span> <span class="p">{</span> <span class="k">get</span><span class="p">;</span> <span class="k">set</span><span class="p">;</span> <span class="p">}</span>       <span class="c1">// 属性：JsonUtility 不存</span>
+</span></span></code></pre></div><p>结果：<code>HideSkill</code> 在 JsonUtility 反序列化后为 <code>null</code>（因为 set 没被调用），如果代码里默认值又写在 backing field 里，那初始值也不会被保存。</p>
 <p>LitJson 对属性支持好一些（如果属性是 public get + set 且两边都有），但 private 字段也不会动。</p>
 <h3 id="33-数组-vs-字典">3.3 数组 vs 字典
 </h3><ul>
@@ -688,15 +366,8 @@
 <p>如果你用 JsonUtility 又想存字典怎么办？常见做法：把 Dictionary 转成 <code>List&lt;KeyValuePairWrapper&gt;</code>（一个 KV 对的数组）存，读出来再恢复回 Dictionary。</p>
 </blockquote>
 <h3 id="34-weapon-类有自定义构造函数">3.4 Weapon 类有自定义构造函数
-</h3><div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="kd">public</span> <span class="n">Weapon</span><span class="p">(</span><span class="kt">string</span> <span class="n">weaponName</span><span class="p">,</span> <span class="kt">int</span> <span class="n">atk</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><ul>
+</h3><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="kd">public</span> <span class="n">Weapon</span><span class="p">(</span><span class="kt">string</span> <span class="n">weaponName</span><span class="p">,</span> <span class="kt">int</span> <span class="n">atk</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
+</span></span></code></pre></div><ul>
 <li><strong>JsonUtility</strong>：反序列化时不调用构造函数，直接反射给字段赋值，所以 Weapon 即使「没有无参构造函数」也能正常反序列化回来。</li>
 <li><strong>LitJson</strong>：对无参构造有要求，很多情况下默认构造会被调；如果类中声明了有参构造又没写无参，部分版本的 LitJson 可能抛异常，<strong>建议手动补一个 <code>public Weapon() {}</code> 无参构造</strong>。</li>
 </ul>
@@ -750,41 +421,20 @@
 </table></div>
 <h3 id="顶层是数组时-jsonutility-的工作方式">顶层是数组时 JsonUtility 的工作方式
 </h3><p>假设有一个 <code>WeaponData_Valira.json</code>：</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">[</span>
-</span></span><span class="line"><span class="cl">  <span class="p">{</span> <span class="nt">&#34;WeaponName&#34;</span><span class="p">:</span><span class="s2">&#34;Dagger&#34;</span><span class="p">,</span><span class="nt">&#34;ATK&#34;</span><span class="p">:</span><span class="mi">1</span> <span class="p">},</span>
-</span></span><span class="line"><span class="cl">  <span class="p">{</span> <span class="nt">&#34;WeaponName&#34;</span><span class="p">:</span><span class="s2">&#34;machete&#34;</span><span class="p">,</span><span class="nt">&#34;ATK&#34;</span><span class="p">:</span><span class="mi">2</span> <span class="p">}</span>
-</span></span><span class="line"><span class="cl"><span class="p">]</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><p>JsonUtility 不能直接 <code>JsonUtility.FromJson&lt;List&lt;Weapon&gt;&gt;(File.ReadAllText(...))</code>——它要求顶层是对象。两种解决方法：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="ln">1</span><span class="cl"><span class="p">[</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl">  <span class="p">{</span> <span class="nt">&#34;WeaponName&#34;</span><span class="p">:</span><span class="s2">&#34;Dagger&#34;</span><span class="p">,</span><span class="nt">&#34;ATK&#34;</span><span class="p">:</span><span class="mi">1</span> <span class="p">},</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl">  <span class="p">{</span> <span class="nt">&#34;WeaponName&#34;</span><span class="p">:</span><span class="s2">&#34;machete&#34;</span><span class="p">,</span><span class="nt">&#34;ATK&#34;</span><span class="p">:</span><span class="mi">2</span> <span class="p">}</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl"><span class="p">]</span>
+</span></span></code></pre></div><p>JsonUtility 不能直接 <code>JsonUtility.FromJson&lt;List&lt;Weapon&gt;&gt;(File.ReadAllText(...))</code>——它要求顶层是对象。两种解决方法：</p>
 <ol>
 <li>
 <p><strong>套一个壳类</strong>（JsonUtility 官方推荐）：</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="cl"><span class="na">[Serializable]</span>
-</span></span><span class="line"><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">WeaponListWrapper</span>
-</span></span><span class="line"><span class="cl"><span class="p">{</span>
-</span></span><span class="line"><span class="cl">    <span class="kd">public</span> <span class="n">List</span><span class="p">&lt;</span><span class="n">Weapon</span><span class="p">&gt;</span> <span class="n">list</span><span class="p">;</span>
-</span></span><span class="line"><span class="cl"><span class="p">}</span>
-</span></span></code></pre></td></tr></table>
-</div>
-</div><p>然后把 JSON 改为 <code>{ &quot;list&quot;: [ ... ] }</code>，或者把文件内容改成 <code>{ &quot;list&quot;: &lt;原文件内容&gt; }</code> 再反序列化。</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="na">[Serializable]</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">WeaponListWrapper</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl">    <span class="kd">public</span> <span class="n">List</span><span class="p">&lt;</span><span class="n">Weapon</span><span class="p">&gt;</span> <span class="n">list</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">5</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>然后把 JSON 改为 <code>{ &quot;list&quot;: [ ... ] }</code>，或者把文件内容改成 <code>{ &quot;list&quot;: &lt;原文件内容&gt; }</code> 再反序列化。</p>
 </li>
 <li>
 <p><strong>直接用 LitJson</strong>：就像按键 5 那样，一行 <code>JsonMapper.ToObject&lt;List&lt;Weapon&gt;&gt;(filePath)</code> 搞定。</p>
@@ -793,40 +443,18 @@
 <hr>
 <h2 id="五常见写入流程梳理">五、常见写入流程梳理
 </h2><p>按键 0 的「直接写片段字符串」在实际项目中不会出现，一般都是：</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">1. new Lurker() 构造对象 / 从存档读出对象改一下字段
-</span></span><span class="line"><span class="cl">2. ToJson 序列化为 string
-</span></span><span class="line"><span class="cl">   ├─ JsonUtility.ToJson(obj)
-</span></span><span class="line"><span class="cl">   └─ JsonMapper.ToJson(obj)     (LitJson)
-</span></span><span class="line"><span class="cl">3. File.WriteAllText(path, jsonString) 写文件
-</span></span></code></pre></td></tr></table>
-</div>
-</div><p>读取就是逆操作：</p>
-<div class="highlight"><div class="chroma">
-<table class="lntable"><tr><td class="lntd">
-<pre tabindex="0" class="chroma"><code><span class="lnt">1
-</span><span class="lnt">2
-</span><span class="lnt">3
-</span><span class="lnt">4
-</span><span class="lnt">5
-</span></code></pre></td>
-<td class="lntd">
-<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">1. File.ReadAllText(path) 读 JSON 字符串
-</span></span><span class="line"><span class="cl">   (LitJson 顶层数组/对象可选 JsonMapper.ToObject&lt;T&gt;(path) 跳过这一步)
-</span></span><span class="line"><span class="cl">2. FromJson 反序列化回对象
-</span></span><span class="line"><span class="cl">   ├─ JsonUtility.FromJson&lt;Lurker&gt;(jsonStr)
-</span></span><span class="line"><span class="cl">   └─ JsonMapper.ToObject&lt;Lurker&gt;(jsonStr)     (LitJson)
-</span></span></code></pre></td></tr></table>
-</div>
-</div><blockquote>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="ln">1</span><span class="cl">1. new Lurker() 构造对象 / 从存档读出对象改一下字段
+</span></span><span class="line"><span class="ln">2</span><span class="cl">2. ToJson 序列化为 string
+</span></span><span class="line"><span class="ln">3</span><span class="cl">   ├─ JsonUtility.ToJson(obj)
+</span></span><span class="line"><span class="ln">4</span><span class="cl">   └─ JsonMapper.ToJson(obj)     (LitJson)
+</span></span><span class="line"><span class="ln">5</span><span class="cl">3. File.WriteAllText(path, jsonString) 写文件
+</span></span></code></pre></div><p>读取就是逆操作：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="ln">1</span><span class="cl">1. File.ReadAllText(path) 读 JSON 字符串
+</span></span><span class="line"><span class="ln">2</span><span class="cl">   (LitJson 顶层数组/对象可选 JsonMapper.ToObject&lt;T&gt;(path) 跳过这一步)
+</span></span><span class="line"><span class="ln">3</span><span class="cl">2. FromJson 反序列化回对象
+</span></span><span class="line"><span class="ln">4</span><span class="cl">   ├─ JsonUtility.FromJson&lt;Lurker&gt;(jsonStr)
+</span></span><span class="line"><span class="ln">5</span><span class="cl">   └─ JsonMapper.ToObject&lt;Lurker&gt;(jsonStr)     (LitJson)
+</span></span></code></pre></div><blockquote>
 <p>Unity 里 JSON 和二进制最大的不同：JSON 人眼可改，便于调试和做策划配置表；缺点是体积略大、解析稍慢、没有类型安全性（字段名写错就是 null）。<strong>单机存档两者皆可，跨版本兼容 / 策划配置表一般选 JSON，纯本地大存档选 BinaryFormatter 或二进制协议。</strong></p>
 </blockquote>
 
@@ -874,220 +502,37 @@
 
     
 
-<aside class="related-content--wrapper">
-    <h2 class="section-title">相关文章</h2>
-    <div class="related-content">
-        <div class="flex article-list--tile">
-            
-                
-<article class="">
-    <a href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-file-filestream-binaryformatter/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</h2>
-        </div>
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-file-filestream-binaryformatter/">
+      <span class="app-related-t">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</span>
+      <span class="app-related-m">2026-09-01</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/dependency-injection-example/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">依赖注入代码示例（DI / ServiceCollection / 构造函数注入）</h2>
-        </div>
+    <a class="app-related-item" href="/p/puremvc-framework-example/">
+      <span class="app-related-t">Unity PureMVC 框架示例</span>
+      <span class="app-related-m">2026-09-17</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/dotnet-config-reading-example/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）</h2>
-        </div>
+    <a class="app-related-item" href="/p/csharp-dict-principle/">
+      <span class="app-related-t">C# 字典底层实现原理</span>
+      <span class="app-related-m">2026-09-08</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/puremvc-framework-example/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">Unity PureMVC 框架示例</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity-ui%E6%A8%A1%E5%9D%97%E5%AE%9E%E7%8E%B0/">
+      <span class="app-related-t">Unity UI模块实现</span>
+      <span class="app-related-m">2026-08-28</span>
     </a>
-</article>
-
-            
-                
-<article class="">
-    <a href="/p/csharp-dict-principle/">
-        
-        
-
-        <div class="article-details">
-            <h2 class="article-title">C# 字典底层实现原理</h2>
-        </div>
+    <a class="app-related-item" href="/p/unity-%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0%E8%87%AA%E5%AE%9A%E4%B9%89%E7%82%B9%E5%87%BB%E9%80%BB%E8%BE%91/">
+      <span class="app-related-t">Unity 代码实现自定义点击逻辑</span>
+      <span class="app-related-m">2026-08-28</span>
     </a>
-</article>
-
-            
-        </div>
-    </div>
+  </div>
 </aside>
+
 
      
     
         
     
-
-    <footer class="site-footer">
-    <section class="copyright">
-        &copy; 
-        
-            2025 - 
-        
-        2026 KimKitsuragi
-    </section>
-    
-
-
-   
-<section class="count_info">
-    <div>
-        本站稳定运行：
-        <span id="ds" class="running-days number-highlight"></span>
-        天
-        <span id="hs" class="running-days number-highlight"></span>
-        小时
-        <span id="ms" class="running-days number-highlight"></span>
-        分钟
-    </div>
-    <div>
-        
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-            
-        
-        共发表文章数：
-        <span class="number-highlight">25</span>
-        篇 · 总计
-        <span class="number-highlight">72.36</span>
-        k 字
-    </div>
-    <div>
-        <span id="busuanzi_container_site_pv">
-            本站总访问量：
-            <span id="busuanzi_value_site_pv" class="number-highlight"></span>
-            次
-        </span>
-    </div>
-</section>
-
-
-<script>
-(function() {
-    
-    const startDate = '2026-01-01';
-    const s1 = new Date(startDate.replace(/-/g, "/"));
-    const s2 = new Date();
-    const diff = s2.getTime() - s1.getTime();
-
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
-    const ds = document.getElementById('ds');
-    const hs = document.getElementById('hs');
-    const ms = document.getElementById('ms');
-
-    if (ds) ds.textContent = days;
-    if (hs) hs.textContent = hours;
-    if (ms) ms.textContent = minutes;
-
-    const pv = document.getElementById('busuanzi_value_site_pv');
-    if (pv) {
-        pv.classList.add('number-highlight');
-        
-        pv.addEventListener('DOMNodeInserted', function() {
-            const value = parseInt(this.textContent);
-            if (value > 1000) {
-                this.textContent = '1';
-            }
-        });
-    }
-})();
-</script>
-
-
-<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
     
 <div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
@@ -1169,6 +614,50 @@
     
 
             </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一完整脚本">一、完整脚本</a></li>
+    <li><a href="#二七个按键速查">二、七个按键速查</a></li>
+    <li><a href="#三数据类的几个注意点">三、数据类的几个注意点</a>
+      <ol>
+        <li><a href="#31-systemserializable-属性">3.1 <code>[System.Serializable]</code> 属性</a></li>
+        <li><a href="#32-私有字段--public-属性都不会被-jsonutility-存储">3.2 私有字段 &amp; public 属性都<strong>不会</strong>被 JsonUtility 存储</a></li>
+        <li><a href="#33-数组-vs-字典">3.3 数组 vs 字典</a></li>
+        <li><a href="#34-weapon-类有自定义构造函数">3.4 Weapon 类有自定义构造函数</a></li>
+      </ol>
+    </li>
+    <li><a href="#四jsonutility-vs-litjson-对照">四、JsonUtility vs LitJson 对照</a>
+      <ol>
+        <li><a href="#顶层是数组时-jsonutility-的工作方式">顶层是数组时 JsonUtility 的工作方式</a></li>
+      </ol>
+    </li>
+    <li><a href="#五常见写入流程梳理">五、常见写入流程梳理</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
         </div>
         <script 
                 src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
@@ -1187,34 +676,6 @@
     }());
 </script>
 
-
-
-
-<style>
-  @font-face {
-    font-family: 'MengWaXiYuan';
-    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-  }
-  :root {
-    --font-primary: 'MengWaXiYuan', sans-serif;
-  }
-  html, body,
-  .article-content,
-  .single__contents,
-  .widget--toc,
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-primary) !important;
-  }
-  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
-    font-family: inherit !important;
-  }
-</style>
-
-
-
 <style>
   #TableOfContents > ul ul,
   #TableOfContents > ul ol,
@@ -1230,10 +691,9 @@
 
 <style>
   #backTopBtn {
-    display: none;
     position: fixed;
     bottom: 30px;
-    right: 20px;  
+    right: 20px;
     z-index: 99;
     cursor: pointer;
     width: 30px;
@@ -1244,7 +704,12 @@
     background-position: center;
     border: none;
     outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
   }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
 </style>
 
 <script>
@@ -1287,22 +752,43 @@
 
     
     function initScrollTop() {
-      const rightSidebar = document.querySelector(".right-sidebar");
-      if (!rightSidebar) return;
-
       const btn = document.createElement("div");
       btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
       btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
-      rightSidebar.appendChild(btn);
+      document.body.appendChild(btn);
 
-      window.addEventListener('scroll', () => {
-        btn.style.display = window.scrollY > 20 ? "block" : "none";
-      });
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
     }
 
     
     initTocHide();
     initScrollTop();
+    initReveal();
   });
 </script>
 
@@ -1381,66 +867,6 @@
   document.addEventListener('DOMContentLoaded', initCodeMoreBox);
 </script>
 
-<div id="jsi-flying-fish-container"></div>
-
-
-<style>
-#jsi-flying-fish-container {
-    position: fixed;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 120px;
-    z-index: -1;
-    opacity: 0;           
-    overflow: hidden;
-    pointer-events: none;
-    transition: opacity .3s;
-}
- 
-.show-fish #jsi-flying-fish-container {
-    opacity: .5;
-}
-</style>
-
-
-<script>
-window.initFlyingFish = function () {
-    const container = document.getElementById('jsi-flying-fish-container');
-    if (!container) return;
-
-     
-    const oldCanvas = container.querySelector('canvas');
-    if (oldCanvas) oldCanvas.remove();
-
-     
-    const script = document.createElement('script');
-    script.src = 'https://cdn.meimolihan.eu.org/hugo/fish/fish.js';
-    script.onload = function () {
-        if (typeof RENDERER !== 'undefined') RENDERER.init();
-    };
-    document.head.appendChild(script);
-
-     
-    function checkBottom() {
-        const doc = document.documentElement;
-        const isBottom = (window.innerHeight + Math.ceil(window.pageYOffset))
-                         >= (doc.scrollHeight - 10);
-        document.body.classList.toggle('show-fish', isBottom);
-    }
-
-     
-    window.addEventListener('scroll', checkBottom);
-    checkBottom(); 
-};
-
- 
-document.addEventListener('DOMContentLoaded', initFlyingFish);
-
- 
-document.addEventListener('pjax:complete', initFlyingFish);
-</script>
-
 
 <div id="toast-stack"></div>
 
@@ -1505,8 +931,11 @@ document.addEventListener('pjax:complete', initFlyingFish);
     container.addEventListener('click', e => {
       if (!e.target.matches('.copyCodeButton')) return;
       const wrap = e.target.closest('pre, .highlight');
-      const codeTd = wrap?.querySelector('td:nth-child(2)') || wrap;
-      const txt = codeTd ? codeTd.textContent.trim() : '';
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
       navigator.clipboard.writeText(txt)
         .then(() => pushToast())
         .catch(err => alert('复制失败：' + err));
@@ -1517,358 +946,89 @@ document.addEventListener('pjax:complete', initFlyingFish);
 
 <style>
  
-.copyCodeButton {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  border-radius: 4px;
-  border: 1px solid #333;
-  background: #3d3c3c;
-  color: #fff;
-  padding: 4px 8px;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background .2s;
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
 }
-.copyCodeButton:hover {
-  background: var(--hover-text-color);
-  color: #fff;
-}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
 
  
-.snack-left-top {
-  position: fixed;
-  left: 20px;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  transform: translateX(calc(-100% - 20px));
-  width: 300px;
-  height: 60px;
-  padding: 0;
-  margin: 0;
-  border: none;
-  border-radius: 15px;
-  background: var(--hover-text-color);
-  color: #fff;
-  box-shadow: 4px 4px 14px rgba(0, 0, 0, .35);
-  z-index: 9999;
-  font-size: 18px;
-  font-weight: bold;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
 }
- 
-.snack-left-top.show {
-  transform: translateX(0);
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
 }
- 
-#toast-stack {
-  position: fixed;
-  left: 0;
-  top: calc(20px + env(safe-area-inset-top, 0px));
-  z-index: 9999;
-  pointer-events: none;
-}
-
- 
-#toast-stack .snack-left-top {
-  position: relative;    
-  margin-bottom: 12px;   
-  pointer-events: auto;
-  transition: transform .35s cubic-bezier(.4, 0, .2, 1),
-              opacity   .35s cubic-bezier(.4, 0, .2, 1);
-  opacity: 0;
-  transform: translateX(calc(-100% - 20px));
-}
-
-#toast-stack .snack-left-top.show {
-  opacity: 1;
-  transform: translateX(0);
-}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
 </style>
-
-<style>
-   
-  .fixed-ghost-box {
-    position: fixed;
-    bottom: 90px;      
-    right: 20px;       
-    z-index: 10;       
-    background-color: transparent;
-    margin: 0;
-    pointer-events: none;  
-    overflow: visible;
-  }
-
-   
-  #ghost {
-    position: relative;
-    transform: scale(0.3);   
-    transform-origin: center center;  
-    pointer-events: none;
-  }
-
-  #red {
-    animation: upNDown infinite 0.5s;
-    position: relative;
-    width: 140px;
-    height: 140px;
-    display: grid;
-    grid-template-columns: repeat(14, 1fr);
-    grid-template-rows: repeat(14, 1fr);
-    grid-column-gap: 0px;
-    grid-row-gap: 0px;
-    grid-template-areas:
-      "a1  a2  a3  a4  a5  top0  top0  top0  top0  a10 a11 a12 a13 a14"
-      "b1  b2  b3  top1 top1 top1 top1 top1 top1 top1 top1 b12 b13 b14"
-      "c1 c2 top2 top2 top2 top2 top2 top2 top2 top2 top2 top2 c13 c14"
-      "d1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 d14"
-      "e1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 e14"
-      "f1 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 top3 f14"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4 top4"
-      "st0 st0 an4 st1 an7 st2 an10 an10 st3 an13 st4 an16 st5 st5"
-      "an1 an2 an3 an5 an6 an8 an9 an9 an11 an12 an14 an15 an17 an18";
-  }
-
-  @keyframes upNDown {
-    0%,49% { transform: translateY(0px); }
-    50%,100% { transform: translateY(-10px); }
-  }
-
-  #top0,#top1,#top2,#top3,#top4,#st0,#st1,#st2,#st3,#st4,#st5 {
-    background-color: rgba(255, 0, 0, 0.397);
-  }
-  #top0 { grid-area: top0; }
-  #top1 { grid-area: top1; }
-  #top2 { grid-area: top2; }
-  #top3 { grid-area: top3; }
-  #top4 { grid-area: top4; }
-  #st0 { grid-area: st0; }
-  #st1 { grid-area: st1; }
-  #st2 { grid-area: st2; }
-  #st3 { grid-area: st3; }
-  #st4 { grid-area: st4; }
-  #st5 { grid-area: st5; }
-
-  #an1 { grid-area: an1; animation: flicker0 infinite 0.5s; }
-  #an18 { grid-area: an18; animation: flicker0 infinite 0.5s; }
-  #an2 { grid-area: an2; animation: flicker1 infinite 0.5s; }
-  #an17 { grid-area: an17; animation: flicker1 infinite 0.5s; }
-  #an3 { grid-area: an3; animation: flicker1 infinite 0.5s; }
-  #an16 { grid-area: an16; animation: flicker1 infinite 0.5s; }
-  #an4 { grid-area: an4; animation: flicker1 infinite 0.5s; }
-  #an15 { grid-area: an15; animation: flicker1 infinite 0.5s; }
-  #an6 { grid-area: an6; animation: flicker0 infinite 0.5s; }
-  #an12 { grid-area: an12; animation: flicker0 infinite 0.5s; }
-  #an7 { grid-area: an7; animation: flicker0 infinite 0.5s; }
-  #an13 { grid-area: an13; animation: flicker0 infinite 0.5s; }
-  #an9 { grid-area: an9; animation: flicker1 infinite 0.5s; }
-  #an10 { grid-area: an10; animation: flicker1 infinite 0.5s; }
-  #an8 { grid-area: an8; animation: flicker0 infinite 0.5s; }
-  #an11 { grid-area: an11; animation: flicker0 infinite 0.5s; }
-
-  @keyframes flicker0 {
-    0%,49% { background-color: rgba(255, 0, 0, 0.397); }
-    50%,100% { background-color: transparent; }
-  }
-  @keyframes flicker1 {
-    0%,49% { background-color: transparent; }
-    50%,100% { background-color: rgba(255, 0, 0, 0.397); }
-  }
-
-  #eye { width: 40px; height: 50px; position: absolute; top: 30px; left: 10px; }
-  #eye::before { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute; }
-  #eye::after { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute; }
-
-  #eye1 { width: 40px; height: 50px; position: absolute; top: 30px; right: 30px; }
-  #eye1::before { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 20px; height: 50px; transform: translateX(10px); display: block; position: absolute; }
-  #eye1::after { content: ""; background-color: rgba(255, 255, 255, 0.182); width: 40px; height: 30px; transform: translateY(10px); display: block; position: absolute; }
-
-  #pupil { width: 20px; height: 20px; background-color: rgba(101, 81, 248, 0.277); position: absolute; top: 50px; left: 10px; z-index: 1; animation: eyesMovement infinite 3s; }
-  #pupil1 { width: 20px; height: 20px; background-color: rgba(101, 81, 248, 0.277); position: absolute; top: 50px; right: 50px; z-index: 1; animation: eyesMovement infinite 3s; }
-
-  @keyframes eyesMovement {
-    0%,49% { transform: translateX(0px); }
-    50%,99% { transform: translateX(10px); }
-    100% { transform: translateX(0px); }
-  }
-
-  #shadow {
-    background-color: black;
-    width: 140px;
-    height: 140px;
-    position: absolute;
-	border-radius: 50%;
-    transform: rotateX(80deg);
-    filter: blur(20px);
-    top: 80%;
-    animation: shadowMovement infinite 0.5s;
-  }
-  @keyframes shadowMovement {
-    0%,49% { opacity: 0.5; }
-    50%,100% { opacity: 0.2; }
-  }
-
-   
-  @media (max-width: 1444px) {
-    #ghost { 
-      transform: scale(0.3) !important; 
-      transform-origin: center center !important;
-    }
-    .fixed-ghost-box {
-      bottom: 90px !important;
-      right: 5px !important;
-    }
-  }
-</style>
-
-
-<div class="fixed-ghost-box">
-  <div id="ghost">
-    <div id="red">
-      <div id="pupil"></div>
-      <div id="pupil1"></div>
-      <div id="eye"></div>
-      <div id="eye1"></div>
-      <div id="top0"></div>
-      <div id="top1"></div>
-      <div id="top2"></div>
-      <div id="top3"></div>
-      <div id="top4"></div>
-      <div id="st0"></div>
-      <div id="st1"></div>
-      <div id="st2"></div>
-      <div id="st3"></div>
-      <div id="st4"></div>
-      <div id="st5"></div>
-      <div id="an1"></div>
-      <div id="an2"></div>
-      <div id="an3"></div>
-      <div id="an4"></div>
-      <div id="an5"></div>
-      <div id="an6"></div>
-      <div id="an7"></div>
-      <div id="an8"></div>
-      <div id="an9"></div>
-      <div id="an10"></div>
-      <div id="an11"></div>
-      <div id="an12"></div>
-      <div id="an13"></div>
-      <div id="an14"></div>
-      <div id="an15"></div>
-      <div id="an16"></div>
-      <div id="an17"></div>
-      <div id="an18"></div>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">25</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">71.61</span>k 字</span>
     </div>
-    <div id="shadow"></div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>
-</div>
-
-
-<style>
-   
-  .btn-wrap {
-    color: #ffffff95;
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-    display: inline-block;
-    position: relative;
-  }
-
-   
-  .footer-hover-btn {
-    color: #ffffff95;
-    font-size: 14px;
-    border: none;
-    background: transparent;
-    font-weight: 600;
-    font-family: 'Poppins', sans-serif;
-    cursor: pointer;
-    outline: none;
-    padding: 12px 20px;
-    margin: 0;
-    display: inline-block;
-    position: relative;
-    pointer-events: none;
-  }
-
-   
-  .btn-wrap::before {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #1900ff;
-    transition: 0.5s ease;
-    position: absolute;
-    left: 0;
-    top: 8px;
-  }
-  .btn-wrap::after {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #f44336;
-    transition: 0.5s ease;
-    position: absolute;
-    right: 0;
-    top: 8px;
-  }
-
-   
-  .footer-hover-btn::before {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #1900ff;
-    transition: 0.5s ease;
-    position: absolute;
-    left: 0;
-    bottom: 8px;
-  }
-  .footer-hover-btn::after {
-    content: '';
-    width: 0%;
-    height: 2px;
-    background: #f44336;
-    transition: 0.5s ease;
-    position: absolute;
-    right: 0;
-    bottom: 8px;
-  }
-
-   
-  .btn-wrap:hover::before,
-  .btn-wrap:hover::after,
-  .btn-wrap:hover .footer-hover-btn::before,
-  .btn-wrap:hover .footer-hover-btn::after {
-    width: 50%;
-  }
-
-   
-  @media (max-width: 768px) {
-    .footer-hover-btn {
-      padding: 8px 12px;
-    }
-  }
-</style>
-
-<div class="btn-wrap">
-  <button class="footer-hover-btn">
-    --KK57-0803.0815--
-  </button>
-</div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
 
     </body>
 </html>

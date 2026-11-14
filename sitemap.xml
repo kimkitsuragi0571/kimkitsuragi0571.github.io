@@ -5,7 +5,7 @@
     <loc>https://kimkitsuragi0571.github.io/</loc>
     <lastmod>2026-09-17T10:30:00+08:00</lastmod>
   </url><url>
-    <loc>https://kimkitsuragi0571.github.io/categories/</loc>
+    <loc>https://kimkitsuragi0571.github.io/categories/.net%E5%BC%80%E5%8F%91/</loc>
     <lastmod>2026-09-17T10:30:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/di/</loc>
@@ -20,16 +20,16 @@
     <loc>https://kimkitsuragi0571.github.io/tags/servicecollection/</loc>
     <lastmod>2026-09-17T10:30:00+08:00</lastmod>
   </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/</loc>
-    <lastmod>2026-09-17T10:30:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/categories/unity/</loc>
-    <lastmod>2026-09-17T10:30:00+08:00</lastmod>
-  </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/%E7%AC%94%E8%AE%B0/</loc>
     <lastmod>2026-09-17T10:30:00+08:00</lastmod>
   </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/</loc>
+    <lastmod>2026-09-17T10:30:00+08:00</lastmod>
+  </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/</loc>
+    <lastmod>2026-09-17T10:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/categories/</loc>
     <lastmod>2026-09-17T10:30:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/%E4%BE%9D%E8%B5%96%E6%B3%A8%E5%85%A5/</loc>
@@ -57,6 +57,9 @@
     <lastmod>2026-09-17T09:30:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/puremvc/</loc>
+    <lastmod>2026-09-17T09:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/categories/unity/</loc>
     <lastmod>2026-09-17T09:30:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/p/puremvc-framework-example/</loc>
@@ -320,12 +323,12 @@
     <loc>https://kimkitsuragi0571.github.io/archives/</loc>
     <lastmod>2025-12-28T00:00:00+00:00</lastmod>
   </url><url>
+    <loc>https://kimkitsuragi0571.github.io/about/</loc>
+  </url><url>
     <loc>https://kimkitsuragi0571.github.io/%E9%93%BE%E6%8E%A5/</loc>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/categories/test/</loc>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/search/</loc>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/%E7%9B%B8%E5%85%B3/</loc>
   </url>
 </urlset>
