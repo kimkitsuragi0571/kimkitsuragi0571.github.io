@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content=".NET 正式项目里几乎都用 Microsoft.Extensions.Logging 这套日志抽象：它不绑定具体输出端（控制台、文件、第三方），通过 DI 注入 ILogger&lt;T&gt; 就能在任意类里打日志。本文用一个「玩家攻击」的例子，演示：\n">
+<title>Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）</title>
+
+<link rel='canonical' href='https://kimkitsuragi0571.github.io/p/dotnet-logging-example/'>
+
+<link rel="stylesheet" href="/scss/style.min.01920ba5c68bf2479477d7e8949bb767b4a83411c650904db3f4a360a6793dc3.css"><meta property='og:title' content="Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）">
+<meta property='og:description' content=".NET 正式项目里几乎都用 Microsoft.Extensions.Logging 这套日志抽象：它不绑定具体输出端（控制台、文件、第三方），通过 DI 注入 ILogger&lt;T&gt; 就能在任意类里打日志。本文用一个「玩家攻击」的例子，演示：\n">
+<meta property='og:url' content='https://kimkitsuragi0571.github.io/p/dotnet-logging-example/'>
+<meta property='og:site_name' content='IBN5100'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='Dotnet' /><meta property='article:tag' content='日志' /><meta property='article:tag' content='ILogger' /><meta property='article:tag' content='DI' /><meta property='article:published_time' content='2026-11-14T10:00:00&#43;08:00'/><meta property='article:modified_time' content='2026-11-14T10:00:00&#43;08:00'/>
+<meta name="twitter:title" content="Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）">
+<meta name="twitter:description" content=".NET 正式项目里几乎都用 Microsoft.Extensions.Logging 这套日志抽象：它不绑定具体输出端（控制台、文件、第三方），通过 DI 注入 ILogger&lt;T&gt; 就能在任意类里打日志。本文用一个「玩家攻击」的例子，演示：\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
+    </head>
+    <body class="
+    article-page
+    
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "light");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/.net%E5%BC%80%E5%8F%91/" >
+                .NET开发
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/dotnet-logging-example/">Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）</a>
+        </h2>
+    
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published" datetime='2026-11-14T10:00:00&#43;08:00'>2026-11-14</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    阅读时长: 5 分钟
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <p>.NET 正式项目里几乎都用 <code>Microsoft.Extensions.Logging</code> 这套日志抽象：它不绑定具体输出端（控制台、文件、第三方），通过 DI 注入 <code>ILogger&lt;T&gt;</code> 就能在任意类里打日志。本文用一个「玩家攻击」的例子，演示：</p>
+<ol>
+<li><strong>注册日志系统</strong> — <code>AddLogging</code> + <code>AddConsole</code>，并设定最低输出级别</li>
+<li><strong>构造函数注入 <code>ILogger&lt;T&gt;</code></strong> — 泛型参数只是日志标签</li>
+<li><strong>不同级别输出</strong> — <code>LogDebug</code> / <code>LogInformation</code> / <code>LogWarning</code> / <code>LogError</code></li>
+<li><strong>结构化占位符</strong> — 为什么推荐 <code>{Power}</code> 而不是字符串拼接</li>
+<li><strong>异常日志</strong> — <code>LogError(ex, ...)</code> 把异常对象一起带上</li>
+</ol>
+<hr>
+<h2 id="一完整脚本">一、完整脚本
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">Microsoft.Extensions.DependencyInjection</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">Microsoft.Extensions.Logging</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="kd">internal</span> <span class="k">class</span> <span class="nc">Program</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl">    <span class="kd">public</span> <span class="kd">static</span> <span class="k">void</span> <span class="n">Main</span><span class="p">(</span><span class="kt">string</span><span class="p">[]</span> <span class="n">args</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">        <span class="kt">var</span> <span class="n">serv</span> <span class="p">=</span> <span class="k">new</span> <span class="n">ServiceCollection</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">
+</span></span><span class="line"><span class="ln">11</span><span class="cl">        <span class="c1">// 开启日志系统 + 注册日志级别和输出对象(直接在注册列表中注册对日志的要求)</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">        <span class="c1">// 需要在 DI 容器创建之前开启，因为其他类创建时需要立即用到日志系统</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">        <span class="n">serv</span><span class="p">.</span><span class="n">AddLogging</span><span class="p">((</span><span class="n">ILoggingBuilder</span> <span class="n">logBuilder</span><span class="p">)</span> <span class="p">=&gt;</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">            <span class="c1">// 告诉日志系统把记录的文字打印到 Console 窗口内</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">            <span class="n">logBuilder</span><span class="p">.</span><span class="n">AddConsole</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">            <span class="c1">// 设定打印日志的最低级别，低于 Debug 级别的不打印</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">            <span class="n">logBuilder</span><span class="p">.</span><span class="n">SetMinimumLevel</span><span class="p">(</span><span class="n">LogLevel</span><span class="p">.</span><span class="n">Debug</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">        <span class="p">});</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">
+</span></span><span class="line"><span class="ln">21</span><span class="cl">        <span class="c1">// 注册服务</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">        <span class="n">serv</span><span class="p">.</span><span class="n">AddScoped</span><span class="p">&lt;</span><span class="n">IAtk</span><span class="p">,</span> <span class="n">ReAtk</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">        <span class="n">serv</span><span class="p">.</span><span class="n">AddScoped</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">
+</span></span><span class="line"><span class="ln">25</span><span class="cl">        <span class="c1">// 构建容器并获取服务</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">        <span class="k">using</span> <span class="p">(</span><span class="kt">var</span> <span class="n">prov</span> <span class="p">=</span> <span class="n">serv</span><span class="p">.</span><span class="n">BuildServiceProvider</span><span class="p">())</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">            <span class="kt">var</span> <span class="n">player</span> <span class="p">=</span> <span class="n">prov</span><span class="p">.</span><span class="n">GetRequiredService</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">            <span class="c1">// 执行带日志的攻击方法</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">            <span class="n">player</span><span class="p">.</span><span class="n">AtkLogger</span><span class="p">(</span><span class="n">skillName</span><span class="p">:</span> <span class="s">&#34;超级重击&#34;</span><span class="p">,</span> <span class="n">powerValue</span><span class="p">:</span> <span class="s">&#34;999&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">31</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">32</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln">34</span><span class="cl">
+</span></span><span class="line"><span class="ln">35</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">Player</span>
+</span></span><span class="line"><span class="ln">36</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">37</span><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">IAtk</span> <span class="n">_atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">
+</span></span><span class="line"><span class="ln">39</span><span class="cl">    <span class="c1">// ILogger&lt;T&gt; 只是决定日志的标签而已，建议用当前 Player 类名便于找问题</span>
+</span></span><span class="line"><span class="ln">40</span><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">ILogger</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;</span> <span class="n">_logger</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">41</span><span class="cl">
+</span></span><span class="line"><span class="ln">42</span><span class="cl">    <span class="c1">// 容器创建 Player 时，会自动注入 IAtk 和 ILogger&lt;Player&gt;</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">    <span class="kd">public</span> <span class="n">Player</span><span class="p">(</span><span class="n">IAtk</span> <span class="n">atk</span><span class="p">,</span> <span class="n">ILogger</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;</span> <span class="n">logger</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">44</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">        <span class="n">_atk</span> <span class="p">=</span> <span class="n">atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">46</span><span class="cl">        <span class="n">_logger</span> <span class="p">=</span> <span class="n">logger</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">47</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">48</span><span class="cl">
+</span></span><span class="line"><span class="ln">49</span><span class="cl">    <span class="c1">// 设个带日志的 Atk 方法用于演示</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">AtkLogger</span><span class="p">(</span><span class="kt">string</span> <span class="n">skillName</span><span class="p">,</span> <span class="kt">string</span> <span class="n">powerValue</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">51</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">52</span><span class="cl">        <span class="c1">// 实际开发中推荐用占位符形式，字符串拼接会丧失结构化字段信息</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl">        <span class="c1">// _logger.LogInformation(&#34;技能名:{SkillName},能量值:{Power}&#34;, skillName, powerValue);</span>
+</span></span><span class="line"><span class="ln">54</span><span class="cl">
+</span></span><span class="line"><span class="ln">55</span><span class="cl">        <span class="n">_logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">&#34;技能名&#34;</span> <span class="p">+</span> <span class="n">skillName</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">56</span><span class="cl">        <span class="n">_logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">&#34;能量值&#34;</span> <span class="p">+</span> <span class="n">powerValue</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">57</span><span class="cl">
+</span></span><span class="line"><span class="ln">58</span><span class="cl">        <span class="c1">// 测试：通过 _logger 工具打印不同级别的 Log</span>
+</span></span><span class="line"><span class="ln">59</span><span class="cl">        <span class="k">try</span>
+</span></span><span class="line"><span class="ln">60</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">61</span><span class="cl">            <span class="kt">int</span> <span class="n">power</span> <span class="p">=</span> <span class="kt">int</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="n">powerValue</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">62</span><span class="cl">
+</span></span><span class="line"><span class="ln">63</span><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">power</span> <span class="p">&gt;</span> <span class="m">100</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">64</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln">65</span><span class="cl">                <span class="n">_logger</span><span class="p">.</span><span class="n">LogWarning</span><span class="p">(</span><span class="s">&#34;能量值过高: {Power}&#34;</span><span class="p">,</span> <span class="n">power</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">66</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln">67</span><span class="cl">
+</span></span><span class="line"><span class="ln">68</span><span class="cl">            <span class="n">_atk</span><span class="p">.</span><span class="n">Atk</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">69</span><span class="cl">            <span class="n">_logger</span><span class="p">.</span><span class="n">LogDebug</span><span class="p">(</span><span class="s">&#34;技能执行完毕&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">70</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">71</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">FormatException</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">72</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">73</span><span class="cl">            <span class="n">_logger</span><span class="p">.</span><span class="n">LogError</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="s">&#34;能量值解析失败&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">74</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">75</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">76</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln">77</span><span class="cl">
+</span></span><span class="line"><span class="ln">78</span><span class="cl"><span class="kd">public</span> <span class="k">interface</span> <span class="nc">IAtk</span>
+</span></span><span class="line"><span class="ln">79</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">80</span><span class="cl">    <span class="k">void</span> <span class="n">Atk</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">81</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln">82</span><span class="cl">
+</span></span><span class="line"><span class="ln">83</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">ReAtk</span> <span class="p">:</span> <span class="n">IAtk</span>
+</span></span><span class="line"><span class="ln">84</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">85</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">Atk</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">86</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">87</span><span class="cl">        <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;重攻击&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">88</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">89</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln">90</span><span class="cl">
+</span></span><span class="line"><span class="ln">91</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">LightAtk</span> <span class="p">:</span> <span class="n">IAtk</span>
+</span></span><span class="line"><span class="ln">92</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">93</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">Atk</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">94</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">95</span><span class="cl">        <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;轻攻击&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">96</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">97</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
+<h2 id="二第一步注册日志系统">二、第一步：注册日志系统
+</h2><p>日志是在 <code>ServiceCollection</code> 上通过 <code>AddLogging</code> 注册的：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="n">serv</span><span class="p">.</span><span class="n">AddLogging</span><span class="p">((</span><span class="n">ILoggingBuilder</span> <span class="n">logBuilder</span><span class="p">)</span> <span class="p">=&gt;</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl">    <span class="n">logBuilder</span><span class="p">.</span><span class="n">AddConsole</span><span class="p">();</span>                          <span class="c1">// 输出到控制台</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl">    <span class="n">logBuilder</span><span class="p">.</span><span class="n">SetMinimumLevel</span><span class="p">(</span><span class="n">LogLevel</span><span class="p">.</span><span class="n">Debug</span><span class="p">);</span>       <span class="c1">// 最低输出级别</span>
+</span></span><span class="line"><span class="ln">5</span><span class="cl"><span class="p">});</span>
+</span></span></code></pre></div><p>两个要点：</p>
+<ul>
+<li><strong><code>AddConsole()</code></strong> 只是其中一个「输出端（Provider）」。换成写文件、接第三方日志平台，也只是换这里的注册方法，业务代码完全不用动。</li>
+<li><strong><code>SetMinimumLevel(LogLevel.Debug)</code></strong> 决定了低于这个级别的日志会被直接丢弃。级别从低到高是 <code>Trace &lt; Debug &lt; Information &lt; Warning &lt; Error &lt; Critical</code>，设成 <code>Debug</code> 意味着 <code>Trace</code> 不打印。</li>
+</ul>
+<blockquote>
+<p><strong>注意：<code>AddLogging</code> 要在其他服务注册之前调用。</strong> 因为 DI 容器解析某个类时，如果它的构造函数需要 <code>ILogger&lt;T&gt;</code>，容器必须已经知道怎么提供日志对象。顺序错了会直接抛「无法解析 <code>ILogger&lt;T&gt;</code>」的异常。</p>
+</blockquote>
+<hr>
+<h2 id="三注入-iloggert">三、注入 <code>ILogger&lt;T&gt;</code>
+</h2><p><code>Player</code> 的构造函数多了一个 <code>ILogger&lt;Player&gt;</code> 参数，容器会自动注入，不需要我们手动 <code>new</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">Player</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">IAtk</span> <span class="n">_atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl">    <span class="kd">private</span> <span class="k">readonly</span> <span class="n">ILogger</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;</span> <span class="n">_logger</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl">    <span class="kd">public</span> <span class="n">Player</span><span class="p">(</span><span class="n">IAtk</span> <span class="n">atk</span><span class="p">,</span> <span class="n">ILogger</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;</span> <span class="n">logger</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">        <span class="n">_atk</span> <span class="p">=</span> <span class="n">atk</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">        <span class="n">_logger</span> <span class="p">=</span> <span class="n">logger</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p><code>ILogger&lt;T&gt;</code> 里的泛型 <code>T</code> <strong>只是一个分类标签</strong>：日志输出时通常会带上这个类别名，方便你在控制台/日志文件里按类过滤。所以约定俗成写「当前类名」，比如 <code>ILogger&lt;Player&gt;</code>。</p>
+<hr>
+<h2 id="四日志级别">四、日志级别
+</h2><p><code>ILogger</code> 上每种级别都有对应的扩展方法，底层最终都会调用 <code>Log(level, ...)</code>：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>方法</th>
+					<th>级别</th>
+					<th>典型用途</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>LogTrace</code></td>
+					<td>Trace</td>
+					<td>最细粒度，逐帧/逐循环调试</td>
+			</tr>
+			<tr>
+					<td><code>LogDebug</code></td>
+					<td>Debug</td>
+					<td>开发期调试信息</td>
+			</tr>
+			<tr>
+					<td><code>LogInformation</code></td>
+					<td>Information</td>
+					<td>正常业务流程（启动、加载完成等）</td>
+			</tr>
+			<tr>
+					<td><code>LogWarning</code></td>
+					<td>Warning</td>
+					<td>可恢复的异常、参数异常但程序还能继续</td>
+			</tr>
+			<tr>
+					<td><code>LogError</code></td>
+					<td>Error</td>
+					<td>发生错误，当前操作失败</td>
+			</tr>
+			<tr>
+					<td><code>LogCritical</code></td>
+					<td>Critical</td>
+					<td>严重故障，应用可能无法继续</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>例子里的几种用法：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">&#34;技能名&#34;</span> <span class="p">+</span> <span class="n">skillName</span><span class="p">);</span>       <span class="c1">// Information</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogWarning</span><span class="p">(</span><span class="s">&#34;能量值过高: {Power}&#34;</span><span class="p">,</span> <span class="n">power</span><span class="p">);</span>   <span class="c1">// Warning</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogDebug</span><span class="p">(</span><span class="s">&#34;技能执行完毕&#34;</span><span class="p">);</span>                   <span class="c1">// Debug</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogError</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="s">&#34;能量值解析失败&#34;</span><span class="p">);</span>    <span class="c1">// Error + 异常对象</span>
+</span></span></code></pre></div><hr>
+<h2 id="五结构化日志占位符-vs-字符串拼接">五、结构化日志（占位符 vs 字符串拼接）
+</h2><p>这是最容易忽略、但最重要的一点。对比两种写法：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="c1">// 不推荐：字符串拼接</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">&#34;技能名&#34;</span> <span class="p">+</span> <span class="n">skillName</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl">
+</span></span><span class="line"><span class="ln">4</span><span class="cl"><span class="c1">// 推荐：占位符</span>
+</span></span><span class="line"><span class="ln">5</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">&#34;技能名:{SkillName},能量值:{Power}&#34;</span><span class="p">,</span> <span class="n">skillName</span><span class="p">,</span> <span class="n">powerValue</span><span class="p">);</span>
+</span></span></code></pre></div><p>区别不在于「好不好看」，而在于<strong>信息能不能被结构化</strong>：</p>
+<ul>
+<li>字符串拼接只是把最终一句话丢给日志系统，框架<strong>无法知道</strong>里面哪段是技能名、哪段是能量值；</li>
+<li>占位符写法会把参数作为<strong>独立字段</strong>保留下来。控制台输出看起来差不多，但换成 JSON 日志文件或第三方平台时，就能按 <code>SkillName</code>、<code>Power</code> 检索和筛选。</li>
+</ul>
+<blockquote>
+<p>占位符是 <code>{名字}</code>，不是 <code>string.Format</code> 的 <code>{0}</code>。参数按出现顺序对应，名字只是给结构化用的字段名。</p>
+</blockquote>
+<hr>
+<h2 id="六异常日志">六、异常日志
+</h2><p>打异常日志不要只写 <code>LogError(ex.Message)</code>，应该把<strong>异常对象</strong>一起传进去：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="k">try</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl">    <span class="kt">int</span> <span class="n">power</span> <span class="p">=</span> <span class="kt">int</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="n">powerValue</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="ln">5</span><span class="cl"><span class="k">catch</span> <span class="p">(</span><span class="n">FormatException</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">6</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">7</span><span class="cl">    <span class="n">_logger</span><span class="p">.</span><span class="n">LogError</span><span class="p">(</span><span class="n">ex</span><span class="p">,</span> <span class="n">message</span><span class="p">:</span> <span class="s">&#34;能量值解析失败&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">8</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p>传了 <code>ex</code> 之后，堆栈信息、内部异常、异常类型都会被记录下来；只传字符串的话，线上排查问题时基本等于没有信息。</p>
+<hr>
+<h2 id="七小结">七、小结
+</h2><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>步骤</th>
+					<th>写法</th>
+					<th>说明</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>注册日志</td>
+					<td><code>serv.AddLogging(b =&gt; { b.AddConsole(); b.SetMinimumLevel(...); })</code></td>
+					<td>必须在其他服务注册之前</td>
+			</tr>
+			<tr>
+					<td>注入日志</td>
+					<td>构造函数参数加 <code>ILogger&lt;T&gt;</code></td>
+					<td><code>T</code> 用当前类名当标签</td>
+			</tr>
+			<tr>
+					<td>输出日志</td>
+					<td><code>_logger.LogInformation/...</code></td>
+					<td>按级别选择方法</td>
+			</tr>
+			<tr>
+					<td>带参数</td>
+					<td><code>_logger.LogInformation(&quot;值:{Power}&quot;, power)</code></td>
+					<td>用占位符保留结构化字段</td>
+			</tr>
+			<tr>
+					<td>异常</td>
+					<td><code>_logger.LogError(ex, &quot;...&quot;)</code></td>
+					<td>一定要传异常对象</td>
+			</tr>
+	</tbody>
+</table></div>
+<blockquote>
+<p>实际项目里，日志的「注册」通常在程序入口组装容器时统一配置一次，业务类只负责注入 <code>ILogger&lt;T&gt;</code> 并按需打日志——输出到控制台还是写文件，是入口配置的事，业务代码不关心。</p>
+</blockquote>
+
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>
+        
+            <a href="/tags/dotnet/">Dotnet</a>
+        
+            <a href="/tags/%E6%97%A5%E5%BF%97/">日志</a>
+        
+            <a href="/tags/ilogger/">ILogger</a>
+        
+            <a href="/tags/di/">DI</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>KK57-0803.0815</span>
+    </section>
+    </footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/dependency-injection-example/">
+      <span class="app-related-t">依赖注入代码示例（DI / ServiceCollection / 构造函数注入）</span>
+      <span class="app-related-m">2026-09-17</span>
+    </a>
+    <a class="app-related-item" href="/p/dotnet-config-reading-example/">
+      <span class="app-related-t">Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）</span>
+      <span class="app-related-m">2026-09-17</span>
+    </a>
+  </div>
+</aside>
+
+
+     
+    
+        
+    
+
+    
+<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+
+    
+    <div class="pswp__bg"></div>
+
+    
+    <div class="pswp__scroll-wrap">
+
+        
+        <div class="pswp__container">
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+            <div class="pswp__item"></div>
+        </div>
+
+        
+        <div class="pswp__ui pswp__ui--hidden">
+
+            <div class="pswp__top-bar">
+
+                
+
+                <div class="pswp__counter"></div>
+
+                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+
+                <button class="pswp__button pswp__button--share" title="Share"></button>
+
+                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+
+                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
+
+                
+                
+                <div class="pswp__preloader">
+                    <div class="pswp__preloader__icn">
+                        <div class="pswp__preloader__cut">
+                            <div class="pswp__preloader__donut"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                <div class="pswp__share-tooltip"></div>
+            </div>
+
+            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+            </button>
+
+            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
+            </button>
+
+            <div class="pswp__caption">
+                <div class="pswp__caption__center"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
+                defer
+                >
+            </script><script 
+                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
+                defer
+                >
+            </script><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
+            ><link 
+                rel="stylesheet" 
+                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
+            >
+    
+
+            </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一完整脚本">一、完整脚本</a></li>
+    <li><a href="#二第一步注册日志系统">二、第一步：注册日志系统</a></li>
+    <li><a href="#三注入-iloggert">三、注入 <code>ILogger&lt;T&gt;</code></a></li>
+    <li><a href="#四日志级别">四、日志级别</a></li>
+    <li><a href="#五结构化日志占位符-vs-字符串拼接">五、结构化日志（占位符 vs 字符串拼接）</a></li>
+    <li><a href="#六异常日志">六、异常日志</a></li>
+    <li><a href="#七小结">七、小结</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.85c2f5bca0520a2fd76601ba7e90d1aa29ff9fd53ca3e867a3afacf18679d31d.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+<style>
+  #TableOfContents > ul ul,
+  #TableOfContents > ul ol,
+  #TableOfContents > ol ul,
+  #TableOfContents > ol ol {
+    display: none;
+  }
+  #TableOfContents .open {
+    display: block !important;
+  }
+</style>
+
+
+<style>
+  #backTopBtn {
+    position: fixed;
+    bottom: 30px;
+    right: 20px;
+    z-index: 99;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    background-image: url('https://kimkitsuragi0571.github.io/icons/backTop.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: none;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+  }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    
+    function initTocHide() {
+      const toc = document.querySelector(".widget--toc");
+      if (!toc) return;
+
+      let timer = null;
+      window.addEventListener('scroll', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          
+          document.querySelectorAll('.open').forEach(el => el.classList.remove('open'));
+
+          
+          const activeLink = document.querySelector(
+            ".toc-link.active, .toc-link.active-class, .active, .active-class"
+          );
+          if (!activeLink) return;
+
+          
+          const nextSibling = activeLink.nextElementSibling;
+          if (nextSibling && (nextSibling.tagName === 'UL' || nextSibling.tagName === 'OL')) {
+            nextSibling.classList.add('open');
+          }
+
+          
+          let parent = activeLink.parentElement;
+          while (parent && parent.parentElement) {
+            if (parent.tagName === 'UL' || parent.tagName === 'OL') {
+              parent.classList.add('open');
+            }
+            parent = parent.parentElement;
+          }
+        }, 80);
+      });
+    }
+
+    
+    function initScrollTop() {
+      const btn = document.createElement("div");
+      btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
+      btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      document.body.appendChild(btn);
+
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
+    }
+
+    
+    initTocHide();
+    initScrollTop();
+    initReveal();
+  });
+</script>
+
+
+
+<style>
+    .highlight {
+        max-height: 400px;
+        overflow: hidden;
+        position: relative;  
+    }
+
+    .code-show {
+        max-height: none !important;
+    }
+
+    .code-more-box {
+        width: 100%;
+        padding-top: 40px;
+        background-image: linear-gradient(to bottom, rgba(244,245,247,0), #f4f5f7);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    [data-scheme="dark"] .code-more-box {
+        background-image: linear-gradient(to bottom, rgba(22,27,38,0), #161b26);
+    }
+
+    .code-more-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 20px;
+        margin: 0 auto;
+        background: var(--a-bg, #fff);
+        border: 1px solid var(--a-sep, #e9edf2);
+        border-radius: 100px;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .code-more-btn:hover {
+        background: var(--a-side, #f5f6f8);
+    }
+
+    .code-more-img {
+        cursor: pointer !important;
+        display: block;
+        width: 14px;
+        height: auto;
+        opacity: .65;
+    }
+</style>
+
+<script>
+  function initCodeMoreBox() {
+    document.querySelectorAll(".highlight").forEach(codeBlock => {
+      if (codeBlock.querySelector('.code-more-box')) return;
+      if (codeBlock.scrollHeight <= codeBlock.clientHeight) return;
+
+      const codeMoreBox = document.createElement('div');
+      codeMoreBox.classList.add('code-more-box');
+
+      const codeMoreBtn = document.createElement('span');
+      codeMoreBtn.classList.add('code-more-btn');
+      codeMoreBtn.addEventListener('click', () => {
+        codeBlock.classList.add('code-show');
+        codeMoreBox.style.display = 'none';
+      });
+
+      const img = document.createElement('img');
+      img.classList.add('code-more-img');
+      
+      img.src = "/icons/codeMore.png";
+
+      codeMoreBtn.appendChild(img);
+      codeMoreBox.appendChild(codeMoreBtn);
+      codeBlock.appendChild(codeMoreBox);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCodeMoreBox);
+</script>
+
+
+<div id="toast-stack"></div>
+
+<script>
+ 
+(() => {
+  const toastStack = document.getElementById('toast-stack');
+  let toastCount = 0;
+  const MAX_TOAST = 5;
+  const DURATION  = 2500;
+
+   
+  let lastText = '';
+  let lastTime = 0;
+
+  window.pushToast = function (msg = '✅ 复制成功 ') {
+    const now = Date.now();
+    if (msg === lastText && now - lastTime < 500) return; 
+    lastText = msg;
+    lastTime = now;
+
+     
+    if (toastCount >= MAX_TOAST) toastStack.firstElementChild?.closeToast();
+
+    const item = document.createElement('div');
+    item.className = 'snack-left-top';
+    item.textContent = msg;
+
+    let closeTimer = null;
+    function closeToast() {
+      if (item.isClosing) return;
+      item.isClosing = true;
+      item.classList.remove('show');
+      item.addEventListener('transitionend', () => {
+        item.remove();
+        toastCount--;
+      }, { once: true });
+      clearTimeout(closeTimer);
+    }
+    item.closeToast = closeToast;
+
+    toastStack.appendChild(item);
+    toastCount++;
+    void item.offsetWidth;
+    item.classList.add('show');
+    closeTimer = setTimeout(closeToast, DURATION);
+  };
+
+   
+  document.addEventListener('copy', e => {
+    const text = window.getSelection().toString().trim();
+    if (!text) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(text)
+      .then(() => pushToast())
+      .catch(console.warn);
+  });
+
+   
+  const container = document.querySelector('.article-content');
+  if (container) {
+    container.addEventListener('click', e => {
+      if (!e.target.matches('.copyCodeButton')) return;
+      const wrap = e.target.closest('pre, .highlight');
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
+      navigator.clipboard.writeText(txt)
+        .then(() => pushToast())
+        .catch(err => alert('复制失败：' + err));
+    });
+  }
+})();
+</script>
+
+<style>
+ 
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
+}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
+
+ 
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
+}
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
+}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
+</style>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">26</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">73.97</span>k 字</span>
+    </div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
+  </div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
+
+    </body>
+</html>
