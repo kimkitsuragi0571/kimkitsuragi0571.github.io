@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity%E4%B8%ADc%23%E8%B0%83%E7%94%A8lua/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity中C#调用Lua">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity中C#调用Lua">
 <meta property='og:description' content="本文基于 Lua 文件重定向管理器，演示 C# 调用 Lua 中各种成员的方法：函数、类、List、Dictionary、普通变量等。委托类型声明独立放在专门脚本中，和函数调用脚本分离。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity%E4%B8%ADc%23%E8%B0%83%E7%94%A8lua/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -168,7 +168,7 @@
 
 
                 <time class="article-time--reading">
-                    阅读时长: 7 分钟
+                    阅读时长: 6 分钟
                 </time>
             </div>
         
@@ -219,40 +219,40 @@
 </span></span><span class="line"><span class="ln">31</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><p><strong>四种委托类型说明：</strong></p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>委托</th>
-					<th>签名</th>
-					<th>特性</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>CustomCall</code></td>
-					<td><code>()</code> → <code>void</code></td>
-					<td>无</td>
-					<td>无参无返回值，无需 <code>[CSharpCallLua]</code></td>
-			</tr>
-			<tr>
-					<td><code>CustomCall2</code></td>
-					<td><code>(int val)</code> → <code>string</code></td>
-					<td><code>[CSharpCallLua]</code></td>
-					<td>有参有返回值</td>
-			</tr>
-			<tr>
-					<td><code>CustomCall3</code></td>
-					<td><code>(int val, out int, out string)</code> → <code>int</code></td>
-					<td><code>[CSharpCallLua]</code></td>
-					<td>多返回值，<code>out</code> 参数对应 Lua 多个返回值</td>
-			</tr>
-			<tr>
-					<td><code>CustomCall4</code></td>
-					<td><code>(string msg, params object[] args)</code> → <code>void</code></td>
-					<td><code>[CSharpCallLua]</code></td>
-					<td>变长参数，<code>params object[]</code> 对应 Lua 变长参数</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>委托</th>
+          <th>签名</th>
+          <th>特性</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>CustomCall</code></td>
+          <td><code>()</code> → <code>void</code></td>
+          <td>无</td>
+          <td>无参无返回值，无需 <code>[CSharpCallLua]</code></td>
+      </tr>
+      <tr>
+          <td><code>CustomCall2</code></td>
+          <td><code>(int val)</code> → <code>string</code></td>
+          <td><code>[CSharpCallLua]</code></td>
+          <td>有参有返回值</td>
+      </tr>
+      <tr>
+          <td><code>CustomCall3</code></td>
+          <td><code>(int val, out int, out string)</code> → <code>int</code></td>
+          <td><code>[CSharpCallLua]</code></td>
+          <td>多返回值，<code>out</code> 参数对应 Lua 多个返回值</td>
+      </tr>
+      <tr>
+          <td><code>CustomCall4</code></td>
+          <td><code>(string msg, params object[] args)</code> → <code>void</code></td>
+          <td><code>[CSharpCallLua]</code></td>
+          <td>变长参数，<code>params object[]</code> 对应 Lua 变长参数</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>⚠️ 带 <code>[CSharpCallLua]</code> 特性的委托，需要在 xLua 菜单中点击「Generate Code」生成桥接代码后才能正常使用。</p>
@@ -354,35 +354,35 @@
 </ol>
 <p><strong>按键对应：</strong></p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>按键</th>
-					<th>函数</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>1</td>
-					<td><code>_stuRun</code></td>
-					<td>无参无返回值</td>
-			</tr>
-			<tr>
-					<td>2</td>
-					<td><code>_stuSpeak(100)</code></td>
-					<td>有参有返回值</td>
-			</tr>
-			<tr>
-					<td>3</td>
-					<td><code>_stuGrade(996, out int, out string)</code></td>
-					<td>多返回值</td>
-			</tr>
-			<tr>
-					<td>4</td>
-					<td><code>_stuParams(&quot;hello&quot;, 1, 2.5f, ...)</code></td>
-					<td>变长参数</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>按键</th>
+          <th>函数</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>1</td>
+          <td><code>_stuRun</code></td>
+          <td>无参无返回值</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td><code>_stuSpeak(100)</code></td>
+          <td>有参有返回值</td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td><code>_stuGrade(996, out int, out string)</code></td>
+          <td>多返回值</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td><code>_stuParams(&quot;hello&quot;, 1, 2.5f, ...)</code></td>
+          <td>变长参数</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="三c-调用-lua-数据结构-x4_reloaddstest">三、C# 调用 Lua 数据结构 x4_ReLoadDSTest
@@ -490,72 +490,72 @@
 </span></span><span class="line"><span class="ln">101</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="按键对应功能">按键对应功能
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>按键</th>
-					<th>功能</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>1</td>
-					<td>C# 类接收 Lua table</td>
-					<td><code>StuClass</code> 接收，<code>LuaFunction.Call()</code> 调用成员函数</td>
-			</tr>
-			<tr>
-					<td>2</td>
-					<td>List / Dictionary</td>
-					<td>支持单类型 <code>List&lt;int&gt;</code>，多类型必须用 <code>List&lt;object&gt;</code> 和 <code>Dictionary&lt;object, object&gt;</code></td>
-			</tr>
-			<tr>
-					<td>3</td>
-					<td>普通变量</td>
-					<td><code>Get&lt;int/bool/string&gt;</code> 直接取全局变量</td>
-			</tr>
-			<tr>
-					<td>4</td>
-					<td>C# 接口接收 Lua table</td>
-					<td><code>ICallLua</code> 接口，属性自动映射，嵌套 table 用 <code>ITopStu</code> 接口</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>按键</th>
+          <th>功能</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>1</td>
+          <td>C# 类接收 Lua table</td>
+          <td><code>StuClass</code> 接收，<code>LuaFunction.Call()</code> 调用成员函数</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td>List / Dictionary</td>
+          <td>支持单类型 <code>List&lt;int&gt;</code>，多类型必须用 <code>List&lt;object&gt;</code> 和 <code>Dictionary&lt;object, object&gt;</code></td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>普通变量</td>
+          <td><code>Get&lt;int/bool/string&gt;</code> 直接取全局变量</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>C# 接口接收 Lua table</td>
+          <td><code>ICallLua</code> 接口，属性自动映射，嵌套 table 用 <code>ITopStu</code> 接口</td>
+      </tr>
+  </tbody>
 </table></div>
 <h3 id="两种映射方式对比">两种映射方式对比
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方式</th>
-					<th>C# 类映射</th>
-					<th>C# 接口映射</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>成员函数接收</td>
-					<td><code>LuaFunction</code>（需手动传 self）</td>
-					<td><code>UnityAction</code>（自动绑定 self，直接调用）</td>
-			</tr>
-			<tr>
-					<td>嵌套 table 接收</td>
-					<td><code>LuaTable</code>（需手动 <code>.Get&lt;T&gt;(&quot;key&quot;)</code>）</td>
-					<td>定义 <code>ITopStu</code> 接口（属性直接访问）</td>
-			</tr>
-			<tr>
-					<td>字段可见性</td>
-					<td>必须 public</td>
-					<td>必须属性 { get; set; }</td>
-			</tr>
-			<tr>
-					<td>是否需要 <code>[CSharpCallLua]</code></td>
-					<td>否</td>
-					<td>是</td>
-			</tr>
-			<tr>
-					<td>推荐场景</td>
-					<td>快速访问，灵活</td>
-					<td>正式项目，强类型</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方式</th>
+          <th>C# 类映射</th>
+          <th>C# 接口映射</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>成员函数接收</td>
+          <td><code>LuaFunction</code>（需手动传 self）</td>
+          <td><code>UnityAction</code>（自动绑定 self，直接调用）</td>
+      </tr>
+      <tr>
+          <td>嵌套 table 接收</td>
+          <td><code>LuaTable</code>（需手动 <code>.Get&lt;T&gt;(&quot;key&quot;)</code>）</td>
+          <td>定义 <code>ITopStu</code> 接口（属性直接访问）</td>
+      </tr>
+      <tr>
+          <td>字段可见性</td>
+          <td>必须 public</td>
+          <td>必须属性 { get; set; }</td>
+      </tr>
+      <tr>
+          <td>是否需要 <code>[CSharpCallLua]</code></td>
+          <td>否</td>
+          <td>是</td>
+      </tr>
+      <tr>
+          <td>推荐场景</td>
+          <td>快速访问，灵活</td>
+          <td>正式项目，强类型</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="四注意事项">四、注意事项

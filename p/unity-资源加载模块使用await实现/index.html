@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8await%E5%AE%9E%E7%8E%B0/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity 资源加载模块(使用await实现)">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity 资源加载模块(使用await实现)">
 <meta property='og:description' content="上一篇用 callback 解决了协程无法返回值的问题。C# 的 async/await 模式可以让异步代码像同步代码一样线性编写：直接 return 返回值，不用在回调和协程里面绕，还能用标准 try/catch 捕获异常。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8await%E5%AE%9E%E7%8E%B0/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -257,35 +257,35 @@
 </blockquote>
 <h3 id="callback-vs-await-对比">callback vs await 对比
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>特性</th>
-					<th>callback（旧版）</th>
-					<th>await（新版）</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>返回值</td>
-					<td><code>void</code>，通过 callback 参数传</td>
-					<td><code>Task&lt;T&gt;</code>，直接 <code>return</code></td>
-			</tr>
-			<tr>
-					<td>代码结构</td>
-					<td>回调嵌套</td>
-					<td>线性，await 后继续写</td>
-			</tr>
-			<tr>
-					<td>异常处理</td>
-					<td>callback 内的异常难捕获</td>
-					<td>标准 <code>try/catch</code></td>
-			</tr>
-			<tr>
-					<td>调用方写法</td>
-					<td><code>LoadResAsync(name, (res) =&gt; { ... })</code></td>
-					<td><code>var res = await LoadResAsync(name)</code></td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>特性</th>
+          <th>callback（旧版）</th>
+          <th>await（新版）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>返回值</td>
+          <td><code>void</code>，通过 callback 参数传</td>
+          <td><code>Task&lt;T&gt;</code>，直接 <code>return</code></td>
+      </tr>
+      <tr>
+          <td>代码结构</td>
+          <td>回调嵌套</td>
+          <td>线性，await 后继续写</td>
+      </tr>
+      <tr>
+          <td>异常处理</td>
+          <td>callback 内的异常难捕获</td>
+          <td>标准 <code>try/catch</code></td>
+      </tr>
+      <tr>
+          <td>调用方写法</td>
+          <td><code>LoadResAsync(name, (res) =&gt; { ... })</code></td>
+          <td><code>var res = await LoadResAsync(name)</code></td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="三核心astask-拓展方法">三、核心：AsTask 拓展方法
@@ -337,26 +337,26 @@
 </blockquote>
 <h3 id="调用方要点">调用方要点
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>要点</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>async void Start()</code></td>
-					<td>Unity 生命周期方法加 <code>async</code>，返回值必须是 <code>void</code>（不能是 <code>Task</code>，Unity 不会 await 它）</td>
-			</tr>
-			<tr>
-					<td><code>await loader.LoadResAsync(...)</code></td>
-					<td>代码停在这一行直到加载完成，然后继续往下执行</td>
-			</tr>
-			<tr>
-					<td>结果直接赋值</td>
-					<td><code>GameObject enemy = await ...</code> — 不需要 callback，直接拿到返回值</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>要点</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>async void Start()</code></td>
+          <td>Unity 生命周期方法加 <code>async</code>，返回值必须是 <code>void</code>（不能是 <code>Task</code>，Unity 不会 await 它）</td>
+      </tr>
+      <tr>
+          <td><code>await loader.LoadResAsync(...)</code></td>
+          <td>代码停在这一行直到加载完成，然后继续往下执行</td>
+      </tr>
+      <tr>
+          <td>结果直接赋值</td>
+          <td><code>GameObject enemy = await ...</code> — 不需要 callback，直接拿到返回值</td>
+      </tr>
+  </tbody>
 </table></div>
 <h3 id="执行流程">执行流程
 </h3><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-gdscript3" data-lang="gdscript3"><span class="line"><span class="ln">1</span><span class="cl"><span class="n">Start</span><span class="p">()</span> <span class="p">{</span>
@@ -368,60 +368,60 @@
 </span></span></code></pre></div><hr>
 <h2 id="五与-callback-版本完整对比">五、与 callback 版本完整对比
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>对比维度</th>
-					<th>ResLoadMgr（callback）</th>
-					<th>AwaitLoadMgr（await）</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>异步方法签名</td>
-					<td><code>void LoadResAsync&lt;T&gt;(string, UnityAction&lt;T&gt;)</code></td>
-					<td><code>async Task&lt;T&gt; LoadResAsync&lt;T&gt;(string)</code></td>
-			</tr>
-			<tr>
-					<td>返回值</td>
-					<td>void，结果在 callback 参数</td>
-					<td><code>Task&lt;T&gt;</code>，直接 return</td>
-			</tr>
-			<tr>
-					<td>等待机制</td>
-					<td>协程 <code>yield return req</code></td>
-					<td><code>await req.AsTask()</code></td>
-			</tr>
-			<tr>
-					<td>结果传递</td>
-					<td><code>callback(Instantiate(req.asset) as T)</code></td>
-					<td><code>return Instantiate(req.asset) as T</code></td>
-			</tr>
-			<tr>
-					<td>调用方写法</td>
-					<td><code>LoadResAsync(name, (res) =&gt; { ... })</code></td>
-					<td><code>var res = await LoadResAsync(name)</code></td>
-			</tr>
-			<tr>
-					<td>异常处理</td>
-					<td>callback 内异常难捕获</td>
-					<td><code>try { await ... } catch { ... }</code></td>
-			</tr>
-			<tr>
-					<td>串联加载</td>
-					<td>回调嵌套（回调地狱）</td>
-					<td><code>var a = await LoadA(); var b = await LoadB();</code> 线性</td>
-			</tr>
-			<tr>
-					<td>继承</td>
-					<td><code>MonoSingletonBase&lt;T&gt;</code>（单例）</td>
-					<td><code>MonoSingletonBase&lt;T&gt;</code>（单例）</td>
-			</tr>
-			<tr>
-					<td>额外依赖</td>
-					<td>无</td>
-					<td>需要 <code>AsTask</code> 拓展方法 + <code>TaskCompletionSource</code></td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>对比维度</th>
+          <th>ResLoadMgr（callback）</th>
+          <th>AwaitLoadMgr（await）</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>异步方法签名</td>
+          <td><code>void LoadResAsync&lt;T&gt;(string, UnityAction&lt;T&gt;)</code></td>
+          <td><code>async Task&lt;T&gt; LoadResAsync&lt;T&gt;(string)</code></td>
+      </tr>
+      <tr>
+          <td>返回值</td>
+          <td>void，结果在 callback 参数</td>
+          <td><code>Task&lt;T&gt;</code>，直接 return</td>
+      </tr>
+      <tr>
+          <td>等待机制</td>
+          <td>协程 <code>yield return req</code></td>
+          <td><code>await req.AsTask()</code></td>
+      </tr>
+      <tr>
+          <td>结果传递</td>
+          <td><code>callback(Instantiate(req.asset) as T)</code></td>
+          <td><code>return Instantiate(req.asset) as T</code></td>
+      </tr>
+      <tr>
+          <td>调用方写法</td>
+          <td><code>LoadResAsync(name, (res) =&gt; { ... })</code></td>
+          <td><code>var res = await LoadResAsync(name)</code></td>
+      </tr>
+      <tr>
+          <td>异常处理</td>
+          <td>callback 内异常难捕获</td>
+          <td><code>try { await ... } catch { ... }</code></td>
+      </tr>
+      <tr>
+          <td>串联加载</td>
+          <td>回调嵌套（回调地狱）</td>
+          <td><code>var a = await LoadA(); var b = await LoadB();</code> 线性</td>
+      </tr>
+      <tr>
+          <td>继承</td>
+          <td><code>MonoSingletonBase&lt;T&gt;</code>（单例）</td>
+          <td><code>MonoSingletonBase&lt;T&gt;</code>（单例）</td>
+      </tr>
+      <tr>
+          <td>额外依赖</td>
+          <td>无</td>
+          <td>需要 <code>AsTask</code> 拓展方法 + <code>TaskCompletionSource</code></td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="六注意事项">六、注意事项
@@ -494,11 +494,11 @@
       <span class="app-related-t">C# 字典底层实现原理</span>
       <span class="app-related-m">2026-09-08</span>
     </a>
-    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-litjson/">
+    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/">
       <span class="app-related-t">Unity JSON 相关 API（JsonUtility / LitJson）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>
-    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-file-filestream-binaryformatter/">
+    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-/-file-/-filestream-/-binaryformatter/">
       <span class="app-related-t">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>

@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/dotnet-config-reading-example/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）">
 <meta property='og:description' content=".NET 里读取配置的方式很多，本文用同一个 PlayerInfo.json 作为数据源，依次演示 5 种读取方式：\n基本配置读取 — ConfigurationBuilder + AddJsonFile，通过 configRoot[key] 或 Get&lt;T&gt;() 直接取 选项方式读取配置 — AddOptions&lt;TOptions&gt;().Bind(configRoot)，配合 IOptions&lt;TOptions&gt; 注入 选项方式工厂注册 — 链式 Bind().Configure() 或在 Configure 闭包里手动 Bind，可叠加多步修改 读取终端配置参数 — AddCommandLine(args)，从命令行参数读取配置 UserSecret 配置 — AddUserSecrets&lt;T&gt;()，本地 C 盘的 secrets.json 覆盖公开 json 这 5 种方式的代码都基于同一份 PlayerConfig 数据类结构，只是配置源和注册写法不同。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/dotnet-config-reading-example/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -281,34 +281,34 @@
 </span></span><span class="line"><span class="ln">64</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><p><strong>关键点</strong>：</p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>写法</th>
-					<th>作用</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>configRoot[&quot;playerName&quot;]</code></td>
-					<td>直接按 key 取，返回字符串</td>
-			</tr>
-			<tr>
-					<td><code>configRoot[&quot;Items:Gun&quot;]</code></td>
-					<td>用 <code>:</code> 冒号表示嵌套层级</td>
-			</tr>
-			<tr>
-					<td><code>configRoot[&quot;Skills:0&quot;]</code></td>
-					<td>数组用 <code>:索引</code></td>
-			</tr>
-			<tr>
-					<td><code>configRoot.GetSection(&quot;Items&quot;)</code></td>
-					<td>取某个子节点作为 <code>IConfigurationSection</code>，之后再在它上面取子节点</td>
-			</tr>
-			<tr>
-					<td><code>configRoot.Get&lt;PlayerConfig&gt;()</code></td>
-					<td>把整个根对象反序列化成强类型对象（属性名要和 json 字段名一致）</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>写法</th>
+          <th>作用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>configRoot[&quot;playerName&quot;]</code></td>
+          <td>直接按 key 取，返回字符串</td>
+      </tr>
+      <tr>
+          <td><code>configRoot[&quot;Items:Gun&quot;]</code></td>
+          <td>用 <code>:</code> 冒号表示嵌套层级</td>
+      </tr>
+      <tr>
+          <td><code>configRoot[&quot;Skills:0&quot;]</code></td>
+          <td>数组用 <code>:索引</code></td>
+      </tr>
+      <tr>
+          <td><code>configRoot.GetSection(&quot;Items&quot;)</code></td>
+          <td>取某个子节点作为 <code>IConfigurationSection</code>，之后再在它上面取子节点</td>
+      </tr>
+      <tr>
+          <td><code>configRoot.Get&lt;PlayerConfig&gt;()</code></td>
+          <td>把整个根对象反序列化成强类型对象（属性名要和 json 字段名一致）</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p><code>AddJsonFile</code> 的三个参数：<code>路径 / optional（文件不存在是否报错）/ reloadOnChange（文件修改后是否自动刷新）</code>。生产环境一般 <code>optional: false</code>（缺文件直接报错比静默 null 好排查）。</p>
@@ -523,22 +523,22 @@
 </span></span><span class="line"><span class="ln">111</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><p><strong>两种工厂注册写法</strong>：</p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>写法</th>
-					<th>特点</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>AddOptions&lt;T&gt;().Bind(root).Configure(...)</code></td>
-					<td>链式，先 Bind 再叠加多个 Configure，按顺序执行</td>
-			</tr>
-			<tr>
-					<td><code>AddOptions&lt;T&gt;().Configure(config =&gt; { root.Bind(config); ... })</code></td>
-					<td>只调一个 Configure，在闭包里先 Bind 再改</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>写法</th>
+          <th>特点</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>AddOptions&lt;T&gt;().Bind(root).Configure(...)</code></td>
+          <td>链式，先 Bind 再叠加多个 Configure，按顺序执行</td>
+      </tr>
+      <tr>
+          <td><code>AddOptions&lt;T&gt;().Configure(config =&gt; { root.Bind(config); ... })</code></td>
+          <td>只调一个 Configure，在闭包里先 Bind 再改</td>
+      </tr>
+  </tbody>
 </table></div>
 <p>业务类的构造函数可以同时注入 <code>IOptions&lt;PlayerConfig&gt;</code> 和 <code>IOptions&lt;ServerConfig&gt;</code>，DI 会分别解析。</p>
 <hr>
@@ -745,46 +745,46 @@
 <hr>
 <h2 id="七五种方式对比">七、五种方式对比
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方式</th>
-					<th>配置源</th>
-					<th>是否需要 DI</th>
-					<th>适用场景</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>基本配置读取</td>
-					<td>json 文件</td>
-					<td>否</td>
-					<td>简单小工具，直接 <code>configRoot[key]</code> 取</td>
-			</tr>
-			<tr>
-					<td>选项方式读取</td>
-					<td>json 文件</td>
-					<td>是</td>
-					<td>正式项目，强类型 + <code>IOptions&lt;T&gt;</code> 注入</td>
-			</tr>
-			<tr>
-					<td>选项方式工厂注册</td>
-					<td>多个 json</td>
-					<td>是</td>
-					<td>需要叠加多步修改 / 多配置类</td>
-			</tr>
-			<tr>
-					<td>终端配置参数</td>
-					<td>命令行 args</td>
-					<td>是</td>
-					<td>启动时动态传参（如临时覆盖端口）</td>
-			</tr>
-			<tr>
-					<td>UserSecret</td>
-					<td>本地 C 盘 secrets.json</td>
-					<td>是</td>
-					<td>开发环境防止敏感信息提交 Git</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方式</th>
+          <th>配置源</th>
+          <th>是否需要 DI</th>
+          <th>适用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>基本配置读取</td>
+          <td>json 文件</td>
+          <td>否</td>
+          <td>简单小工具，直接 <code>configRoot[key]</code> 取</td>
+      </tr>
+      <tr>
+          <td>选项方式读取</td>
+          <td>json 文件</td>
+          <td>是</td>
+          <td>正式项目，强类型 + <code>IOptions&lt;T&gt;</code> 注入</td>
+      </tr>
+      <tr>
+          <td>选项方式工厂注册</td>
+          <td>多个 json</td>
+          <td>是</td>
+          <td>需要叠加多步修改 / 多配置类</td>
+      </tr>
+      <tr>
+          <td>终端配置参数</td>
+          <td>命令行 args</td>
+          <td>是</td>
+          <td>启动时动态传参（如临时覆盖端口）</td>
+      </tr>
+      <tr>
+          <td>UserSecret</td>
+          <td>本地 C 盘 secrets.json</td>
+          <td>是</td>
+          <td>开发环境防止敏感信息提交 Git</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>实际项目中最常用的组合是：<strong>选项方式读取 + UserSecret</strong>。公开配置放 json，敏感字段（密码、连接串）放 secrets.json，运行时自动覆盖。</p>

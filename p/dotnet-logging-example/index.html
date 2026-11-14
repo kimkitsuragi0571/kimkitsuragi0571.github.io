@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/dotnet-logging-example/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）">
 <meta property='og:description' content=".NET 正式项目里几乎都用 Microsoft.Extensions.Logging 这套日志抽象：它不绑定具体输出端（控制台、文件、第三方），通过 DI 注入 ILogger&lt;T&gt; 就能在任意类里打日志。本文用一个「玩家攻击」的例子，演示：\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/dotnet-logging-example/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -325,45 +325,45 @@
 <h2 id="四日志级别">四、日志级别
 </h2><p><code>ILogger</code> 上每种级别都有对应的扩展方法，底层最终都会调用 <code>Log(level, ...)</code>：</p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>级别</th>
-					<th>典型用途</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>LogTrace</code></td>
-					<td>Trace</td>
-					<td>最细粒度，逐帧/逐循环调试</td>
-			</tr>
-			<tr>
-					<td><code>LogDebug</code></td>
-					<td>Debug</td>
-					<td>开发期调试信息</td>
-			</tr>
-			<tr>
-					<td><code>LogInformation</code></td>
-					<td>Information</td>
-					<td>正常业务流程（启动、加载完成等）</td>
-			</tr>
-			<tr>
-					<td><code>LogWarning</code></td>
-					<td>Warning</td>
-					<td>可恢复的异常、参数异常但程序还能继续</td>
-			</tr>
-			<tr>
-					<td><code>LogError</code></td>
-					<td>Error</td>
-					<td>发生错误，当前操作失败</td>
-			</tr>
-			<tr>
-					<td><code>LogCritical</code></td>
-					<td>Critical</td>
-					<td>严重故障，应用可能无法继续</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>级别</th>
+          <th>典型用途</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>LogTrace</code></td>
+          <td>Trace</td>
+          <td>最细粒度，逐帧/逐循环调试</td>
+      </tr>
+      <tr>
+          <td><code>LogDebug</code></td>
+          <td>Debug</td>
+          <td>开发期调试信息</td>
+      </tr>
+      <tr>
+          <td><code>LogInformation</code></td>
+          <td>Information</td>
+          <td>正常业务流程（启动、加载完成等）</td>
+      </tr>
+      <tr>
+          <td><code>LogWarning</code></td>
+          <td>Warning</td>
+          <td>可恢复的异常、参数异常但程序还能继续</td>
+      </tr>
+      <tr>
+          <td><code>LogError</code></td>
+          <td>Error</td>
+          <td>发生错误，当前操作失败</td>
+      </tr>
+      <tr>
+          <td><code>LogCritical</code></td>
+          <td>Critical</td>
+          <td>严重故障，应用可能无法继续</td>
+      </tr>
+  </tbody>
 </table></div>
 <p>例子里的几种用法：</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="n">_logger</span><span class="p">.</span><span class="n">LogInformation</span><span class="p">(</span><span class="s">&#34;技能名&#34;</span> <span class="p">+</span> <span class="n">skillName</span><span class="p">);</span>       <span class="c1">// Information</span>
@@ -401,40 +401,40 @@
 <hr>
 <h2 id="七小结">七、小结
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>步骤</th>
-					<th>写法</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>注册日志</td>
-					<td><code>serv.AddLogging(b =&gt; { b.AddConsole(); b.SetMinimumLevel(...); })</code></td>
-					<td>必须在其他服务注册之前</td>
-			</tr>
-			<tr>
-					<td>注入日志</td>
-					<td>构造函数参数加 <code>ILogger&lt;T&gt;</code></td>
-					<td><code>T</code> 用当前类名当标签</td>
-			</tr>
-			<tr>
-					<td>输出日志</td>
-					<td><code>_logger.LogInformation/...</code></td>
-					<td>按级别选择方法</td>
-			</tr>
-			<tr>
-					<td>带参数</td>
-					<td><code>_logger.LogInformation(&quot;值:{Power}&quot;, power)</code></td>
-					<td>用占位符保留结构化字段</td>
-			</tr>
-			<tr>
-					<td>异常</td>
-					<td><code>_logger.LogError(ex, &quot;...&quot;)</code></td>
-					<td>一定要传异常对象</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>步骤</th>
+          <th>写法</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>注册日志</td>
+          <td><code>serv.AddLogging(b =&gt; { b.AddConsole(); b.SetMinimumLevel(...); })</code></td>
+          <td>必须在其他服务注册之前</td>
+      </tr>
+      <tr>
+          <td>注入日志</td>
+          <td>构造函数参数加 <code>ILogger&lt;T&gt;</code></td>
+          <td><code>T</code> 用当前类名当标签</td>
+      </tr>
+      <tr>
+          <td>输出日志</td>
+          <td><code>_logger.LogInformation/...</code></td>
+          <td>按级别选择方法</td>
+      </tr>
+      <tr>
+          <td>带参数</td>
+          <td><code>_logger.LogInformation(&quot;值:{Power}&quot;, power)</code></td>
+          <td>用占位符保留结构化字段</td>
+      </tr>
+      <tr>
+          <td>异常</td>
+          <td><code>_logger.LogError(ex, &quot;...&quot;)</code></td>
+          <td>一定要传异常对象</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>实际项目里，日志的「注册」通常在程序入口组装容器时统一配置一次，业务类只负责注入 <code>ILogger&lt;T&gt;</code> 并按需打日志——输出到控制台还是写文件，是入口配置的事，业务代码不关心。</p>

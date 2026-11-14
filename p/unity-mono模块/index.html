@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-mono%E6%A8%A1%E5%9D%97/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity Mono模块">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity Mono模块">
 <meta property='og:description' content="Unity 中继承 MonoBehaviour 的类才能挂载到 GameObject 上，才能使用 Unity 的生命周期函数（Update、Start 等）。但有些纯逻辑类不想继承 MonoBehaviour，却又想每帧执行逻辑。Mono 模块的核心思路就是：用一个继承 MonoBehaviour 的公共模块统一执行 Update，然后通过事件把每帧调用暴露给外部非 Mono 脚本。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-mono%E6%A8%A1%E5%9D%97/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -247,30 +247,30 @@
 </span></span><span class="line"><span class="ln">52</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="核心逻辑">核心逻辑
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>Instance</code> getter</td>
-					<td><code>FindObjectOfType&lt;T&gt;()</code> 先查找场景中是否已有实例；没有则创建新 GameObject 并挂载组件，<code>DontDestroyOnLoad</code></td>
-			</tr>
-			<tr>
-					<td><code>Awake()</code></td>
-					<td>双重保障：首次挂场景时赋值 + 不销毁；已有实例则自毁防止重复</td>
-			</tr>
-			<tr>
-					<td><code>Clear()</code></td>
-					<td>主动清空静态实例引用，下次访问会重新创建</td>
-			</tr>
-			<tr>
-					<td><code>OnDestroy()</code></td>
-					<td>对象被销毁时同步清空 <code>_instance</code></td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>Instance</code> getter</td>
+          <td><code>FindObjectOfType&lt;T&gt;()</code> 先查找场景中是否已有实例；没有则创建新 GameObject 并挂载组件，<code>DontDestroyOnLoad</code></td>
+      </tr>
+      <tr>
+          <td><code>Awake()</code></td>
+          <td>双重保障：首次挂场景时赋值 + 不销毁；已有实例则自毁防止重复</td>
+      </tr>
+      <tr>
+          <td><code>Clear()</code></td>
+          <td>主动清空静态实例引用，下次访问会重新创建</td>
+      </tr>
+      <tr>
+          <td><code>OnDestroy()</code></td>
+          <td>对象被销毁时同步清空 <code>_instance</code></td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>⚠️ 因为我们在子类脚本中补全了泛型 T，所以 <code>_instance</code> 这里指向的并非模块基类，而是具体的子类类型。</p>
@@ -367,30 +367,30 @@
 </span></span></code></pre></div><hr>
 <h2 id="五执行流程总结">五、执行流程总结
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>阶段</th>
-					<th>执行顺序</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><strong>出生 Awake</strong></td>
-					<td><code>MonoSingletonBase.Awake()</code> → 赋值 <code>_instance</code> + 不销毁 → 向上返回 → <code>MonoModuleBase.Awake()</code> → 向上返回 → <code>MonoModuleMgr.Awake()</code> → <code>AddUpdateEvent(OnRun)</code> 注册方法</td>
-					<td>先逐层向上调用 <code>base.Awake()</code>，再从顶层向下注册每帧逻辑</td>
-			</tr>
-			<tr>
-					<td><strong>运行 Update</strong></td>
-					<td><code>MonoModuleBase.Update()</code> → <code>updateEvent?.Invoke()</code> → 触发所有注册的方法（如 <code>MonoModuleMgr.OnRun()</code> → <code>Run()</code>）</td>
-					<td>所有非 Mono 脚本都由这一个统一的 Update 分发</td>
-			</tr>
-			<tr>
-					<td><strong>死亡 OnDestroy</strong></td>
-					<td>外部调用 <code>Destroy(gameObject)</code> 或场景切换 → 子类 <code>OnDestroy</code>（如有）→ <code>MonoModuleBase.OnDestroy()</code> 清空事件 → <code>MonoSingletonBase.OnDestroy()</code> 清空 <code>_instance</code></td>
-					<td>逐层清理，下次访问 Instance 会重新创建</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>阶段</th>
+          <th>执行顺序</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>出生 Awake</strong></td>
+          <td><code>MonoSingletonBase.Awake()</code> → 赋值 <code>_instance</code> + 不销毁 → 向上返回 → <code>MonoModuleBase.Awake()</code> → 向上返回 → <code>MonoModuleMgr.Awake()</code> → <code>AddUpdateEvent(OnRun)</code> 注册方法</td>
+          <td>先逐层向上调用 <code>base.Awake()</code>，再从顶层向下注册每帧逻辑</td>
+      </tr>
+      <tr>
+          <td><strong>运行 Update</strong></td>
+          <td><code>MonoModuleBase.Update()</code> → <code>updateEvent?.Invoke()</code> → 触发所有注册的方法（如 <code>MonoModuleMgr.OnRun()</code> → <code>Run()</code>）</td>
+          <td>所有非 Mono 脚本都由这一个统一的 Update 分发</td>
+      </tr>
+      <tr>
+          <td><strong>死亡 OnDestroy</strong></td>
+          <td>外部调用 <code>Destroy(gameObject)</code> 或场景切换 → 子类 <code>OnDestroy</code>（如有）→ <code>MonoModuleBase.OnDestroy()</code> 清空事件 → <code>MonoSingletonBase.OnDestroy()</code> 清空 <code>_instance</code></td>
+          <td>逐层清理，下次访问 Instance 会重新创建</td>
+      </tr>
+  </tbody>
 </table></div>
 <h3 id="设计优势">设计优势
 </h3><ol>
@@ -457,11 +457,11 @@
       <span class="app-related-t">C# 字典底层实现原理</span>
       <span class="app-related-m">2026-09-08</span>
     </a>
-    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-litjson/">
+    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/">
       <span class="app-related-t">Unity JSON 相关 API（JsonUtility / LitJson）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>
-    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-file-filestream-binaryformatter/">
+    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-/-file-/-filestream-/-binaryformatter/">
       <span class="app-related-t">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>

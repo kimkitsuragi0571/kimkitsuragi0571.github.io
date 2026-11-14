@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-%E4%B8%8D%E7%BB%A7%E6%89%BFmono%E5%AE%9E%E7%8E%B0update%E5%92%8C%E5%8D%8F%E7%A8%8B/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity 不继承Mono实现Update和协程">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity 不继承Mono实现Update和协程">
 <meta property='og:description' content="前面 Mono 模块中，MonoModuleBase 统一了 Update，但是具体模块仍然要继承 MonoBehaviour 才能使用它。更进一步：纯 C# 脚本，不继承 MonoBehaviour，一样可以实现每帧执行和协程——只需把要执行的方法和要跑的协程「委托」给 Mono 模块的统一入口即可。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-%E4%B8%8D%E7%BB%A7%E6%89%BFmono%E5%AE%9E%E7%8E%B0update%E5%92%8C%E5%8D%8F%E7%A8%8B/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -230,45 +230,45 @@
 </span></span><span class="line"><span class="ln">26</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="与-monosingletonbase-对比">与 MonoSingletonBase 对比
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>特性</th>
-					<th>SingletonBase</th>
-					<th>MonoSingletonBase</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>继承链</td>
-					<td>纯 C#，无继承</td>
-					<td><code>MonoBehaviour</code></td>
-			</tr>
-			<tr>
-					<td>实例化方式</td>
-					<td><code>new T()</code></td>
-					<td>场景查找 / <code>AddComponent&lt;T&gt;()</code></td>
-			</tr>
-			<tr>
-					<td>泛型约束</td>
-					<td><code>class, new()</code></td>
-					<td><code>MonoBehaviour</code></td>
-			</tr>
-			<tr>
-					<td>DontDestroyOnLoad</td>
-					<td>不需要（纯托管对象）</td>
-					<td>需要（场景对象）</td>
-			</tr>
-			<tr>
-					<td>构造函数</td>
-					<td><code>protected</code></td>
-					<td>不能显式定义构造函数</td>
-			</tr>
-			<tr>
-					<td>适合场景</td>
-					<td>纯业务逻辑类</td>
-					<td>需要挂场景 / 需要生命周期的类</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>特性</th>
+          <th>SingletonBase</th>
+          <th>MonoSingletonBase</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>继承链</td>
+          <td>纯 C#，无继承</td>
+          <td><code>MonoBehaviour</code></td>
+      </tr>
+      <tr>
+          <td>实例化方式</td>
+          <td><code>new T()</code></td>
+          <td>场景查找 / <code>AddComponent&lt;T&gt;()</code></td>
+      </tr>
+      <tr>
+          <td>泛型约束</td>
+          <td><code>class, new()</code></td>
+          <td><code>MonoBehaviour</code></td>
+      </tr>
+      <tr>
+          <td>DontDestroyOnLoad</td>
+          <td>不需要（纯托管对象）</td>
+          <td>需要（场景对象）</td>
+      </tr>
+      <tr>
+          <td>构造函数</td>
+          <td><code>protected</code></td>
+          <td>不能显式定义构造函数</td>
+      </tr>
+      <tr>
+          <td>适合场景</td>
+          <td>纯业务逻辑类</td>
+          <td>需要挂场景 / 需要生命周期的类</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="三mono-两层monosingletonbase--monomodulebase增强版">三、Mono 两层：MonoSingletonBase + MonoModuleBase（增强版）
@@ -382,25 +382,25 @@
 </span></span><span class="line"><span class="ln">53</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><p><strong>新增的两个方法：</strong></p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>作用</th>
-					<th>非 Mono 脚本为什么需要它</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>StartCor(IEnumerator ie)</code></td>
-					<td>调用基类的 <code>StartCoroutine(ie)</code>，返回协程句柄</td>
-					<td>非 Mono 类不能直接调用 <code>StartCoroutine</code>（它是 MonoBehaviour 的成员方法），但可以写 <code>IEnumerator</code> 方法声明协程</td>
-			</tr>
-			<tr>
-					<td><code>StopCor(Coroutine cor)</code></td>
-					<td>调用 <code>StopCoroutine(cor)</code> 停止指定协程</td>
-					<td>同上，非 Mono 类拿不到执行上下文，只能通过 Mono 类代劳</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>作用</th>
+          <th>非 Mono 脚本为什么需要它</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>StartCor(IEnumerator ie)</code></td>
+          <td>调用基类的 <code>StartCoroutine(ie)</code>，返回协程句柄</td>
+          <td>非 Mono 类不能直接调用 <code>StartCoroutine</code>（它是 MonoBehaviour 的成员方法），但可以写 <code>IEnumerator</code> 方法声明协程</td>
+      </tr>
+      <tr>
+          <td><code>StopCor(Coroutine cor)</code></td>
+          <td>调用 <code>StopCoroutine(cor)</code> 停止指定协程</td>
+          <td>同上，非 Mono 类拿不到执行上下文，只能通过 Mono 类代劳</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>💡 非 Mono 类<strong>仍然可以声明 <code>IEnumerator</code> 协程函数</strong>（这只是 C# 的迭代器方法），只是不能自己 <code>StartCoroutine</code> 而已。</p>
@@ -472,25 +472,25 @@
 </span></span><span class="line"><span class="ln">7</span><span class="cl"><span class="n">TrickMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">StopUp</span><span class="p">();</span>
 </span></span></code></pre></div><h3 id="startup--stopup-对应关系">StartUp / StopUp 对应关系
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>操作</th>
-					<th>StartUp</th>
-					<th>StopUp</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><strong>Update 部分</strong></td>
-					<td><code>AddUpdateEvent(Speak)</code> → Speak 加入每帧事件</td>
-					<td><code>RemoveUpdateEvent(Speak)</code> → 取消订阅</td>
-			</tr>
-			<tr>
-					<td><strong>协程部分</strong></td>
-					<td><code>StartCor(Cor(1))</code> → 返回句柄保存到 <code>_cor</code></td>
-					<td><code>StopCor(_cor)</code> → 用句柄停止协程，<code>_cor = null</code> 清空引用</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>操作</th>
+          <th>StartUp</th>
+          <th>StopUp</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>Update 部分</strong></td>
+          <td><code>AddUpdateEvent(Speak)</code> → Speak 加入每帧事件</td>
+          <td><code>RemoveUpdateEvent(Speak)</code> → 取消订阅</td>
+      </tr>
+      <tr>
+          <td><strong>协程部分</strong></td>
+          <td><code>StartCor(Cor(1))</code> → 返回句柄保存到 <code>_cor</code></td>
+          <td><code>StopCor(_cor)</code> → 用句柄停止协程，<code>_cor = null</code> 清空引用</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="五执行流向图">五、执行流向图

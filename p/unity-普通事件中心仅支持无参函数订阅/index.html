@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-%E6%99%AE%E9%80%9A%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E4%BB%85%E6%94%AF%E6%8C%81%E6%97%A0%E5%8F%82%E5%87%BD%E6%95%B0%E8%AE%A2%E9%98%85/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity 普通事件中心(仅支持无参函数订阅)">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity 普通事件中心(仅支持无参函数订阅)">
 <meta property='og:description' content="事件中心模块解决的核心问题是脚本间强耦合：比如怪物死亡时要触发玩家奖励、播放动画、任务记录等多种逻辑，传统做法是在怪物 Dead() 方法中获取 Player 物体再调用其方法，脚本间关联性太强，不符合七大设计原则。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-%E6%99%AE%E9%80%9A%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E4%BB%85%E6%94%AF%E6%8C%81%E6%97%A0%E5%8F%82%E5%87%BD%E6%95%B0%E8%AE%A2%E9%98%85/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -245,30 +245,30 @@
 </span></span><span class="line"><span class="ln">54</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="核心方法">核心方法
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>作用</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>AddEvent(name, act)</code></td>
-					<td>Key 存在则 <code>+=</code> 订阅；不存在则 <code>Add</code> 创建新 K-V 对</td>
-			</tr>
-			<tr>
-					<td><code>RemoveEvent(name, act)</code></td>
-					<td>Key 存在则 <code>-=</code> 取消订阅（移除单个函数，不影响其他订阅者）</td>
-			</tr>
-			<tr>
-					<td><code>EventTrigger(name)</code></td>
-					<td>Key 存在则 <code>?.Invoke()</code> 触发该事件下所有订阅的函数</td>
-			</tr>
-			<tr>
-					<td><code>Clear()</code></td>
-					<td>清空整个字典</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>作用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>AddEvent(name, act)</code></td>
+          <td>Key 存在则 <code>+=</code> 订阅；不存在则 <code>Add</code> 创建新 K-V 对</td>
+      </tr>
+      <tr>
+          <td><code>RemoveEvent(name, act)</code></td>
+          <td>Key 存在则 <code>-=</code> 取消订阅（移除单个函数，不影响其他订阅者）</td>
+      </tr>
+      <tr>
+          <td><code>EventTrigger(name)</code></td>
+          <td>Key 存在则 <code>?.Invoke()</code> 触发该事件下所有订阅的函数</td>
+      </tr>
+      <tr>
+          <td><code>Clear()</code></td>
+          <td>清空整个字典</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>⚠️ 一个 Key 可以对应多个 Value（多个函数订阅同一事件），触发时全部执行。</p>
@@ -337,26 +337,26 @@
 </span></span><span class="line"><span class="ln">20</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="解耦效果">解耦效果
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>传统做法</th>
-					<th>事件中心做法</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>Player 获取所有 Monster 引用，逐个调用 <code>TakeDamage()</code></td>
-					<td>Player 只调用 <code>EventTrigger(&quot;OnPlayerAtk&quot;)</code></td>
-			</tr>
-			<tr>
-					<td>新增怪物类型要改 Player 代码</td>
-					<td>新怪物只需自己订阅事件，Player 不用改</td>
-			</tr>
-			<tr>
-					<td>Player 依赖 Monster 类</td>
-					<td>Player 和 Monster 互不引用，只依赖 EventCenterMgr</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>传统做法</th>
+          <th>事件中心做法</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Player 获取所有 Monster 引用，逐个调用 <code>TakeDamage()</code></td>
+          <td>Player 只调用 <code>EventTrigger(&quot;OnPlayerAtk&quot;)</code></td>
+      </tr>
+      <tr>
+          <td>新增怪物类型要改 Player 代码</td>
+          <td>新怪物只需自己订阅事件，Player 不用改</td>
+      </tr>
+      <tr>
+          <td>Player 依赖 Monster 类</td>
+          <td>Player 和 Monster 互不引用，只依赖 EventCenterMgr</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="四执行流程">四、执行流程

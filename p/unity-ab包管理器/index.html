@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-ab%E5%8C%85%E7%AE%A1%E7%90%86%E5%99%A8/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity AB包管理器">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity AB包管理器">
 <meta property='og:description' content="AssetBundle（AB包）是 Unity 用于资源热更新和动态加载的核心机制。本文实现一个通用的 AB 包管理器，封装主包加载、依赖加载、同步/异步资源加载和包卸载等常用逻辑。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-ab%E5%8C%85%E7%AE%A1%E7%90%86%E5%99%A8/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -427,91 +427,91 @@
 <h2 id="三核心功能说明">三、核心功能说明
 </h2><h3 id="1-准备工作">1. 准备工作
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>成员</th>
-					<th>作用</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>mainAB</code></td>
-					<td>主包，存储平台对应的总 AB 包</td>
-			</tr>
-			<tr>
-					<td><code>mainABManifest</code></td>
-					<td>主包清单，用于查询依赖关系</td>
-			</tr>
-			<tr>
-					<td><code>_abDict</code></td>
-					<td>已加载 AB 包字典，避免重复加载</td>
-			</tr>
-			<tr>
-					<td><code>PathUrl</code></td>
-					<td>资源路径，指向 <code>StreamingAssets</code></td>
-			</tr>
-			<tr>
-					<td><code>MainABName</code></td>
-					<td>根据平台返回主包名（IOS/Android/PC）</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>成员</th>
+          <th>作用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>mainAB</code></td>
+          <td>主包，存储平台对应的总 AB 包</td>
+      </tr>
+      <tr>
+          <td><code>mainABManifest</code></td>
+          <td>主包清单，用于查询依赖关系</td>
+      </tr>
+      <tr>
+          <td><code>_abDict</code></td>
+          <td>已加载 AB 包字典，避免重复加载</td>
+      </tr>
+      <tr>
+          <td><code>PathUrl</code></td>
+          <td>资源路径，指向 <code>StreamingAssets</code></td>
+      </tr>
+      <tr>
+          <td><code>MainABName</code></td>
+          <td>根据平台返回主包名（IOS/Android/PC）</td>
+      </tr>
+  </tbody>
 </table></div>
 <h3 id="2-加载-ab-包-loadab">2. 加载 AB 包 LoadAB
 </h3><p>加载顺序至关重要：<strong>先加载主包 → 获取依赖列表 → 遍历加载依赖包 → 最后加载目标包</strong>。</p>
 <p>主包只加载一次，依赖包和目标包通过字典去重，已加载的不会重复加载。</p>
 <h3 id="3-同步加载3-种重载">3. 同步加载（3 种重载）
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>签名</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>LoadRes</code></td>
-					<td><code>(abName, resName)</code></td>
-					<td>不指定类型，返回 <code>object</code></td>
-			</tr>
-			<tr>
-					<td><code>LoadResType</code></td>
-					<td><code>(abName, resName, type)</code></td>
-					<td>通过 <code>Type</code> 指定类型</td>
-			</tr>
-			<tr>
-					<td><code>LoadRes&lt;T&gt;</code></td>
-					<td><code>(abName, resName)</code></td>
-					<td>泛型版本，直接返回 <code>T</code></td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>签名</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>LoadRes</code></td>
+          <td><code>(abName, resName)</code></td>
+          <td>不指定类型，返回 <code>object</code></td>
+      </tr>
+      <tr>
+          <td><code>LoadResType</code></td>
+          <td><code>(abName, resName, type)</code></td>
+          <td>通过 <code>Type</code> 指定类型</td>
+      </tr>
+      <tr>
+          <td><code>LoadRes&lt;T&gt;</code></td>
+          <td><code>(abName, resName)</code></td>
+          <td>泛型版本，直接返回 <code>T</code></td>
+      </tr>
+  </tbody>
 </table></div>
 <h3 id="4-异步加载3-种重载">4. 异步加载（3 种重载）
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>签名</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>LoadResAsync</code></td>
-					<td><code>(abName, resName, callback)</code></td>
-					<td>不指定类型</td>
-			</tr>
-			<tr>
-					<td><code>LoadResAsyncType</code></td>
-					<td><code>(abName, resName, type, callback)</code></td>
-					<td>结合 <code>Type</code> 指定类型</td>
-			</tr>
-			<tr>
-					<td><code>LoadResAsync&lt;T&gt;</code></td>
-					<td><code>(abName, resName, callback)</code></td>
-					<td>结合泛型</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>签名</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>LoadResAsync</code></td>
+          <td><code>(abName, resName, callback)</code></td>
+          <td>不指定类型</td>
+      </tr>
+      <tr>
+          <td><code>LoadResAsyncType</code></td>
+          <td><code>(abName, resName, type, callback)</code></td>
+          <td>结合 <code>Type</code> 指定类型</td>
+      </tr>
+      <tr>
+          <td><code>LoadResAsync&lt;T&gt;</code></td>
+          <td><code>(abName, resName, callback)</code></td>
+          <td>结合泛型</td>
+      </tr>
+  </tbody>
 </table></div>
 <p><strong>关键点：</strong></p>
 <ul>
@@ -521,22 +521,22 @@
 </ul>
 <h3 id="5-卸载">5. 卸载
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>UnLoad(abName)</code></td>
-					<td>卸载单个包，<code>Unload(false)</code> 保留已加载资源</td>
-			</tr>
-			<tr>
-					<td><code>UnLoadAll()</code></td>
-					<td>卸载所有包，清空字典并重置主包引用</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>UnLoad(abName)</code></td>
+          <td>卸载单个包，<code>Unload(false)</code> 保留已加载资源</td>
+      </tr>
+      <tr>
+          <td><code>UnLoadAll()</code></td>
+          <td>卸载所有包，清空字典并重置主包引用</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="四使用示例">四、使用示例

@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/dependency-injection-example/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="依赖注入代码示例（DI / ServiceCollection / 构造函数注入）">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="依赖注入代码示例（DI / ServiceCollection / 构造函数注入）">
 <meta property='og:description' content="依赖注入（Dependency Injection，DI）的核心思想是：让「使用者」不负责创建「被使用者」，而是由外部容器创建并传进来。本文用一个「玩家攻击」的例子，演示 .NET 中 Microsoft.Extensions.DependencyInjection 的基本用法：接口分离、构造函数注入、DI 注册与解析，以及工厂注册。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/dependency-injection-example/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -281,30 +281,30 @@
 </span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="n">serv</span><span class="p">.</span><span class="n">AddScoped</span><span class="p">&lt;</span><span class="n">Player</span><span class="p">&gt;();</span>         <span class="c1">// Player 本身也要注册</span>
 </span></span></code></pre></div><p><code>AddScoped</code> 是三种生命周期之一：</p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>生命周期</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>AddTransient</code></td>
-					<td>瞬时</td>
-					<td>每次获取都 <code>new</code> 一个新对象</td>
-			</tr>
-			<tr>
-					<td><code>AddScoped</code></td>
-					<td>作用域</td>
-					<td>同一个作用域内复用同一个实例（Web 请求级别）</td>
-			</tr>
-			<tr>
-					<td><code>AddSingleton</code></td>
-					<td>单例</td>
-					<td>整个应用生命周期内只有一个实例</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>生命周期</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>AddTransient</code></td>
+          <td>瞬时</td>
+          <td>每次获取都 <code>new</code> 一个新对象</td>
+      </tr>
+      <tr>
+          <td><code>AddScoped</code></td>
+          <td>作用域</td>
+          <td>同一个作用域内复用同一个实例（Web 请求级别）</td>
+      </tr>
+      <tr>
+          <td><code>AddSingleton</code></td>
+          <td>单例</td>
+          <td>整个应用生命周期内只有一个实例</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>如果同一个接口注册了多个实现类（比如先 <code>AddScoped&lt;IAtk, ReAtk&gt;()</code> 再 <code>AddScoped&lt;IAtk, LightAtk&gt;()</code>），<code>GetRequiredService&lt;IAtk&gt;()</code> <strong>只会取最后注册的那个</strong>。如果想获取全部实现，要用 <code>GetServices&lt;IAtk&gt;()</code>。</p>
@@ -377,35 +377,35 @@
 <hr>
 <h2 id="五为什么要用-di">五、为什么要用 DI
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>维度</th>
-					<th>不用 DI（手动 new）</th>
-					<th>用 DI</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>耦合度</td>
-					<td><code>Player</code> 直接 <code>new ReAtk()</code>，改攻击行为要改 Player</td>
-					<td>只改注册那一行，Player 不动</td>
-			</tr>
-			<tr>
-					<td>可测试性</td>
-					<td>单元测试无法替换攻击行为（写死了）</td>
-					<td>可以注入 mock 实现</td>
-			</tr>
-			<tr>
-					<td>生命周期</td>
-					<td>自己管理对象创建/销毁</td>
-					<td>容器统一管理（Scoped/Singleton/Transient）</td>
-			</tr>
-			<tr>
-					<td>依赖关系</td>
-					<td>对象互相 new，关系网复杂</td>
-					<td>依赖关系集中在注册表里，一目了然</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>维度</th>
+          <th>不用 DI（手动 new）</th>
+          <th>用 DI</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>耦合度</td>
+          <td><code>Player</code> 直接 <code>new ReAtk()</code>，改攻击行为要改 Player</td>
+          <td>只改注册那一行，Player 不动</td>
+      </tr>
+      <tr>
+          <td>可测试性</td>
+          <td>单元测试无法替换攻击行为（写死了）</td>
+          <td>可以注入 mock 实现</td>
+      </tr>
+      <tr>
+          <td>生命周期</td>
+          <td>自己管理对象创建/销毁</td>
+          <td>容器统一管理（Scoped/Singleton/Transient）</td>
+      </tr>
+      <tr>
+          <td>依赖关系</td>
+          <td>对象互相 new，关系网复杂</td>
+          <td>依赖关系集中在注册表里，一目了然</td>
+      </tr>
+  </tbody>
 </table></div>
 <p>DI 的本质是「<strong>把对象的创建权从业务代码里剥离，集中交给容器</strong>」。业务类只声明「我需要什么接口」，容器负责「找谁来实现」。</p>
 

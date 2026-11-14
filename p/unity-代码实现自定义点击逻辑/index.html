@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0%E8%87%AA%E5%AE%9A%E4%B9%89%E7%82%B9%E5%87%BB%E9%80%BB%E8%BE%91/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity 代码实现自定义点击逻辑">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity 代码实现自定义点击逻辑">
 <meta property='og:description' content=" Button.onClick 事件只能监听点击； 之前的如 &hellip;Down、&hellip;Up 等自定义逻辑都只能通过面板拖拽实现。\nUnity 的 Button.onClick 只能监听完整的「按下再抬起」一次点击，无法区分 PointerDown、PointerUp、Drag、PointerEnter 等更细粒度的交互。如果想在代码里绑定这些事件，需要借助 EventTrigger 组件——这是 UGUI 提供的统一事件入口，既支持 Inspector 拖拽，也支持用代码动态添加 Entry。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0%E8%87%AA%E5%AE%9A%E4%B9%89%E7%82%B9%E5%87%BB%E9%80%BB%E8%BE%91/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -225,35 +225,35 @@
 </span></span><span class="line"><span class="ln">33</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h2 id="二四个关键步骤">二、四个关键步骤
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>步骤</th>
-					<th>代码</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>1. 添加组件</td>
-					<td><code>gameObject.AddComponent&lt;EventTrigger&gt;()</code></td>
-					<td>给目标物体（这里是 GreenButton 的 GameObject）挂上 <code>EventTrigger</code></td>
-			</tr>
-			<tr>
-					<td>2. 创建条目</td>
-					<td><code>new EventTrigger.Entry()</code></td>
-					<td>一个 Entry 对应一种事件类型，相当于 Inspector 里的「一行」</td>
-			</tr>
-			<tr>
-					<td>3. 指定类型</td>
-					<td><code>entry.eventID = EventTriggerType.Drag</code></td>
-					<td>可选 <code>PointerClick</code> / <code>PointerDown</code> / <code>PointerUp</code> / <code>Drag</code> / <code>PointerEnter</code> / <code>PointerExit</code> 等</td>
-			</tr>
-			<tr>
-					<td>4. 绑定回调</td>
-					<td><code>entry.callback.AddListener(OnDrag)</code></td>
-					<td>把方法挂到 callback 上，事件触发时调用</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>步骤</th>
+          <th>代码</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>1. 添加组件</td>
+          <td><code>gameObject.AddComponent&lt;EventTrigger&gt;()</code></td>
+          <td>给目标物体（这里是 GreenButton 的 GameObject）挂上 <code>EventTrigger</code></td>
+      </tr>
+      <tr>
+          <td>2. 创建条目</td>
+          <td><code>new EventTrigger.Entry()</code></td>
+          <td>一个 Entry 对应一种事件类型，相当于 Inspector 里的「一行」</td>
+      </tr>
+      <tr>
+          <td>3. 指定类型</td>
+          <td><code>entry.eventID = EventTriggerType.Drag</code></td>
+          <td>可选 <code>PointerClick</code> / <code>PointerDown</code> / <code>PointerUp</code> / <code>Drag</code> / <code>PointerEnter</code> / <code>PointerExit</code> 等</td>
+      </tr>
+      <tr>
+          <td>4. 绑定回调</td>
+          <td><code>entry.callback.AddListener(OnDrag)</code></td>
+          <td>把方法挂到 callback 上，事件触发时调用</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p><strong>一个 Entry 只能绑定一种事件类型</strong>。如果同一个按钮要同时监听 Down 和 Up，需要创建两个 Entry，分别设置 <code>eventID = PointerDown</code> 和 <code>eventID = PointerUp</code>，再分别 <code>AddListener</code>。</p>
@@ -265,26 +265,26 @@
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="n">PointerEventData</span> <span class="n">pointerData</span> <span class="p">=</span> <span class="n">data</span> <span class="k">as</span> <span class="n">PointerEventData</span><span class="p">;</span>
 </span></span></code></pre></div><p>不同事件使用不同的 eventData 子类：</p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>事件场景</th>
-					<th>实际类型</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>拖拽 / 点击 / 按下抬起</td>
-					<td><code>PointerEventData</code></td>
-			</tr>
-			<tr>
-					<td>下拉菜单选项变化</td>
-					<td><code>BaseEventData</code> 派生类</td>
-			</tr>
-			<tr>
-					<td>输入框提交</td>
-					<td><code>InputField.SubmitEvent</code>（参数为字符串）</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>事件场景</th>
+          <th>实际类型</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>拖拽 / 点击 / 按下抬起</td>
+          <td><code>PointerEventData</code></td>
+      </tr>
+      <tr>
+          <td>下拉菜单选项变化</td>
+          <td><code>BaseEventData</code> 派生类</td>
+      </tr>
+      <tr>
+          <td>输入框提交</td>
+          <td><code>InputField.SubmitEvent</code>（参数为字符串）</td>
+      </tr>
+  </tbody>
 </table></div>
 <h2 id="四pointereventdata-常用字段">四、PointerEventData 常用字段
 </h2><p>强转拿到 <code>PointerEventData</code> 后，下面几个字段是拖拽 / 点击处理时最常用的：</p>
@@ -298,34 +298,34 @@
 </span></span><span class="line"><span class="ln">8</span><span class="cl"><span class="n">PointerEventData</span><span class="p">.</span><span class="n">InputButton</span> <span class="n">button</span> <span class="p">=</span> <span class="n">pointerData</span><span class="p">.</span><span class="n">button</span><span class="p">;</span>
 </span></span></code></pre></div><p>其它常用字段（备查）：</p>
 <div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>字段</th>
-					<th>说明</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>pointerCurrentRaycast</code></td>
-					<td>当前光标命中的 RaycastResult（可拿到 hit 的 GameObject）</td>
-			</tr>
-			<tr>
-					<td><code>pointerPressRaycast</code></td>
-					<td>按下瞬间的 RaycastResult</td>
-			</tr>
-			<tr>
-					<td><code>pressPosition</code> / <code>pressEventCamera</code></td>
-					<td>按下时的屏幕坐标 / 事件相机</td>
-			</tr>
-			<tr>
-					<td><code>dragging</code></td>
-					<td>当前是否处于拖拽中</td>
-			</tr>
-			<tr>
-					<td><code>eligibleForClick</code></td>
-					<td>是否符合触发 click 条件（没移动太多 / 没松太快）</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>字段</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>pointerCurrentRaycast</code></td>
+          <td>当前光标命中的 RaycastResult（可拿到 hit 的 GameObject）</td>
+      </tr>
+      <tr>
+          <td><code>pointerPressRaycast</code></td>
+          <td>按下瞬间的 RaycastResult</td>
+      </tr>
+      <tr>
+          <td><code>pressPosition</code> / <code>pressEventCamera</code></td>
+          <td>按下时的屏幕坐标 / 事件相机</td>
+      </tr>
+      <tr>
+          <td><code>dragging</code></td>
+          <td>当前是否处于拖拽中</td>
+      </tr>
+      <tr>
+          <td><code>eligibleForClick</code></td>
+          <td>是否符合触发 click 条件（没移动太多 / 没松太快）</td>
+      </tr>
+  </tbody>
 </table></div>
 <h2 id="五注意事项">五、注意事项
 </h2><ol>
@@ -408,11 +408,11 @@
       <span class="app-related-t">C# 字典底层实现原理</span>
       <span class="app-related-m">2026-09-08</span>
     </a>
-    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-litjson/">
+    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/">
       <span class="app-related-t">Unity JSON 相关 API（JsonUtility / LitJson）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>
-    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-file-filestream-binaryformatter/">
+    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-/-file-/-filestream-/-binaryformatter/">
       <span class="app-related-t">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>

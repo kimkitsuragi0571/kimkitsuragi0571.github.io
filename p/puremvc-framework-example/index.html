@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/puremvc-framework-example/'>
 
-<link rel="stylesheet" href="/scss/style.min.e26cf7ea92998a7afc148b9f4e50ae936d961a5a4750b0c0e807d45e31e67c6c.css"><meta property='og:title' content="Unity PureMVC 框架示例">
+<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity PureMVC 框架示例">
 <meta property='og:description' content="PureMVC 是对经典 MVC 的进一步抽象：Model / View / Controller 三大核心全部由 Facade 门面统一管理，三者之间通过 Notification 通知通信、互不直接引用。本文基于 PureMVC 官方库（PureMVC.Interfaces / PureMVC.Patterns.*）实现一个完整的「主面板 → 角色面板 → 升级 → 关闭」流程，包含 11 个脚本。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/puremvc-framework-example/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -62,7 +62,7 @@
 </script>
 <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
-  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_18199a36ed546c78.png" alt="IBN5100"></a>
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
   </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
@@ -187,46 +187,46 @@
 <hr>
 <h2 id="一puremvc-与普通-mvcmvp-的区别">一、PureMVC 与普通 MVC/MVP 的区别
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>维度</th>
-					<th>普通 MVC</th>
-					<th>MVP</th>
-					<th><strong>PureMVC</strong></th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>通信方式</td>
-					<td>View 直接调 Model</td>
-					<td>View ↔ Presenter ↔ Model</td>
-					<td>全部走 Notification，三者互不引用</td>
-			</tr>
-			<tr>
-					<td>中间层</td>
-					<td>Controller</td>
-					<td>Presenter</td>
-					<td><strong>Facade</strong> + 三大核心（Model/View/Controller）</td>
-			</tr>
-			<tr>
-					<td>View 与 Model 关系</td>
-					<td>强耦合</td>
-					<td>通过 Presenter</td>
-					<td>完全解耦</td>
-			</tr>
-			<tr>
-					<td>多界面协作</td>
-					<td>各自直接通信</td>
-					<td>各 Presenter 互相引用</td>
-					<td>都通过 Notification，发通知方不知道谁收</td>
-			</tr>
-			<tr>
-					<td>单元测试</td>
-					<td>难，View 依赖 Model</td>
-					<td>中等，Presenter 可测</td>
-					<td>易，三大核心都是纯 C#</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>维度</th>
+          <th>普通 MVC</th>
+          <th>MVP</th>
+          <th><strong>PureMVC</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>通信方式</td>
+          <td>View 直接调 Model</td>
+          <td>View ↔ Presenter ↔ Model</td>
+          <td>全部走 Notification，三者互不引用</td>
+      </tr>
+      <tr>
+          <td>中间层</td>
+          <td>Controller</td>
+          <td>Presenter</td>
+          <td><strong>Facade</strong> + 三大核心（Model/View/Controller）</td>
+      </tr>
+      <tr>
+          <td>View 与 Model 关系</td>
+          <td>强耦合</td>
+          <td>通过 Presenter</td>
+          <td>完全解耦</td>
+      </tr>
+      <tr>
+          <td>多界面协作</td>
+          <td>各自直接通信</td>
+          <td>各 Presenter 互相引用</td>
+          <td>都通过 Notification，发通知方不知道谁收</td>
+      </tr>
+      <tr>
+          <td>单元测试</td>
+          <td>难，View 依赖 Model</td>
+          <td>中等，Presenter 可测</td>
+          <td>易，三大核心都是纯 C#</td>
+      </tr>
+  </tbody>
 </table></div>
 <p>PureMVC 的核心思想：<strong>「发通知的人不知道谁会处理，处理通知的人也不知道是谁发的。」</strong> 这让面板之间、面板与数据之间彻底解耦，加新面板 / 加新数据源对老代码零侵入。</p>
 <hr>
@@ -250,80 +250,80 @@
 </span></span><span class="line"><span class="ln">17</span><span class="cl">    └── pure_RoleView_Mediator.cs   # 角色面板中介者
 </span></span></code></pre></div><h3 id="各文件职责一句话总结">各文件职责一句话总结
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>文件</th>
-					<th>角色</th>
-					<th>职责</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>pure_Notification</code></td>
-					<td>常量</td>
-					<td>声明 5 个通知名（START_UP / SHOW_PANEL / HIDE_PANEL / UPDATE_PLAYER_INFO / LEVEL_UP）</td>
-			</tr>
-			<tr>
-					<td><code>pure_Facade</code></td>
-					<td>门面</td>
-					<td>单例；初始化 Controller；<code>RegisterCommand</code> 把通知名映射到 Command 工厂；对外暴露 <code>StartUp()</code></td>
-			</tr>
-			<tr>
-					<td><code>pure_MainEntry</code></td>
-					<td>入口</td>
-					<td>场景挂载的 MonoBehaviour，<code>Start</code> 调 <code>Facade.StartUp()</code>；Update 中按 Q/W 触发显隐</td>
-			</tr>
-			<tr>
-					<td><code>pure_StartUpCommand</code></td>
-					<td>启动命令</td>
-					<td>注册 <code>pure_PlayerProxy</code>（数据代理）</td>
-			</tr>
-			<tr>
-					<td><code>pure_ShowPanelCommand</code></td>
-					<td>显示命令</td>
-					<td>按通知 Body 中的面板名 switch；注册对应 Mediator；<code>Resources.Load</code> 加载预制体；<code>SetView</code> 绑定 ViewComponent；触发首次 UPDATE_PLAYER_INFO</td>
-			</tr>
-			<tr>
-					<td><code>pure_HidePanelCommand</code></td>
-					<td>隐藏命令</td>
-					<td>从 Body 取 Mediator 或面板名 → 销毁 GameObject → <code>ViewComponent = null</code></td>
-			</tr>
-			<tr>
-					<td><code>pure_LevUpCommand</code></td>
-					<td>升级命令</td>
-					<td>取 Proxy → <code>LevUp()</code> → 通知 UPDATE_PLAYER_INFO</td>
-			</tr>
-			<tr>
-					<td><code>pure_PlayerDataObj</code></td>
-					<td>数据结构</td>
-					<td><code>playerName / playerLev / playerAtk</code> 三字段</td>
-			</tr>
-			<tr>
-					<td><code>pure_PlayerProxy</code></td>
-					<td>数据代理</td>
-					<td>构造时从 PlayerPrefs 读；<code>LevUp</code> 加 1 级 + 加攻击；<code>SaveData</code> 回写 PlayerPrefs</td>
-			</tr>
-			<tr>
-					<td><code>pure_MainView</code></td>
-					<td>主面板</td>
-					<td>持有 4 个 Button + 3 个 Text；<code>UpdateInfo_View</code> 把数据刷到 Text</td>
-			</tr>
-			<tr>
-					<td><code>pure_MainView_Mediator</code></td>
-					<td>主面板中介者</td>
-					<td>监听 UPDATE_PLAYER_INFO；<code>SetView</code> 绑定 btnRole → 发 SHOW_PANEL(&ldquo;RolePanel&rdquo;)</td>
-			</tr>
-			<tr>
-					<td><code>pure_RoleView</code></td>
-					<td>角色面板</td>
-					<td>btnClose + btnLevUp + txtAtk；<code>UpdateInfo_View</code></td>
-			</tr>
-			<tr>
-					<td><code>pure_RoleView_Mediator</code></td>
-					<td>角色中介者</td>
-					<td>监听 UPDATE/SHOW/HIDE；<code>SetView</code> 绑定 btnClose → 发 HIDE_PANEL(this)；btnLevUp → 发 LEVEL_UP</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>文件</th>
+          <th>角色</th>
+          <th>职责</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>pure_Notification</code></td>
+          <td>常量</td>
+          <td>声明 5 个通知名（START_UP / SHOW_PANEL / HIDE_PANEL / UPDATE_PLAYER_INFO / LEVEL_UP）</td>
+      </tr>
+      <tr>
+          <td><code>pure_Facade</code></td>
+          <td>门面</td>
+          <td>单例；初始化 Controller；<code>RegisterCommand</code> 把通知名映射到 Command 工厂；对外暴露 <code>StartUp()</code></td>
+      </tr>
+      <tr>
+          <td><code>pure_MainEntry</code></td>
+          <td>入口</td>
+          <td>场景挂载的 MonoBehaviour，<code>Start</code> 调 <code>Facade.StartUp()</code>；Update 中按 Q/W 触发显隐</td>
+      </tr>
+      <tr>
+          <td><code>pure_StartUpCommand</code></td>
+          <td>启动命令</td>
+          <td>注册 <code>pure_PlayerProxy</code>（数据代理）</td>
+      </tr>
+      <tr>
+          <td><code>pure_ShowPanelCommand</code></td>
+          <td>显示命令</td>
+          <td>按通知 Body 中的面板名 switch；注册对应 Mediator；<code>Resources.Load</code> 加载预制体；<code>SetView</code> 绑定 ViewComponent；触发首次 UPDATE_PLAYER_INFO</td>
+      </tr>
+      <tr>
+          <td><code>pure_HidePanelCommand</code></td>
+          <td>隐藏命令</td>
+          <td>从 Body 取 Mediator 或面板名 → 销毁 GameObject → <code>ViewComponent = null</code></td>
+      </tr>
+      <tr>
+          <td><code>pure_LevUpCommand</code></td>
+          <td>升级命令</td>
+          <td>取 Proxy → <code>LevUp()</code> → 通知 UPDATE_PLAYER_INFO</td>
+      </tr>
+      <tr>
+          <td><code>pure_PlayerDataObj</code></td>
+          <td>数据结构</td>
+          <td><code>playerName / playerLev / playerAtk</code> 三字段</td>
+      </tr>
+      <tr>
+          <td><code>pure_PlayerProxy</code></td>
+          <td>数据代理</td>
+          <td>构造时从 PlayerPrefs 读；<code>LevUp</code> 加 1 级 + 加攻击；<code>SaveData</code> 回写 PlayerPrefs</td>
+      </tr>
+      <tr>
+          <td><code>pure_MainView</code></td>
+          <td>主面板</td>
+          <td>持有 4 个 Button + 3 个 Text；<code>UpdateInfo_View</code> 把数据刷到 Text</td>
+      </tr>
+      <tr>
+          <td><code>pure_MainView_Mediator</code></td>
+          <td>主面板中介者</td>
+          <td>监听 UPDATE_PLAYER_INFO；<code>SetView</code> 绑定 btnRole → 发 SHOW_PANEL(&ldquo;RolePanel&rdquo;)</td>
+      </tr>
+      <tr>
+          <td><code>pure_RoleView</code></td>
+          <td>角色面板</td>
+          <td>btnClose + btnLevUp + txtAtk；<code>UpdateInfo_View</code></td>
+      </tr>
+      <tr>
+          <td><code>pure_RoleView_Mediator</code></td>
+          <td>角色中介者</td>
+          <td>监听 UPDATE/SHOW/HIDE；<code>SetView</code> 绑定 btnClose → 发 HIDE_PANEL(this)；btnLevUp → 发 LEVEL_UP</td>
+      </tr>
+  </tbody>
 </table></div>
 <hr>
 <h2 id="三通知常量-pure_notification">三、通知常量 pure_Notification
@@ -636,35 +636,35 @@
 </span></span><span class="line"><span class="ln">86</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="mediator-关键设计">Mediator 关键设计
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>方法</th>
-					<th>作用</th>
-					<th>PureMVC 规则</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td><code>ListNotificationInterests()</code></td>
-					<td>返回该 Mediator 关心哪些通知</td>
-					<td>Facade 在 <code>SendNotification</code> 时遍历所有 Mediator，看通知名是否在数组里</td>
-			</tr>
-			<tr>
-					<td><code>HandleNotification(INotification)</code></td>
-					<td>收到关心通知后的处理</td>
-					<td><code>notification.Name</code> 是通知名，<code>notification.Body</code> 是 <code>object</code> 携带的数据</td>
-			</tr>
-			<tr>
-					<td><code>OnRegister()</code></td>
-					<td>注册到 Facade 时调用一次</td>
-					<td>适合做 Mediator 自身的初始化（<strong>面板 GameObject 还没创建</strong>，不能在这里碰 View）</td>
-			</tr>
-			<tr>
-					<td><code>SetView(view)</code></td>
-					<td>把 GameObject 上的 View 脚本绑定到 <code>ViewComponent</code></td>
-					<td><strong>自定义方法</strong>（非 PureMVC 标准），但很常用——显示面板的 Command 加载完预制体后调它</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>方法</th>
+          <th>作用</th>
+          <th>PureMVC 规则</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>ListNotificationInterests()</code></td>
+          <td>返回该 Mediator 关心哪些通知</td>
+          <td>Facade 在 <code>SendNotification</code> 时遍历所有 Mediator，看通知名是否在数组里</td>
+      </tr>
+      <tr>
+          <td><code>HandleNotification(INotification)</code></td>
+          <td>收到关心通知后的处理</td>
+          <td><code>notification.Name</code> 是通知名，<code>notification.Body</code> 是 <code>object</code> 携带的数据</td>
+      </tr>
+      <tr>
+          <td><code>OnRegister()</code></td>
+          <td>注册到 Facade 时调用一次</td>
+          <td>适合做 Mediator 自身的初始化（<strong>面板 GameObject 还没创建</strong>，不能在这里碰 View）</td>
+      </tr>
+      <tr>
+          <td><code>SetView(view)</code></td>
+          <td>把 GameObject 上的 View 脚本绑定到 <code>ViewComponent</code></td>
+          <td><strong>自定义方法</strong>（非 PureMVC 标准），但很常用——显示面板的 Command 加载完预制体后调它</td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p>Mediator <strong>持有 ViewComponent</strong>（<code>object</code> 类型，可强转为具体 View 脚本），所以 Mediator 是 View 与 PureMVC 框架之间的桥。View 脚本不懂框架，只懂 UI；Mediator 懂框架 + 懂 View 的接口。</p>
@@ -853,40 +853,40 @@
 </span></span><span class="line"><span class="ln">23</span><span class="cl"><span class="p">}</span>
 </span></span></code></pre></div><h3 id="command-设计要点">Command 设计要点
 </h3><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>命令</th>
-					<th>触发者</th>
-					<th>作用</th>
-					<th>关键调用</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>StartUpCommand</td>
-					<td><code>Facade.StartUp()</code> 发 START_UP</td>
-					<td>注册 PlayerProxy</td>
-					<td><code>Facade.RegisterProxy(new pure_PlayerProxy())</code></td>
-			</tr>
-			<tr>
-					<td>ShowPanelCommand</td>
-					<td><code>Facade.StartUp()</code> / MainView.btnRole 发 SHOW_PANEL + 面板名</td>
-					<td>注册 Mediator + 加载预制体 + 绑定 ViewComponent + 首次刷新</td>
-					<td><code>Facade.RegisterMediator</code> + <code>Resources.Load</code> + <code>mediator.SetView</code> + <code>SendNotification(UPDATE_PLAYER_INFO)</code></td>
-			</tr>
-			<tr>
-					<td>HidePanelCommand</td>
-					<td>RoleView.btnClose 发 HIDE_PANEL + this</td>
-					<td>销毁 GameObject + 置空 ViewComponent</td>
-					<td><code>GameObject.Destroy</code> + <code>mediator.ViewComponent = null</code></td>
-			</tr>
-			<tr>
-					<td>LevUpCommand</td>
-					<td>RoleView.btnLevUp 发 LEVEL_UP</td>
-					<td>取 Proxy 调 LevUp 后通知更新</td>
-					<td><code>Facade.RetrieveProxy</code> + <code>playerProxy.LevUp()</code> + <code>SendNotification(UPDATE_PLAYER_INFO)</code></td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>命令</th>
+          <th>触发者</th>
+          <th>作用</th>
+          <th>关键调用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>StartUpCommand</td>
+          <td><code>Facade.StartUp()</code> 发 START_UP</td>
+          <td>注册 PlayerProxy</td>
+          <td><code>Facade.RegisterProxy(new pure_PlayerProxy())</code></td>
+      </tr>
+      <tr>
+          <td>ShowPanelCommand</td>
+          <td><code>Facade.StartUp()</code> / MainView.btnRole 发 SHOW_PANEL + 面板名</td>
+          <td>注册 Mediator + 加载预制体 + 绑定 ViewComponent + 首次刷新</td>
+          <td><code>Facade.RegisterMediator</code> + <code>Resources.Load</code> + <code>mediator.SetView</code> + <code>SendNotification(UPDATE_PLAYER_INFO)</code></td>
+      </tr>
+      <tr>
+          <td>HidePanelCommand</td>
+          <td>RoleView.btnClose 发 HIDE_PANEL + this</td>
+          <td>销毁 GameObject + 置空 ViewComponent</td>
+          <td><code>GameObject.Destroy</code> + <code>mediator.ViewComponent = null</code></td>
+      </tr>
+      <tr>
+          <td>LevUpCommand</td>
+          <td>RoleView.btnLevUp 发 LEVEL_UP</td>
+          <td>取 Proxy 调 LevUp 后通知更新</td>
+          <td><code>Facade.RetrieveProxy</code> + <code>playerProxy.LevUp()</code> + <code>SendNotification(UPDATE_PLAYER_INFO)</code></td>
+      </tr>
+  </tbody>
 </table></div>
 <blockquote>
 <p><strong>Command 是一次性的</strong>：每次 <code>SendNotification</code> 触发对应 Command 时，工厂 <code>() =&gt; new xxxCommand()</code> 都会 <code>new</code> 一个新实例，执行完 <code>Execute</code> 后丢弃。所以不要在 Command 里存状态字段，状态都放 Proxy 里。</p>
@@ -1125,58 +1125,58 @@
 <hr>
 <h2 id="十一和上篇普通-mvc--mvp-的对比">十一、和上篇普通 MVC / MVP 的对比
 </h2><div class="table-wrapper"><table>
-	<thead>
-			<tr>
-					<th>维度</th>
-					<th>普通 MVC（前篇）</th>
-					<th>MVP（前篇）</th>
-					<th><strong>PureMVC（本篇）</strong></th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>中间层</td>
-					<td>Controller 类</td>
-					<td>Presenter 类</td>
-					<td>Facade + Command + Mediator + Proxy</td>
-			</tr>
-			<tr>
-					<td>通信</td>
-					<td>View 直接调 Model 方法</td>
-					<td>View 调 Presenter，Presenter 调 Model</td>
-					<td>全部 <code>SendNotification</code></td>
-			</tr>
-			<tr>
-					<td>View 与 Model</td>
-					<td>直接引用</td>
-					<td>通过 Presenter</td>
-					<td>完全互不可见</td>
-			</tr>
-			<tr>
-					<td>加新面板</td>
-					<td>改 Controller + 加 View</td>
-					<td>加 Presenter + View</td>
-					<td>加 View + Mediator + 在 ShowPanelCommand 加一个 case</td>
-			</tr>
-			<tr>
-					<td>跨面板协作</td>
-					<td>各 Controller 互相引用</td>
-					<td>各 Presenter 互相引用</td>
-					<td>通过通知协作，互不引用</td>
-			</tr>
-			<tr>
-					<td>学习成本</td>
-					<td>低</td>
-					<td>中</td>
-					<td>高（要懂通知双分发、Command 一次性、Mediator 生命周期）</td>
-			</tr>
-			<tr>
-					<td>适合规模</td>
-					<td>小项目</td>
-					<td>中项目</td>
-					<td>大项目 / 多面板协作 / 需要解耦的场景</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>维度</th>
+          <th>普通 MVC（前篇）</th>
+          <th>MVP（前篇）</th>
+          <th><strong>PureMVC（本篇）</strong></th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>中间层</td>
+          <td>Controller 类</td>
+          <td>Presenter 类</td>
+          <td>Facade + Command + Mediator + Proxy</td>
+      </tr>
+      <tr>
+          <td>通信</td>
+          <td>View 直接调 Model 方法</td>
+          <td>View 调 Presenter，Presenter 调 Model</td>
+          <td>全部 <code>SendNotification</code></td>
+      </tr>
+      <tr>
+          <td>View 与 Model</td>
+          <td>直接引用</td>
+          <td>通过 Presenter</td>
+          <td>完全互不可见</td>
+      </tr>
+      <tr>
+          <td>加新面板</td>
+          <td>改 Controller + 加 View</td>
+          <td>加 Presenter + View</td>
+          <td>加 View + Mediator + 在 ShowPanelCommand 加一个 case</td>
+      </tr>
+      <tr>
+          <td>跨面板协作</td>
+          <td>各 Controller 互相引用</td>
+          <td>各 Presenter 互相引用</td>
+          <td>通过通知协作，互不引用</td>
+      </tr>
+      <tr>
+          <td>学习成本</td>
+          <td>低</td>
+          <td>中</td>
+          <td>高（要懂通知双分发、Command 一次性、Mediator 生命周期）</td>
+      </tr>
+      <tr>
+          <td>适合规模</td>
+          <td>小项目</td>
+          <td>中项目</td>
+          <td>大项目 / 多面板协作 / 需要解耦的场景</td>
+      </tr>
+  </tbody>
 </table></div>
 <p>PureMVC 的「重」换来的是<strong>加面板 / 改业务流程对老代码零侵入</strong>：你加一个 SkillPanel，只需要写 <code>pure_SkillView</code> + <code>pure_SkillView_Mediator</code> + 在 <code>pure_ShowPanelCommand</code> 加 <code>case &quot;SkillPanel&quot;</code>，MainPanel 和 RolePanel 一行代码都不用改。这是普通 MVC/MVP 做不到的。</p>
 
