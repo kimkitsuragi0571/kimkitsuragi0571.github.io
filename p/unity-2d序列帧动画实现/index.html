@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-2d%E5%BA%8F%E5%88%97%E5%B8%A7%E5%8A%A8%E7%94%BB%E5%AE%9E%E7%8E%B0/'>
 
-<link rel="stylesheet" href="/scss/style.min.01920ba5c68bf2479477d7e8949bb767b4a83411c650904db3f4a360a6793dc3.css"><meta property='og:title' content="Unity 2D序列帧动画实现">
+<link rel="stylesheet" href="/scss/style.min.6e0db08400fb55419da68af78d758abe7c06b6c7519a6f65f50d45d9cd820165.css"><meta property='og:title' content="Unity 2D序列帧动画实现">
 <meta property='og:description' content="通过序列帧Sprite数组实现2D动画播放，适用于简单的2D游戏动画效果。\n1using System.Collections; 2using System.Collections.Generic; 3using UnityEngine; 4 5public class Animation2D : MonoBehaviour 6{ 7 //直接定义个序列帧Sprite数组 8 public Sprite[] sprs; 9 10 public SpriteRenderer sr; 11 private float time; 12 private int index = 0; 13 14 void Start() 15 { 16 sr = GetComponent&lt;SpriteRenderer&gt;(); 17 sr.sprite = sprs[index]; 18 // 打印开始信息 19 Debug.Log(&#34;动画开始，当前帧：&#34; + index); 20 } 21 22 void Update() 23 { 24 //每次增加帧间隔时间 25 time += Time.deltaTime; 26 //间隔时间到0.02f 27 if (time &gt;= 0.1f) 28 { 29 index++; 30 //已经显示到最后一张图,从头显示 31 if (index &gt;= sprs.Length) 32 { 33 index = 0; 34 } 35 sr.sprite = sprs[index]; 36 //记得把间隔也重置下 37 time = 0; 38 39 // 打印当前播放的帧 40 Debug.Log(&#34;正在播放第 &#34; + index + &#34; 帧&#34;); 41 } 42 } 43} 实现原理 核心机制 Sprite数组：sprs[] 存储所有序列帧图片 帧切换：通过 Time.deltaTime 累加时间，达到间隔后切换帧 循环播放：当播放到最后一张时，重置 index = 0 重新开始 关键参数 参数 说明 sprs[] 序列帧图片数组，在Inspector中拖入 time 时间累加器，记录帧间隔 index 当前播放帧索引 0.1f 每帧播放时长（秒） 使用方法 1. 创建动画控制器脚本 将脚本挂载到包含 SpriteRenderer 组件的GameObject上\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-2d%E5%BA%8F%E5%88%97%E5%B8%A7%E5%8A%A8%E7%94%BB%E5%AE%9E%E7%8E%B0/'>
 <meta property='og:site_name' content='IBN5100'>

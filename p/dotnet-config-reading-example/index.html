@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/dotnet-config-reading-example/'>
 
-<link rel="stylesheet" href="/scss/style.min.01920ba5c68bf2479477d7e8949bb767b4a83411c650904db3f4a360a6793dc3.css"><meta property='og:title' content="Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）">
+<link rel="stylesheet" href="/scss/style.min.6e0db08400fb55419da68af78d758abe7c06b6c7519a6f65f50d45d9cd820165.css"><meta property='og:title' content="Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）">
 <meta property='og:description' content=".NET 里读取配置的方式很多，本文用同一个 PlayerInfo.json 作为数据源，依次演示 5 种读取方式：\n基本配置读取 — ConfigurationBuilder + AddJsonFile，通过 configRoot[key] 或 Get&lt;T&gt;() 直接取 选项方式读取配置 — AddOptions&lt;TOptions&gt;().Bind(configRoot)，配合 IOptions&lt;TOptions&gt; 注入 选项方式工厂注册 — 链式 Bind().Configure() 或在 Configure 闭包里手动 Bind，可叠加多步修改 读取终端配置参数 — AddCommandLine(args)，从命令行参数读取配置 UserSecret 配置 — AddUserSecrets&lt;T&gt;()，本地 C 盘的 secrets.json 覆盖公开 json 这 5 种方式的代码都基于同一份 PlayerConfig 数据类结构，只是配置源和注册写法不同。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/dotnet-config-reading-example/'>
 <meta property='og:site_name' content='IBN5100'>
