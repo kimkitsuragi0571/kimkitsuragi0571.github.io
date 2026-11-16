@@ -6,11 +6,11 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/404.html'>
 
-<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="404 Page not found">
+<link rel="stylesheet" href="/scss/style.min.2211e728b3a5cfdd1aaa62e1cd684b14651e2eed4150a3bd42ea7eb4790a7e3f.css"><meta property='og:title' content="404 Page not found">
 <meta property='og:description' content="记录C#,Unity及.Net相关技术">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/404.html'>
 <meta property='og:site_name' content='IBN5100'>
-<meta property='og:type' content='website'><meta property='og:updated_time' content=' 2026-11-14T10:00:00&#43;08:00 '/>
+<meta property='og:type' content='website'><meta property='og:updated_time' content=' 2026-11-16T09:00:00&#43;08:00 '/>
 <meta name="twitter:title" content="404 Page not found">
 <meta name="twitter:description" content="记录C#,Unity及.Net相关技术"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -170,19 +170,6 @@
 </script>
 
 <style>
-  #TableOfContents > ul ul,
-  #TableOfContents > ul ol,
-  #TableOfContents > ol ul,
-  #TableOfContents > ol ol {
-    display: none;
-  }
-  #TableOfContents .open {
-    display: block !important;
-  }
-</style>
-
-
-<style>
   #backTopBtn {
     position: fixed;
     bottom: 30px;
@@ -298,10 +285,31 @@
     }
 
     
+    function initLightbox() {
+      const imgs = document.querySelectorAll('.article-content img');
+      if (!imgs.length) return;
+      const box = document.createElement('div');
+      box.className = 'app-lightbox';
+      const big = document.createElement('img');
+      box.appendChild(big);
+      document.body.appendChild(box);
+      const close = () => box.classList.remove('show');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      imgs.forEach(img => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          box.classList.add('show');
+        });
+      });
+    }
+
+    
     initTocHide();
     initScrollTop();
     initReveal();
     initReadProgress();
+    initLightbox();
   });
 </script>
 
@@ -534,9 +542,9 @@
     <div class="app-footer-stats">
       <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
       <span class="app-sep">·</span>
-      <span>共 <span class="app-num">26</span> 篇文章</span>
+      <span>共 <span class="app-num">27</span> 篇文章</span>
       <span class="app-sep">·</span>
-      <span>总计 <span class="app-num">73.97</span>k 字</span>
+      <span>总计 <span class="app-num">76.82</span>k 字</span>
     </div>
     <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>

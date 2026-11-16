@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="用最基础的 System.Net.Sockets.Socket（TCP）演示一次完整连接：服务器端负责「等连接、收发消息」，客户端负责「主动连接、收发消息」。代码放在一个 Unity MonoBehaviour 里方便测试，但 Socket 部分与 Unity 无关，纯 .NET。\n">
+<title>Socket套接字实现连接中客户端和服务器的写法</title>
+
+<link rel='canonical' href='https://kimkitsuragi0571.github.io/p/socket-client-server-connection/'>
+
+<link rel="stylesheet" href="/scss/style.min.2211e728b3a5cfdd1aaa62e1cd684b14651e2eed4150a3bd42ea7eb4790a7e3f.css"><meta property='og:title' content="Socket套接字实现连接中客户端和服务器的写法">
+<meta property='og:description' content="用最基础的 System.Net.Sockets.Socket（TCP）演示一次完整连接：服务器端负责「等连接、收发消息」，客户端负责「主动连接、收发消息」。代码放在一个 Unity MonoBehaviour 里方便测试，但 Socket 部分与 Unity 无关，纯 .NET。\n">
+<meta property='og:url' content='https://kimkitsuragi0571.github.io/p/socket-client-server-connection/'>
+<meta property='og:site_name' content='IBN5100'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='Unity' /><meta property='article:tag' content='Socket' /><meta property='article:tag' content='网络编程' /><meta property='article:tag' content='TCP' /><meta property='article:published_time' content='2026-11-16T09:00:00&#43;08:00'/><meta property='article:modified_time' content='2026-11-16T09:00:00&#43;08:00'/>
+<meta name="twitter:title" content="Socket套接字实现连接中客户端和服务器的写法">
+<meta name="twitter:description" content="用最基础的 System.Net.Sockets.Socket（TCP）演示一次完整连接：服务器端负责「等连接、收发消息」，客户端负责「主动连接、收发消息」。代码放在一个 Unity MonoBehaviour 里方便测试，但 Socket 部分与 Unity 无关，纯 .NET。\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
+    </head>
+    <body class="
+    article-page
+    
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "light");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="read-progress" aria-hidden="true"></div>
+        <div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/unity/" >
+                Unity
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/socket-client-server-connection/">Socket套接字实现连接中客户端和服务器的写法</a>
+        </h2>
+    
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published" datetime='2026-11-16T09:00:00&#43;08:00'>2026-11-16</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    阅读时长: 6 分钟
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <p>用最基础的 <code>System.Net.Sockets.Socket</code>（TCP）演示一次完整连接：服务器端负责「等连接、收发消息」，客户端负责「主动连接、收发消息」。代码放在一个 Unity <code>MonoBehaviour</code> 里方便测试，但 Socket 部分与 Unity 无关，纯 .NET。</p>
+<p>先记住一个核心区别：</p>
+<ul>
+<li><strong>服务器</strong>需要<strong>两个</strong> Socket：一个负责监听/迎宾，一个负责实际通信；</li>
+<li><strong>客户端</strong>只需要<strong>一个</strong> Socket。</li>
+</ul>
+<hr>
+<h2 id="一完整脚本">一、完整脚本
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">  1</span><span class="cl"><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  3</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  4</span><span class="cl"><span class="k">using</span> <span class="nn">System.Net</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  5</span><span class="cl"><span class="k">using</span> <span class="nn">System.Net.Sockets</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  6</span><span class="cl"><span class="k">using</span> <span class="nn">System.Text</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  7</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  8</span><span class="cl">
+</span></span><span class="line"><span class="ln">  9</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">SocketConnectTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 10</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 11</span><span class="cl">    <span class="c1">//哦好吧,先按下E再按下R也是错误的</span>
+</span></span><span class="line"><span class="ln"> 12</span><span class="cl">    <span class="c1">//因为当你按下E,Accept会导致系统阻塞,没法按下R(输入系统也阻塞)</span>
+</span></span><span class="line"><span class="ln"> 13</span><span class="cl">    <span class="c1">//实际一般用异步或者协程等触发,但是这里暂时懒得写了</span>
+</span></span><span class="line"><span class="ln"> 14</span><span class="cl">    <span class="c1">// private void Update()</span>
+</span></span><span class="line"><span class="ln"> 15</span><span class="cl">    <span class="c1">// {</span>
+</span></span><span class="line"><span class="ln"> 16</span><span class="cl">    <span class="c1">//     if (Input.GetKeyDown(KeyCode.E))</span>
+</span></span><span class="line"><span class="ln"> 17</span><span class="cl">    <span class="c1">//     {</span>
+</span></span><span class="line"><span class="ln"> 18</span><span class="cl">    <span class="c1">//         SocketServer();</span>
+</span></span><span class="line"><span class="ln"> 19</span><span class="cl">    <span class="c1">//     }</span>
+</span></span><span class="line"><span class="ln"> 20</span><span class="cl">    <span class="c1">//     else if (Input.GetKeyDown(KeyCode.R))</span>
+</span></span><span class="line"><span class="ln"> 21</span><span class="cl">    <span class="c1">//     {</span>
+</span></span><span class="line"><span class="ln"> 22</span><span class="cl">    <span class="c1">//         SocketClient();</span>
+</span></span><span class="line"><span class="ln"> 23</span><span class="cl">    <span class="c1">//     }</span>
+</span></span><span class="line"><span class="ln"> 24</span><span class="cl">    <span class="c1">// }</span>
+</span></span><span class="line"><span class="ln"> 25</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 26</span><span class="cl">    <span class="c1">//服务器的代码</span>
+</span></span><span class="line"><span class="ln"> 27</span><span class="cl">    <span class="k">void</span> <span class="n">SocketServer</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 28</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 29</span><span class="cl">        <span class="c1">//1.创建socket套接字</span>
+</span></span><span class="line"><span class="ln"> 30</span><span class="cl">        <span class="n">Socket</span> <span class="n">socketTcp</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Socket</span><span class="p">(</span><span class="n">AddressFamily</span><span class="p">.</span><span class="n">InterNetwork</span><span class="p">,</span> <span class="n">SocketType</span><span class="p">.</span><span class="n">Stream</span><span class="p">,</span> <span class="n">ProtocolType</span><span class="p">.</span><span class="n">Tcp</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 31</span><span class="cl">        <span class="c1">//2.Socket和IP端口对象绑定</span>
+</span></span><span class="line"><span class="ln"> 32</span><span class="cl">        <span class="n">IPEndPoint</span> <span class="n">ipEndPoint</span> <span class="p">=</span> <span class="k">new</span> <span class="n">IPEndPoint</span><span class="p">(</span><span class="n">IPAddress</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="s">&#34;127.0.0.1&#34;</span><span class="p">),</span> <span class="m">8080</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 33</span><span class="cl">        <span class="k">try</span>
+</span></span><span class="line"><span class="ln"> 34</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 35</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="n">ipEndPoint</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 36</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 37</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 38</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 39</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="n">ex</span><span class="p">.</span><span class="n">Message</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 40</span><span class="cl">            <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 41</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 42</span><span class="cl">        <span class="c1">//3.用Listen方法监听</span>
+</span></span><span class="line"><span class="ln"> 43</span><span class="cl">        <span class="c1">//服务端程序监听是否有客户端访问8080端口(不阻塞只是打个招呼)</span>
+</span></span><span class="line"><span class="ln"> 44</span><span class="cl">        <span class="c1">//最多支持100人连接</span>
+</span></span><span class="line"><span class="ln"> 45</span><span class="cl">        <span class="n">socketTcp</span><span class="p">.</span><span class="n">Listen</span><span class="p">(</span><span class="m">100</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 46</span><span class="cl">        <span class="c1">//4.知道到这一句就开始阻塞程序,直到有客户端连接</span>
+</span></span><span class="line"><span class="ln"> 47</span><span class="cl">        <span class="c1">//如果直接Accept而没有Listen,操作系统不知道服务器等待8080端口被访问,直接拒绝</span>
+</span></span><span class="line"><span class="ln"> 48</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 49</span><span class="cl">        <span class="c1">//socketConnect是客户端和服务器的连接通道</span>
+</span></span><span class="line"><span class="ln"> 50</span><span class="cl">        <span class="c1">//socketTcp只是负责调用.Accept(),让客户端来连接(然后返回个socketConnect)</span>
+</span></span><span class="line"><span class="ln"> 51</span><span class="cl">        <span class="n">Socket</span> <span class="n">socketConnect</span> <span class="p">=</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">Accept</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 52</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 53</span><span class="cl">        <span class="c1">//5.收发数据</span>
+</span></span><span class="line"><span class="ln"> 54</span><span class="cl">        <span class="c1">//Send</span>
+</span></span><span class="line"><span class="ln"> 55</span><span class="cl">        <span class="c1">//类似返回确认,当有客户端连接8080端口时给它发送</span>
+</span></span><span class="line"><span class="ln"> 56</span><span class="cl">        <span class="c1">//这里只有第一个连上8080端口的客户端能收到,实际一般配合while(true)里面装Accept和Send...</span>
+</span></span><span class="line"><span class="ln"> 57</span><span class="cl">        <span class="n">socketConnect</span><span class="p">.</span><span class="n">Send</span><span class="p">(</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetBytes</span><span class="p">(</span><span class="s">&#34;这是服务器端发送的消息&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln"> 58</span><span class="cl">        <span class="c1">//Receive</span>
+</span></span><span class="line"><span class="ln"> 59</span><span class="cl">        <span class="c1">//只是个接收数据的数组</span>
+</span></span><span class="line"><span class="ln"> 60</span><span class="cl">        <span class="kt">byte</span><span class="p">[]</span> <span class="n">result</span> <span class="p">=</span> <span class="k">new</span> <span class="kt">byte</span><span class="p">[</span><span class="m">1024</span><span class="p">];</span>
+</span></span><span class="line"><span class="ln"> 61</span><span class="cl">        <span class="kt">int</span> <span class="n">len</span> <span class="p">=</span> <span class="n">socketConnect</span><span class="p">.</span><span class="n">Receive</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 62</span><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;获取对方(客户端)的IP端口地址&#34;</span> <span class="p">+</span> <span class="n">socketConnect</span><span class="p">.</span><span class="n">RemoteEndPoint</span><span class="p">.</span><span class="n">ToString</span><span class="p">());</span>
+</span></span><span class="line"><span class="ln"> 63</span><span class="cl">        <span class="c1">//这里你用UTF-8转化就已经默认了是纯文本,不会是对象或者Protobuf啥的</span>
+</span></span><span class="line"><span class="ln"> 64</span><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;文本转化&#34;</span> <span class="p">+</span> <span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">len</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln"> 65</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 66</span><span class="cl">        <span class="c1">//6.Shutdown释放连接(禁用读写)</span>
+</span></span><span class="line"><span class="ln"> 67</span><span class="cl">        <span class="c1">//Both就是禁止收发,SocketShutdown.Send就是只禁止了Send</span>
+</span></span><span class="line"><span class="ln"> 68</span><span class="cl">        <span class="n">socketConnect</span><span class="p">.</span><span class="n">Shutdown</span><span class="p">(</span><span class="n">SocketShutdown</span><span class="p">.</span><span class="n">Both</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 69</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 70</span><span class="cl">        <span class="c1">//7.关闭Socket套接字</span>
+</span></span><span class="line"><span class="ln"> 71</span><span class="cl">        <span class="c1">//注意关闭的是socketConnect这个通道,而不是socketTcp这个前台</span>
+</span></span><span class="line"><span class="ln"> 72</span><span class="cl">        <span class="n">socketConnect</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 73</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 74</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 75</span><span class="cl">    <span class="c1">//客户端的代码</span>
+</span></span><span class="line"><span class="ln"> 76</span><span class="cl">    <span class="k">void</span> <span class="n">SocketClient</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 77</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 78</span><span class="cl">        <span class="c1">//1.依旧先创建Socket</span>
+</span></span><span class="line"><span class="ln"> 79</span><span class="cl">        <span class="n">Socket</span> <span class="n">socketTcp</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Socket</span><span class="p">(</span><span class="n">AddressFamily</span><span class="p">.</span><span class="n">InterNetwork</span><span class="p">,</span> <span class="n">SocketType</span><span class="p">.</span><span class="n">Stream</span><span class="p">,</span> <span class="n">ProtocolType</span><span class="p">.</span><span class="n">Tcp</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 80</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 81</span><span class="cl">        <span class="c1">//2.连接指定服务器的IP地址</span>
+</span></span><span class="line"><span class="ln"> 82</span><span class="cl">        <span class="c1">//连接到这个IP端口,就可以找到服务器正在监听的Socket</span>
+</span></span><span class="line"><span class="ln"> 83</span><span class="cl">        <span class="c1">//只在本机测试,所以CLI和SERVER都只需要填写本地回环地址的8080端口</span>
+</span></span><span class="line"><span class="ln"> 84</span><span class="cl">        <span class="n">IPEndPoint</span> <span class="n">ipEndPoint</span> <span class="p">=</span> <span class="k">new</span> <span class="n">IPEndPoint</span><span class="p">(</span><span class="n">IPAddress</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="s">&#34;127.0.0.1&#34;</span><span class="p">),</span> <span class="m">8080</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 85</span><span class="cl">        <span class="k">try</span>
+</span></span><span class="line"><span class="ln"> 86</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 87</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Connect</span><span class="p">(</span><span class="n">ipEndPoint</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 88</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 89</span><span class="cl">        <span class="c1">//SocketException专门装“网络连接失败原因”的异常类</span>
+</span></span><span class="line"><span class="ln"> 90</span><span class="cl">        <span class="c1">//常见的还有IOException,SerializationException等(都是Exception的子类)</span>
+</span></span><span class="line"><span class="ln"> 91</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">SocketException</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 92</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 93</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 94</span><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">ex</span><span class="p">.</span><span class="n">ErrorCode</span> <span class="p">==</span> <span class="m">10061</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 95</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 96</span><span class="cl">                <span class="c1">//10061固定错误编号,代表目标计算机拒绝连接</span>
+</span></span><span class="line"><span class="ln"> 97</span><span class="cl">                <span class="n">print</span><span class="p">(</span><span class="s">&#34;服务器服务器拒绝连接&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 98</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 99</span><span class="cl">            <span class="k">else</span>
+</span></span><span class="line"><span class="ln">100</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln">101</span><span class="cl">                <span class="c1">//这里字符串拼接自动调用.ToString(),其实不写也行</span>
+</span></span><span class="line"><span class="ln">102</span><span class="cl">                <span class="n">print</span><span class="p">(</span><span class="s">&#34;连接失败&#34;</span> <span class="p">+</span> <span class="n">ex</span><span class="p">.</span><span class="n">ErrorCode</span><span class="p">.</span><span class="n">ToString</span><span class="p">());</span>
+</span></span><span class="line"><span class="ln">103</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln">104</span><span class="cl">
+</span></span><span class="line"><span class="ln">105</span><span class="cl">            <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">106</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">107</span><span class="cl">
+</span></span><span class="line"><span class="ln">108</span><span class="cl">        <span class="c1">//3.收发消息</span>
+</span></span><span class="line"><span class="ln">109</span><span class="cl">        <span class="c1">//客户端则只需要一个Socket对象,因为服务器端口需要总机和分机(一个负责迎宾,一个负责交流)</span>
+</span></span><span class="line"><span class="ln">110</span><span class="cl">        <span class="kt">byte</span><span class="p">[]</span> <span class="n">result</span> <span class="p">=</span> <span class="k">new</span> <span class="kt">byte</span><span class="p">[</span><span class="m">1024</span><span class="p">];</span>
+</span></span><span class="line"><span class="ln">111</span><span class="cl">        <span class="kt">int</span> <span class="n">len</span> <span class="p">=</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">Receive</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">112</span><span class="cl">        <span class="n">print</span><span class="p">(</span><span class="s">&#34;收到服务器发来消息&#34;</span> <span class="p">+</span> <span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">len</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln">113</span><span class="cl">        <span class="n">socketTcp</span><span class="p">.</span><span class="n">Send</span><span class="p">(</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetBytes</span><span class="p">(</span><span class="s">&#34;客户端发送给服务器的消息&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln">114</span><span class="cl">        <span class="c1">//4.关闭连接</span>
+</span></span><span class="line"><span class="ln">115</span><span class="cl">        <span class="n">socketTcp</span><span class="p">.</span><span class="n">Shutdown</span><span class="p">(</span><span class="n">SocketShutdown</span><span class="p">.</span><span class="n">Both</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">116</span><span class="cl">        <span class="n">socketTcp</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">117</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">118</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
+<h2 id="二服务器端一个总机若干分机">二、服务器端：一个「总机」，若干「分机」
+</h2><p>服务器端的步骤是固定的 <strong>7 步</strong>：</p>
+<ol>
+<li><code>new Socket(...)</code> —— 创建套接字</li>
+<li><code>Bind(ipEndPoint)</code> —— 绑定 IP + 端口</li>
+<li><code>Listen(100)</code> —— 开始监听（不阻塞）</li>
+<li><code>Accept()</code> —— <strong>阻塞</strong>，直到有客户端连进来</li>
+<li><code>Send</code> / <code>Receive</code> —— 收发数据</li>
+<li><code>Shutdown(SocketShutdown.Both)</code> —— 禁用收发</li>
+<li><code>Close()</code> —— 关闭</li>
+</ol>
+<p>其中最容易搞混的是第 4 步：这里出现了<strong>两个</strong> Socket。</p>
+<p style="color:#e11d48;font-weight:600">//socketConnect是客户端和服务器的连接通道(分机)</p>
+<p style="color:#e11d48;font-weight:600">//socketTcp只是负责调用.Accept(),让客户端来连接然后返回个socketConnect(总机)</p>
+<p>可以这样理解：</p>
+<ul>
+<li><code>socketTcp</code> 是<strong>总机</strong>：它只做「接电话」这件事（<code>Bind</code> / <code>Listen</code> / <code>Accept</code>），自己不负责聊天；</li>
+<li><code>socketConnect</code> 是<strong>分机</strong>：<code>Accept()</code> 返回它之后，真正的 <code>Send</code> / <code>Receive</code> 都在它身上发生。</li>
+</ul>
+<p>所以 <strong><code>Close()</code> 关的是 <code>socketConnect</code>（分机），不是 <code>socketTcp</code>（总机）</strong> —— 总机要留着继续接下一个电话。</p>
+<blockquote>
+<p><code>Listen</code> 只是「告诉操作系统我在这个端口等着」，不阻塞；真正卡住程序的是 <code>Accept()</code>。如果没 <code>Listen</code> 就 <code>Accept</code>，操作系统不知道你要等这个端口，会直接拒绝。</p>
+</blockquote>
+<hr>
+<h2 id="三客户端一个-socket-就够">三、客户端：一个 Socket 就够
+</h2><p>客户端的步骤更简单：</p>
+<ol>
+<li><code>new Socket(...)</code> —— 创建套接字</li>
+<li><code>Connect(ipEndPoint)</code> —— 主动连接服务器</li>
+<li><code>Receive</code> / <code>Send</code> —— 收发数据</li>
+<li><code>Shutdown</code> + <code>Close</code> —— 关闭</li>
+</ol>
+<p>客户端不需要「监听」，因为它不等人来找它，而是自己主动找服务器：</p>
+<p style="color:#e11d48;font-weight:600">//客户端则只需要一个Socket对象,因为服务器端口需要总机和分机(一个负责迎宾,一个负责交流)</p>
+<p>服务器要同时处理「有人在门口等」和「和已经在聊的人说话」两件事，所以需要总机 + 分机；客户端只做「连上去 → 说话 → 挂断」，一个 Socket 从头用到尾就够了。</p>
+<hr>
+<h2 id="四发送和接收的顺序要对上">四、发送和接收的顺序要对上
+</h2><p>这套代码是「服务器先 <code>Send</code>、客户端先 <code>Receive</code>」，两边必须<strong>顺序对应</strong>：</p>
+<div class="table-wrapper"><table>
+  <thead>
+      <tr>
+          <th>服务器</th>
+          <th>客户端</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>socketConnect.Send(...)</code></td>
+          <td><code>socketTcp.Receive(...)</code></td>
+      </tr>
+      <tr>
+          <td><code>socketConnect.Receive(...)</code></td>
+          <td><code>socketTcp.Send(...)</code></td>
+      </tr>
+  </tbody>
+</table></div>
+<p>如果两边都先 <code>Send</code>，就会互相等对方的数据，看起来像「卡死」。实际项目里通常约定好协议（谁先发、发多长、要不要带长度头），避免这种互相等待。</p>
+<blockquote>
+<p><code>Receive</code> 的返回值 <code>len</code> 是<strong>实际收到的字节数</strong>，一定要用它来截取 <code>Encoding.UTF8.GetString(result, 0, len)</code>，不能直接 <code>GetString(result)</code>，否则数组后面那些 0 字节也会被转成字符。</p>
+</blockquote>
+<hr>
+<h2 id="五accept-会阻塞主线程">五、<code>Accept()</code> 会阻塞主线程
+</h2><p>脚本里注释掉的那段 <code>Update</code> 其实说明了一个坑：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">E</span><span class="p">))</span> <span class="n">SocketServer</span><span class="p">();</span>   <span class="c1">// 里面有 Accept()</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="k">else</span> <span class="k">if</span> <span class="p">(</span><span class="n">Input</span><span class="p">.</span><span class="n">GetKeyDown</span><span class="p">(</span><span class="n">KeyCode</span><span class="p">.</span><span class="n">R</span><span class="p">))</span> <span class="n">SocketClient</span><span class="p">();</span>
+</span></span></code></pre></div><p>按下 E 之后，<code>Accept()</code> 会<strong>阻塞当前线程</strong>，而 Unity 的输入和主线程是同一个线程——所以这时候再按 R 也没反应，输入也被一起卡住了。</p>
+<p>实际项目里应该用：</p>
+<ul>
+<li><strong>异步</strong>：<code>AcceptAsync</code> / <code>ConnectAsync</code> / <code>ReceiveAsync</code>；</li>
+<li><strong>协程 + 线程</strong>：把阻塞操作丢到子线程，主线程只负责取结果；</li>
+<li>或者用 <code>TcpListener</code> / <code>TcpClient</code> 这类封装好的类。</li>
+</ul>
+<hr>
+<h2 id="六常见错误码">六、常见错误码
+</h2><p><code>SocketException.ErrorCode</code> 里比较常见的是：</p>
+<div class="table-wrapper"><table>
+  <thead>
+      <tr>
+          <th>错误码</th>
+          <th>含义</th>
+          <th>常见原因</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>10061</code></td>
+          <td>目标计算机拒绝连接</td>
+          <td>服务器没启动，或没 <code>Listen</code> 这个端口</td>
+      </tr>
+      <tr>
+          <td><code>10048</code></td>
+          <td>地址已被占用</td>
+          <td>端口被别的程序（或上一次没关的进程）占着</td>
+      </tr>
+      <tr>
+          <td><code>10060</code></td>
+          <td>连接超时</td>
+          <td>IP/端口不通，或被防火墙拦了</td>
+      </tr>
+  </tbody>
+</table></div>
+<p>代码里对 <code>10061</code> 做了单独提示，其余错误码直接打印出来，方便排查。</p>
+<hr>
+<h2 id="七小结">七、小结
+</h2><div class="table-wrapper"><table>
+  <thead>
+      <tr>
+          <th>角色</th>
+          <th>Socket 数量</th>
+          <th>关键流程</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>服务器</td>
+          <td><strong>2 个</strong>（<code>socketTcp</code> 总机 + <code>socketConnect</code> 分机）</td>
+          <td><code>Bind</code> → <code>Listen</code> → <code>Accept</code> → <code>Send</code>/<code>Receive</code> → <code>Shutdown</code> → <code>Close</code></td>
+      </tr>
+      <tr>
+          <td>客户端</td>
+          <td><strong>1 个</strong></td>
+          <td><code>Connect</code> → <code>Receive</code>/<code>Send</code> → <code>Shutdown</code> → <code>Close</code></td>
+      </tr>
+  </tbody>
+</table></div>
+<blockquote>
+<p>一句话记忆：<strong>总机负责接，分机负责聊；客户端自己找上门，一个就够。</strong></p>
+</blockquote>
+
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>
+        
+            <a href="/tags/unity/">Unity</a>
+        
+            <a href="/tags/socket/">Socket</a>
+        
+            <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">网络编程</a>
+        
+            <a href="/tags/tcp/">TCP</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>KK57-0803.0815</span>
+    </section>
+    </footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/puremvc-framework-example/">
+      <span class="app-related-t">Unity PureMVC 框架示例</span>
+      <span class="app-related-m">2026-09-17</span>
+    </a>
+    <a class="app-related-item" href="/p/csharp-dict-principle/">
+      <span class="app-related-t">C# 字典底层实现原理</span>
+      <span class="app-related-m">2026-09-08</span>
+    </a>
+    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/">
+      <span class="app-related-t">Unity JSON 相关 API（JsonUtility / LitJson）</span>
+      <span class="app-related-m">2026-09-01</span>
+    </a>
+    <a class="app-related-item" href="/p/unity-%E4%BA%8C%E8%BF%9B%E5%88%B6%E7%9B%B8%E5%85%B3-apibitconvert-/-file-/-filestream-/-binaryformatter/">
+      <span class="app-related-t">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</span>
+      <span class="app-related-m">2026-09-01</span>
+    </a>
+    <a class="app-related-item" href="/p/unity-ui%E6%A8%A1%E5%9D%97%E5%AE%9E%E7%8E%B0/">
+      <span class="app-related-t">Unity UI模块实现</span>
+      <span class="app-related-m">2026-08-28</span>
+    </a>
+  </div>
+</aside>
+
+
+     
+    
+        
+    
+
+    
+
+            </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一完整脚本">一、完整脚本</a></li>
+    <li><a href="#二服务器端一个总机若干分机">二、服务器端：一个「总机」，若干「分机」</a></li>
+    <li><a href="#三客户端一个-socket-就够">三、客户端：一个 Socket 就够</a></li>
+    <li><a href="#四发送和接收的顺序要对上">四、发送和接收的顺序要对上</a></li>
+    <li><a href="#五accept-会阻塞主线程">五、<code>Accept()</code> 会阻塞主线程</a></li>
+    <li><a href="#六常见错误码">六、常见错误码</a></li>
+    <li><a href="#七小结">七、小结</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.85c2f5bca0520a2fd76601ba7e90d1aa29ff9fd53ca3e867a3afacf18679d31d.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+<style>
+  #backTopBtn {
+    position: fixed;
+    bottom: 30px;
+    right: 20px;
+    z-index: 99;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    background-image: url('https://kimkitsuragi0571.github.io/icons/backTop.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: none;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+  }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    
+    function initTocHide() {
+      const toc = document.querySelector(".widget--toc");
+      if (!toc) return;
+
+      let timer = null;
+      window.addEventListener('scroll', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          
+          document.querySelectorAll('.open').forEach(el => el.classList.remove('open'));
+
+          
+          const activeLink = document.querySelector(
+            ".toc-link.active, .toc-link.active-class, .active, .active-class"
+          );
+          if (!activeLink) return;
+
+          
+          const nextSibling = activeLink.nextElementSibling;
+          if (nextSibling && (nextSibling.tagName === 'UL' || nextSibling.tagName === 'OL')) {
+            nextSibling.classList.add('open');
+          }
+
+          
+          let parent = activeLink.parentElement;
+          while (parent && parent.parentElement) {
+            if (parent.tagName === 'UL' || parent.tagName === 'OL') {
+              parent.classList.add('open');
+            }
+            parent = parent.parentElement;
+          }
+        }, 80);
+      });
+    }
+
+    
+    function initScrollTop() {
+      const btn = document.createElement("div");
+      btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
+      btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      document.body.appendChild(btn);
+
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
+    }
+
+    
+    function initReadProgress() {
+      const bar = document.querySelector('.read-progress');
+      if (!bar) return;
+      const doc = document.documentElement;
+      let ticking = false;
+      const upd = () => {
+        const max = doc.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+        ticking = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      window.addEventListener('resize', upd);
+      upd();
+    }
+
+    
+    function initLightbox() {
+      const imgs = document.querySelectorAll('.article-content img');
+      if (!imgs.length) return;
+      const box = document.createElement('div');
+      box.className = 'app-lightbox';
+      const big = document.createElement('img');
+      box.appendChild(big);
+      document.body.appendChild(box);
+      const close = () => box.classList.remove('show');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      imgs.forEach(img => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          box.classList.add('show');
+        });
+      });
+    }
+
+    
+    initTocHide();
+    initScrollTop();
+    initReveal();
+    initReadProgress();
+    initLightbox();
+  });
+</script>
+
+
+
+<style>
+    .highlight {
+        max-height: 400px;
+        overflow: hidden;
+        position: relative;  
+    }
+
+    .code-show {
+        max-height: none !important;
+    }
+
+    .code-more-box {
+        width: 100%;
+        padding-top: 40px;
+        background-image: linear-gradient(to bottom, rgba(244,245,247,0), #f4f5f7);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    [data-scheme="dark"] .code-more-box {
+        background-image: linear-gradient(to bottom, rgba(22,27,38,0), #161b26);
+    }
+
+    .code-more-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 20px;
+        margin: 0 auto;
+        background: var(--a-bg, #fff);
+        border: 1px solid var(--a-sep, #e9edf2);
+        border-radius: 100px;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .code-more-btn:hover {
+        background: var(--a-side, #f5f6f8);
+    }
+
+    .code-more-img {
+        cursor: pointer !important;
+        display: block;
+        width: 14px;
+        height: auto;
+        opacity: .65;
+    }
+</style>
+
+<script>
+  function initCodeMoreBox() {
+    document.querySelectorAll(".highlight").forEach(codeBlock => {
+      if (codeBlock.querySelector('.code-more-box')) return;
+      if (codeBlock.scrollHeight <= codeBlock.clientHeight) return;
+
+      const codeMoreBox = document.createElement('div');
+      codeMoreBox.classList.add('code-more-box');
+
+      const codeMoreBtn = document.createElement('span');
+      codeMoreBtn.classList.add('code-more-btn');
+      codeMoreBtn.addEventListener('click', () => {
+        codeBlock.classList.add('code-show');
+        codeMoreBox.style.display = 'none';
+      });
+
+      const img = document.createElement('img');
+      img.classList.add('code-more-img');
+      
+      img.src = "/icons/codeMore.png";
+
+      codeMoreBtn.appendChild(img);
+      codeMoreBox.appendChild(codeMoreBtn);
+      codeBlock.appendChild(codeMoreBox);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCodeMoreBox);
+</script>
+
+
+<div id="toast-stack"></div>
+
+<script>
+ 
+(() => {
+  const toastStack = document.getElementById('toast-stack');
+  let toastCount = 0;
+  const MAX_TOAST = 5;
+  const DURATION  = 2500;
+
+   
+  let lastText = '';
+  let lastTime = 0;
+
+  window.pushToast = function (msg = '✅ 复制成功 ') {
+    const now = Date.now();
+    if (msg === lastText && now - lastTime < 500) return; 
+    lastText = msg;
+    lastTime = now;
+
+     
+    if (toastCount >= MAX_TOAST) toastStack.firstElementChild?.closeToast();
+
+    const item = document.createElement('div');
+    item.className = 'snack-left-top';
+    item.textContent = msg;
+
+    let closeTimer = null;
+    function closeToast() {
+      if (item.isClosing) return;
+      item.isClosing = true;
+      item.classList.remove('show');
+      item.addEventListener('transitionend', () => {
+        item.remove();
+        toastCount--;
+      }, { once: true });
+      clearTimeout(closeTimer);
+    }
+    item.closeToast = closeToast;
+
+    toastStack.appendChild(item);
+    toastCount++;
+    void item.offsetWidth;
+    item.classList.add('show');
+    closeTimer = setTimeout(closeToast, DURATION);
+  };
+
+   
+  document.addEventListener('copy', e => {
+    const text = window.getSelection().toString().trim();
+    if (!text) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(text)
+      .then(() => pushToast())
+      .catch(console.warn);
+  });
+
+   
+  const container = document.querySelector('.article-content');
+  if (container) {
+    container.addEventListener('click', e => {
+      if (!e.target.matches('.copyCodeButton')) return;
+      const wrap = e.target.closest('pre, .highlight');
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
+      navigator.clipboard.writeText(txt)
+        .then(() => pushToast())
+        .catch(err => alert('复制失败：' + err));
+    });
+  }
+})();
+</script>
+
+<style>
+ 
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
+}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
+
+ 
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
+}
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
+}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
+</style>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">27</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">76.82</span>k 字</span>
+    </div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
+  </div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
+
+    </body>
+</html>

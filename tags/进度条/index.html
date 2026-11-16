@@ -6,11 +6,11 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/tags/%E8%BF%9B%E5%BA%A6%E6%9D%A1/'>
 
-<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Tag: 进度条 - IBN5100">
+<link rel="stylesheet" href="/scss/style.min.2211e728b3a5cfdd1aaa62e1cd684b14651e2eed4150a3bd42ea7eb4790a7e3f.css"><meta property='og:title' content="Tag: 进度条 - IBN5100">
 <meta property='og:description' content="记录C#,Unity及.Net相关技术">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/tags/%E8%BF%9B%E5%BA%A6%E6%9D%A1/'>
 <meta property='og:site_name' content='IBN5100'>
-<meta property='og:type' content='website'><meta property='og:updated_time' content=' 2026-11-14T10:00:00&#43;08:00 '/>
+<meta property='og:type' content='website'><meta property='og:updated_time' content=' 2026-11-16T09:00:00&#43;08:00 '/>
 <meta name="twitter:title" content="Tag: 进度条 - IBN5100">
 <meta name="twitter:description" content="记录C#,Unity及.Net相关技术"><link rel="alternate" type="application/rss&#43;xml" href="https://kimkitsuragi0571.github.io/tags/%E8%BF%9B%E5%BA%A6%E6%9D%A1/index.xml"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -136,14 +136,15 @@
     </div><div class="app-block">
       <div class="app-bh">标签</div>
       <div class="app-tags"><a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><a href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">设计模式</a><a href="/tags/%E5%A7%94%E6%89%98/">委托</a><a href="/tags/assetbundle/">AssetBundle</a><a href="/tags/dotnet/">Dotnet</a><a href="/tags/xlua/">XLua</a><a href="/tags/%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83/">事件中心</a><a href="/tags/%E5%8D%8F%E7%A8%8B/">协程</a><a href="/tags/di/">DI</a><a href="/tags/lua/">Lua</a></div>
+      <a class="app-tags-more" href="/tags/">全部标签 →</a>
     </div><div class="app-block">
       <div class="app-bh">归档</div>
-      <div class="app-rows"><a href="/archives/#2026"><span>2026</span><span class="c">26</span></a></div>
+      <div class="app-rows"><a href="/archives/#2026"><span>2026</span><span class="c">27</span></a></div>
     </div>
 
     <div class="app-block">
       <div class="app-bh">分类</div>
-      <div class="app-rows"><a href="/categories/unity/"><span>Unity</span><span class="c">22</span></a><a href="/categories/.net%E5%BC%80%E5%8F%91/"><span>.NET开发</span><span class="c">3</span></a><a href="/categories/%E5%8D%9A%E5%AE%A2%E7%9B%B8%E5%85%B3/"><span>博客相关</span><span class="c">1</span></a></div>
+      <div class="app-rows"><a href="/categories/unity/"><span>Unity</span><span class="c">23</span></a><a href="/categories/.net%E5%BC%80%E5%8F%91/"><span>.NET开发</span><span class="c">3</span></a><a href="/categories/%E5%8D%9A%E5%AE%A2%E7%9B%B8%E5%85%B3/"><span>博客相关</span><span class="c">1</span></a></div>
     </div></aside>
 
 
@@ -164,19 +165,6 @@
         document.head.appendChild(customFont);
     }());
 </script>
-
-<style>
-  #TableOfContents > ul ul,
-  #TableOfContents > ul ol,
-  #TableOfContents > ol ul,
-  #TableOfContents > ol ol {
-    display: none;
-  }
-  #TableOfContents .open {
-    display: block !important;
-  }
-</style>
-
 
 <style>
   #backTopBtn {
@@ -294,10 +282,31 @@
     }
 
     
+    function initLightbox() {
+      const imgs = document.querySelectorAll('.article-content img');
+      if (!imgs.length) return;
+      const box = document.createElement('div');
+      box.className = 'app-lightbox';
+      const big = document.createElement('img');
+      box.appendChild(big);
+      document.body.appendChild(box);
+      const close = () => box.classList.remove('show');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      imgs.forEach(img => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          box.classList.add('show');
+        });
+      });
+    }
+
+    
     initTocHide();
     initScrollTop();
     initReveal();
     initReadProgress();
+    initLightbox();
   });
 </script>
 
@@ -530,9 +539,9 @@
     <div class="app-footer-stats">
       <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
       <span class="app-sep">·</span>
-      <span>共 <span class="app-num">26</span> 篇文章</span>
+      <span>共 <span class="app-num">27</span> 篇文章</span>
       <span class="app-sep">·</span>
-      <span>总计 <span class="app-num">73.97</span>k 字</span>
+      <span>总计 <span class="app-num">76.82</span>k 字</span>
     </div>
     <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>

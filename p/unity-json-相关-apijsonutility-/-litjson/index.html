@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/'>
 
-<link rel="stylesheet" href="/scss/style.min.1a71fcf3d566e839d7c11d1d634c33f38823625b7d4df41049d460eb504c2336.css"><meta property='og:title' content="Unity JSON 相关 API（JsonUtility / LitJson）">
+<link rel="stylesheet" href="/scss/style.min.2211e728b3a5cfdd1aaa62e1cd684b14651e2eed4150a3bd42ea7eb4790a7e3f.css"><meta property='og:title' content="Unity JSON 相关 API（JsonUtility / LitJson）">
 <meta property='og:description' content="JSON 是游戏存档、配置表、网络协议的通用格式。Unity 里常见的序列化方案有两套：Unity 内置的 JsonUtility（轻量、无第三方依赖）和 LitJson（更灵活，支持字典 / 顶层数组 / 直接从路径读取文件）。本文用一份 Lurker 玩家数据和 Weapon 武器列表，对比两者的用法、优缺点和坑点。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -510,6 +510,10 @@
       <span class="app-related-t">Unity 二进制相关 API（BitConvert / File / FileStream / BinaryFormatter）</span>
       <span class="app-related-m">2026-09-01</span>
     </a>
+    <a class="app-related-item" href="/p/socket-client-server-connection/">
+      <span class="app-related-t">Socket套接字实现连接中客户端和服务器的写法</span>
+      <span class="app-related-m">2026-11-16</span>
+    </a>
     <a class="app-related-item" href="/p/puremvc-framework-example/">
       <span class="app-related-t">Unity PureMVC 框架示例</span>
       <span class="app-related-m">2026-09-17</span>
@@ -522,10 +526,6 @@
       <span class="app-related-t">Unity UI模块实现</span>
       <span class="app-related-m">2026-08-28</span>
     </a>
-    <a class="app-related-item" href="/p/unity-%E4%BB%A3%E7%A0%81%E5%AE%9E%E7%8E%B0%E8%87%AA%E5%AE%9A%E4%B9%89%E7%82%B9%E5%87%BB%E9%80%BB%E8%BE%91/">
-      <span class="app-related-t">Unity 代码实现自定义点击逻辑</span>
-      <span class="app-related-m">2026-08-28</span>
-    </a>
   </div>
 </aside>
 
@@ -535,83 +535,6 @@
         
     
 
-    
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-
-    
-    <div class="pswp__bg"></div>
-
-    
-    <div class="pswp__scroll-wrap">
-
-        
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-
-        
-        <div class="pswp__ui pswp__ui--hidden">
-
-            <div class="pswp__top-bar">
-
-                
-
-                <div class="pswp__counter"></div>
-
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-
-                
-                
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                        <div class="pswp__preloader__cut">
-                            <div class="pswp__preloader__donut"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div>
-            </div>
-
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-
-        </div>
-
-    </div>
-
-</div><script 
-                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
-                defer
-                >
-            </script><script 
-                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
-                defer
-                >
-            </script><link 
-                rel="stylesheet" 
-                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
-            ><link 
-                rel="stylesheet" 
-                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
-            >
     
 
             </main>
@@ -676,19 +599,6 @@
         document.head.appendChild(customFont);
     }());
 </script>
-
-<style>
-  #TableOfContents > ul ul,
-  #TableOfContents > ul ol,
-  #TableOfContents > ol ul,
-  #TableOfContents > ol ol {
-    display: none;
-  }
-  #TableOfContents .open {
-    display: block !important;
-  }
-</style>
-
 
 <style>
   #backTopBtn {
@@ -806,10 +716,31 @@
     }
 
     
+    function initLightbox() {
+      const imgs = document.querySelectorAll('.article-content img');
+      if (!imgs.length) return;
+      const box = document.createElement('div');
+      box.className = 'app-lightbox';
+      const big = document.createElement('img');
+      box.appendChild(big);
+      document.body.appendChild(box);
+      const close = () => box.classList.remove('show');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      imgs.forEach(img => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          box.classList.add('show');
+        });
+      });
+    }
+
+    
     initTocHide();
     initScrollTop();
     initReveal();
     initReadProgress();
+    initLightbox();
   });
 </script>
 
@@ -1042,9 +973,9 @@
     <div class="app-footer-stats">
       <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
       <span class="app-sep">·</span>
-      <span>共 <span class="app-num">26</span> 篇文章</span>
+      <span>共 <span class="app-num">27</span> 篇文章</span>
       <span class="app-sep">·</span>
-      <span>总计 <span class="app-num">73.97</span>k 字</span>
+      <span>总计 <span class="app-num">76.82</span>k 字</span>
     </div>
     <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>
