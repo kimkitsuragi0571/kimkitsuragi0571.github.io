@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="上一篇 Socket 是「一对一、发一条消息就结束」的最小示例；这篇是完整版，补齐了三件事：\n多客户端：服务器能同时接入多个客户端，互不干扰； 多消息：每个客户端连接后可以持续发多条消息，不是发一条就断； 全异步：AcceptAsync / ReceiveAsync / SendAsync，全程不阻塞线程。 代码分成两个独立的控制台程序：Server.cs 和 Client.cs。\n">
+<title>Socket 实现多客户端多消息异步完整通信（Server &#43; Client）</title>
+
+<link rel='canonical' href='https://kimkitsuragi0571.github.io/p/socket-async-multi-client-server/'>
+
+<link rel="stylesheet" href="/scss/style.min.e2b201ccb6ae3d86894bb1aee8eabcd9ddd4363c8beb113caf34490223b9fd1c.css"><meta property='og:title' content="Socket 实现多客户端多消息异步完整通信（Server + Client）">
+<meta property='og:description' content="上一篇 Socket 是「一对一、发一条消息就结束」的最小示例；这篇是完整版，补齐了三件事：\n多客户端：服务器能同时接入多个客户端，互不干扰； 多消息：每个客户端连接后可以持续发多条消息，不是发一条就断； 全异步：AcceptAsync / ReceiveAsync / SendAsync，全程不阻塞线程。 代码分成两个独立的控制台程序：Server.cs 和 Client.cs。\n">
+<meta property='og:url' content='https://kimkitsuragi0571.github.io/p/socket-async-multi-client-server/'>
+<meta property='og:site_name' content='IBN5100'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='Dotnet' /><meta property='article:tag' content='Socket' /><meta property='article:tag' content='网络编程' /><meta property='article:tag' content='异步' /><meta property='article:tag' content='TCP' /><meta property='article:published_time' content='2026-11-18T14:00:00&#43;08:00'/><meta property='article:modified_time' content='2026-11-18T14:00:00&#43;08:00'/>
+<meta name="twitter:title" content="Socket 实现多客户端多消息异步完整通信（Server + Client）">
+<meta name="twitter:description" content="上一篇 Socket 是「一对一、发一条消息就结束」的最小示例；这篇是完整版，补齐了三件事：\n多客户端：服务器能同时接入多个客户端，互不干扰； 多消息：每个客户端连接后可以持续发多条消息，不是发一条就断； 全异步：AcceptAsync / ReceiveAsync / SendAsync，全程不阻塞线程。 代码分成两个独立的控制台程序：Server.cs 和 Client.cs。\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
+    </head>
+    <body class="
+    article-page
+    
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "light");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="bg-ink" aria-hidden="true"></div>
+        <div class="read-progress" aria-hidden="true"></div>
+        <div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/.net%E5%BC%80%E5%8F%91/" >
+                .NET开发
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/socket-async-multi-client-server/">Socket 实现多客户端多消息异步完整通信（Server &#43; Client）</a>
+        </h2>
+    
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published" datetime='2026-11-18T14:00:00&#43;08:00'>2026-11-18</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    阅读时长: 9 分钟
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <p>上一篇 Socket 是「一对一、发一条消息就结束」的最小示例；这篇是完整版，补齐了三件事：</p>
+<ul>
+<li><strong>多客户端</strong>：服务器能同时接入多个客户端，互不干扰；</li>
+<li><strong>多消息</strong>：每个客户端连接后可以持续发多条消息，不是发一条就断；</li>
+<li><strong>全异步</strong>：<code>AcceptAsync</code> / <code>ReceiveAsync</code> / <code>SendAsync</code>，全程不阻塞线程。</li>
+</ul>
+<p>代码分成两个独立的控制台程序：<code>Server.cs</code> 和 <code>Client.cs</code>。</p>
+<hr>
+<h2 id="一服务器-servercs">一、服务器 Server.cs
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">  1</span><span class="cl"><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Net</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  3</span><span class="cl"><span class="k">using</span> <span class="nn">System.Net.Sockets</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  4</span><span class="cl"><span class="k">using</span> <span class="nn">System.Text</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  5</span><span class="cl"><span class="k">using</span> <span class="nn">System.Threading.Tasks</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">  6</span><span class="cl">
+</span></span><span class="line"><span class="ln">  7</span><span class="cl"><span class="k">class</span> <span class="nc">Program</span>
+</span></span><span class="line"><span class="ln">  8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">  9</span><span class="cl">    <span class="c1">// 标记服务器是否正在运行</span>
+</span></span><span class="line"><span class="ln"> 10</span><span class="cl">    <span class="kd">private</span> <span class="kd">static</span> <span class="kt">bool</span> <span class="n">isRunning</span> <span class="p">=</span> <span class="kc">true</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 11</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 12</span><span class="cl">    <span class="kd">static</span> <span class="kd">async</span> <span class="n">Task</span> <span class="n">Main</span><span class="p">(</span><span class="kt">string</span><span class="p">[]</span> <span class="n">args</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 13</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 14</span><span class="cl">        <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;=== 异步Socket服务器启动 ===&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 15</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 16</span><span class="cl">        <span class="c1">// 启动服务器（不阻塞Main方法）</span>
+</span></span><span class="line"><span class="ln"> 17</span><span class="cl">        <span class="n">_</span> <span class="p">=</span> <span class="n">SocketServerAsync</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 18</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 19</span><span class="cl">        <span class="c1">// 主线程保持存活，等待用户输入 &#34;quit&#34; 退出</span>
+</span></span><span class="line"><span class="ln"> 20</span><span class="cl">        <span class="k">while</span> <span class="p">(</span><span class="n">isRunning</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 21</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 22</span><span class="cl">            <span class="kt">string</span> <span class="n">input</span> <span class="p">=</span> <span class="n">Console</span><span class="p">.</span><span class="n">ReadLine</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 23</span><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">input</span><span class="p">?.</span><span class="n">ToLower</span><span class="p">()</span> <span class="p">==</span> <span class="s">&#34;quit&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 24</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 25</span><span class="cl">                <span class="n">isRunning</span> <span class="p">=</span> <span class="kc">false</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 26</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;服务器正在关闭...&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 27</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 28</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 29</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 30</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 31</span><span class="cl">    <span class="c1">//服务器代码</span>
+</span></span><span class="line"><span class="ln"> 32</span><span class="cl">    <span class="kd">static</span> <span class="kd">async</span> <span class="n">Task</span> <span class="n">SocketServerAsync</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln"> 33</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 34</span><span class="cl">        <span class="c1">//1.创建socket套接字</span>
+</span></span><span class="line"><span class="ln"> 35</span><span class="cl">        <span class="n">Socket</span> <span class="n">socketTcp</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Socket</span><span class="p">(</span><span class="n">AddressFamily</span><span class="p">.</span><span class="n">InterNetwork</span><span class="p">,</span> <span class="n">SocketType</span><span class="p">.</span><span class="n">Stream</span><span class="p">,</span> <span class="n">ProtocolType</span><span class="p">.</span><span class="n">Tcp</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 36</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 37</span><span class="cl">        <span class="k">try</span>
+</span></span><span class="line"><span class="ln"> 38</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 39</span><span class="cl">            <span class="c1">//2.Socket和IP端口对象绑定</span>
+</span></span><span class="line"><span class="ln"> 40</span><span class="cl">            <span class="n">IPEndPoint</span> <span class="n">ipEndPoint</span> <span class="p">=</span> <span class="k">new</span> <span class="n">IPEndPoint</span><span class="p">(</span><span class="n">IPAddress</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="s">&#34;127.0.0.1&#34;</span><span class="p">),</span> <span class="m">8080</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 41</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Bind</span><span class="p">(</span><span class="n">ipEndPoint</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 42</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 43</span><span class="cl">            <span class="c1">//3.用Listen方法监听(总之就是避免OS拒绝客户端连接)</span>
+</span></span><span class="line"><span class="ln"> 44</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Listen</span><span class="p">(</span><span class="m">100</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 45</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[系统] 服务器已就绪，监听 127.0.0.1:8080&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 46</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[系统] 输入 &#39;quit&#39; 停止服务器\n&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 47</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 48</span><span class="cl">            <span class="c1">//4.【关键】循环接受连接，每次Accept都是非阻塞的</span>
+</span></span><span class="line"><span class="ln"> 49</span><span class="cl">            <span class="k">while</span> <span class="p">(</span><span class="n">isRunning</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 50</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 51</span><span class="cl">                <span class="k">try</span>
+</span></span><span class="line"><span class="ln"> 52</span><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 53</span><span class="cl">                    <span class="c1">//AcceptAsync不会阻塞主线程,当有客户端访问时,跳转回来返回socketConnect对象</span>
+</span></span><span class="line"><span class="ln"> 54</span><span class="cl">                    <span class="c1">//每次调用Accept只会接入一个客户端:客户端连接-&gt;Accept返回对象-&gt;语句结束没法继续检测</span>
+</span></span><span class="line"><span class="ln"> 55</span><span class="cl">                    <span class="n">Socket</span> <span class="n">socketConnect</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">AcceptAsync</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 56</span><span class="cl">                    <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[接入] 新客户端连接: {socketConnect.RemoteEndPoint}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 57</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 58</span><span class="cl">                    <span class="c1">//5.【核心方法】为每个客户端开启独立Task处理通信,让服务器和多个客户端聊天互不干扰</span>
+</span></span><span class="line"><span class="ln"> 59</span><span class="cl">                    <span class="n">_</span> <span class="p">=</span> <span class="n">HandleClientAsync</span><span class="p">(</span><span class="n">socketConnect</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 60</span><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 61</span><span class="cl">                <span class="k">catch</span> <span class="p">(</span><span class="n">ObjectDisposedException</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 62</span><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 63</span><span class="cl">                    <span class="c1">// 服务器关闭时AcceptAsync会抛此异常，正常退出</span>
+</span></span><span class="line"><span class="ln"> 64</span><span class="cl">                    <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 65</span><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 66</span><span class="cl">                <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 67</span><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 68</span><span class="cl">                    <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[错误] 接受连接失败: {ex.Message}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 69</span><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 70</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 71</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 72</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 73</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 74</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[致命] 服务器启动失败: {ex.Message}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 75</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 76</span><span class="cl">        <span class="k">finally</span>
+</span></span><span class="line"><span class="ln"> 77</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 78</span><span class="cl">            <span class="c1">//注意关闭的是socketTcp这个前台</span>
+</span></span><span class="line"><span class="ln"> 79</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln"> 80</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[系统] 服务器已完全关闭&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln"> 81</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 82</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln"> 83</span><span class="cl">  <span class="c1">//依旧属于服务器端的代码</span>
+</span></span><span class="line"><span class="ln"> 84</span><span class="cl">  <span class="c1">//因为main静态方法,所以这里static没啥可说的</span>
+</span></span><span class="line"><span class="ln"> 85</span><span class="cl">    <span class="kd">static</span> <span class="kd">async</span> <span class="n">Task</span> <span class="n">HandleClientAsync</span><span class="p">(</span><span class="n">Socket</span> <span class="n">socketConnect</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln"> 86</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 87</span><span class="cl">        <span class="c1">//只是个接收数据的数组</span>
+</span></span><span class="line"><span class="ln"> 88</span><span class="cl">        <span class="kt">byte</span><span class="p">[]</span> <span class="n">result</span> <span class="p">=</span> <span class="k">new</span> <span class="kt">byte</span><span class="p">[</span><span class="m">1024</span><span class="p">];</span>
+</span></span><span class="line"><span class="ln"> 89</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 90</span><span class="cl">        <span class="k">try</span>
+</span></span><span class="line"><span class="ln"> 91</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 92</span><span class="cl">            <span class="c1">//Send返回确认,当有客户端连接8080端口时给它发送</span>
+</span></span><span class="line"><span class="ln"> 93</span><span class="cl">            <span class="kt">string</span> <span class="n">welcome</span> <span class="p">=</span> <span class="s">$&#34;你好！我是异步服务器。你的地址: {socketConnect.RemoteEndPoint}\n&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 94</span><span class="cl">            <span class="c1">//消息发送有延迟,所以这里有必要使用Async</span>
+</span></span><span class="line"><span class="ln"> 95</span><span class="cl">            <span class="c1">//消息开始发送的时候系统挂起,发送完毕的时候回来执行下一句</span>
+</span></span><span class="line"><span class="ln"> 96</span><span class="cl">            <span class="c1">//(期间由操作系统内核和网络硬件在后台传输)</span>
+</span></span><span class="line"><span class="ln"> 97</span><span class="cl">            <span class="k">await</span> <span class="n">socketConnect</span><span class="p">.</span><span class="n">SendAsync</span><span class="p">(</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetBytes</span><span class="p">(</span><span class="n">welcome</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln"> 98</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 99</span><span class="cl">            <span class="c1">//循环接收该客户端的消息(让服务器能持续接收同一客户端的多条消息)</span>
+</span></span><span class="line"><span class="ln">100</span><span class="cl">            <span class="c1">//int len = socketConnect.Receive(result);这里只返回一次就跑下一句去了</span>
+</span></span><span class="line"><span class="ln">101</span><span class="cl">            <span class="k">while</span> <span class="p">(</span><span class="n">isRunning</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">102</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln">103</span><span class="cl">                <span class="c1">//ReceiveAsync 非阻塞等待数据,传入result用于接收收到byte</span>
+</span></span><span class="line"><span class="ln">104</span><span class="cl">                <span class="kt">int</span> <span class="n">len</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketConnect</span><span class="p">.</span><span class="n">ReceiveAsync</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">105</span><span class="cl">                <span class="c1">//长度为0表示客户端正常断开(TCP规定len==0代表优雅关闭)</span>
+</span></span><span class="line"><span class="ln">106</span><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="p">==</span> <span class="m">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">107</span><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="ln">108</span><span class="cl">                    <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[离开] 客户端 {socketConnect.RemoteEndPoint} 已断开&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">109</span><span class="cl">                    <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">110</span><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="ln">111</span><span class="cl">                <span class="kt">string</span> <span class="n">msg</span> <span class="p">=</span> <span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">112</span><span class="cl">                <span class="c1">//Trim只是去掉string中的空白字符,包括空格、换行符 \n、回车符 \r、制表符 \t</span>
+</span></span><span class="line"><span class="ln">113</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[收到] [{socketConnect.RemoteEndPoint}]: {msg.Trim()}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">114</span><span class="cl">                <span class="c1">//回复客户端</span>
+</span></span><span class="line"><span class="ln">115</span><span class="cl">                <span class="k">await</span> <span class="n">socketConnect</span><span class="p">.</span><span class="n">SendAsync</span><span class="p">(</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetBytes</span><span class="p">(</span><span class="s">&#34;服务器已收到\n&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln">116</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln">117</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">118</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">119</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">120</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[异常] 与 {socketConnect.RemoteEndPoint} 通信出错: {ex.Message}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">121</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">122</span><span class="cl">        <span class="k">finally</span>
+</span></span><span class="line"><span class="ln">123</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">124</span><span class="cl">            <span class="c1">//6.Shutdown释放连接</span>
+</span></span><span class="line"><span class="ln">125</span><span class="cl">            <span class="n">socketConnect</span><span class="p">.</span><span class="n">Shutdown</span><span class="p">(</span><span class="n">SocketShutdown</span><span class="p">.</span><span class="n">Both</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">126</span><span class="cl">
+</span></span><span class="line"><span class="ln">127</span><span class="cl">            <span class="c1">//7.关闭Socket套接字</span>
+</span></span><span class="line"><span class="ln">128</span><span class="cl">            <span class="n">socketConnect</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">129</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">130</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">131</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
+<h2 id="二客户端-clientcs">二、客户端 Client.cs
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">System.Net</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="k">using</span> <span class="nn">System.Net.Sockets</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="k">using</span> <span class="nn">System.Text</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="k">using</span> <span class="nn">System.Threading.Tasks</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="k">class</span> <span class="nc">Program</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="kd">static</span> <span class="kd">async</span> <span class="n">Task</span> <span class="n">Main</span><span class="p">(</span><span class="kt">string</span><span class="p">[]</span> <span class="n">args</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl">        <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;=== 异步Socket客户端启动 ===&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">
+</span></span><span class="line"><span class="ln">13</span><span class="cl">        <span class="c1">//1.创建socket套接字</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">        <span class="n">Socket</span> <span class="n">socketTcp</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Socket</span><span class="p">(</span><span class="n">AddressFamily</span><span class="p">.</span><span class="n">InterNetwork</span><span class="p">,</span> <span class="n">SocketType</span><span class="p">.</span><span class="n">Stream</span><span class="p">,</span> <span class="n">ProtocolType</span><span class="p">.</span><span class="n">Tcp</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">
+</span></span><span class="line"><span class="ln">16</span><span class="cl">        <span class="k">try</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">            <span class="c1">//2.连接指定服务器的IP地址和端口</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">            <span class="n">IPEndPoint</span> <span class="n">ipEndPoint</span> <span class="p">=</span> <span class="k">new</span> <span class="n">IPEndPoint</span><span class="p">(</span><span class="n">IPAddress</span><span class="p">.</span><span class="n">Parse</span><span class="p">(</span><span class="s">&#34;127.0.0.1&#34;</span><span class="p">),</span> <span class="m">8080</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">
+</span></span><span class="line"><span class="ln">21</span><span class="cl">            <span class="c1">//ConnectAsync非阻塞等待连接建立,避免卡死主线程</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">            <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">ConnectAsync</span><span class="p">(</span><span class="n">ipEndPoint</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[系统] 已成功连接到服务器 127.0.0.1:8080\n&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">
+</span></span><span class="line"><span class="ln">25</span><span class="cl">            <span class="c1">//3.接收服务器发来的欢迎消息</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">            <span class="kt">byte</span><span class="p">[]</span> <span class="n">result</span> <span class="p">=</span> <span class="k">new</span> <span class="kt">byte</span><span class="p">[</span><span class="m">1024</span><span class="p">];</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">            <span class="kt">int</span> <span class="n">len</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">ReceiveAsync</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">            <span class="kt">string</span> <span class="n">welcomeMsg</span> <span class="p">=</span> <span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[收到] {welcomeMsg.Trim()}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">
+</span></span><span class="line"><span class="ln">31</span><span class="cl">            <span class="c1">//4.循环发送消息给服务器(模拟持续通信)</span>
+</span></span><span class="line"><span class="ln">32</span><span class="cl">            <span class="k">while</span> <span class="p">(</span><span class="kc">true</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln">34</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">Write</span><span class="p">(</span><span class="s">&#34;[输入] 请输入要发送的消息(输入quit退出): &#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">35</span><span class="cl">                <span class="kt">string</span> <span class="n">input</span> <span class="p">=</span> <span class="n">Console</span><span class="p">.</span><span class="n">ReadLine</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">36</span><span class="cl">
+</span></span><span class="line"><span class="ln">37</span><span class="cl">                <span class="c1">//输入quit时主动断开连接</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">input</span><span class="p">?.</span><span class="n">ToLower</span><span class="p">()</span> <span class="p">==</span> <span class="s">&#34;quit&#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">39</span><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="ln">40</span><span class="cl">                    <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[系统] 正在断开与服务器的连接...&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">41</span><span class="cl">                    <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">42</span><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">
+</span></span><span class="line"><span class="ln">44</span><span class="cl">                <span class="c1">//防止用户发送空消息,检测到就跳过这次循环</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">input</span><span class="p">))</span> <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">46</span><span class="cl">
+</span></span><span class="line"><span class="ln">47</span><span class="cl">                <span class="c1">//SendAsync非阻塞发送数据,发送期间不占用主线程</span>
+</span></span><span class="line"><span class="ln">48</span><span class="cl">                <span class="c1">//如果这个写在continue会导致消息错位,永久阻塞,协议崩溃</span>
+</span></span><span class="line"><span class="ln">49</span><span class="cl">                <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">SendAsync</span><span class="p">(</span><span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetBytes</span><span class="p">(</span><span class="n">input</span> <span class="p">+</span> <span class="s">&#34;\n&#34;</span><span class="p">));</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[发送] 消息已发出，等待服务器回复...\n&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">51</span><span class="cl">
+</span></span><span class="line"><span class="ln">52</span><span class="cl">                <span class="c1">//ReceiveAsync非阻塞等待服务器回复</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl">                <span class="n">len</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">ReceiveAsync</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">54</span><span class="cl">
+</span></span><span class="line"><span class="ln">55</span><span class="cl">                <span class="c1">//长度为0表示服务器端已关闭连接</span>
+</span></span><span class="line"><span class="ln">56</span><span class="cl">                <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="p">==</span> <span class="m">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">57</span><span class="cl">                <span class="p">{</span>
+</span></span><span class="line"><span class="ln">58</span><span class="cl">                    <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[异常] 服务器已断开连接&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">59</span><span class="cl">                    <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">60</span><span class="cl">                <span class="p">}</span>
+</span></span><span class="line"><span class="ln">61</span><span class="cl">
+</span></span><span class="line"><span class="ln">62</span><span class="cl">                <span class="kt">string</span> <span class="n">reply</span> <span class="p">=</span> <span class="n">Encoding</span><span class="p">.</span><span class="n">UTF8</span><span class="p">.</span><span class="n">GetString</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="m">0</span><span class="p">,</span> <span class="n">len</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">63</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[收到] {reply.Trim()}\n&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">64</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln">65</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">66</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">SocketException</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">67</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">68</span><span class="cl">            <span class="c1">//10061代表目标计算机积极拒绝连接(服务器未启动或端口错误)</span>
+</span></span><span class="line"><span class="ln">69</span><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">ex</span><span class="p">.</span><span class="n">ErrorCode</span> <span class="p">==</span> <span class="m">10061</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">70</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[错误] 无法连接到服务器，请确认服务器已启动且端口为8080&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">71</span><span class="cl">            <span class="k">else</span>
+</span></span><span class="line"><span class="ln">72</span><span class="cl">                <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[错误] 连接失败: {ex.Message}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">73</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">74</span><span class="cl">        <span class="k">catch</span> <span class="p">(</span><span class="n">Exception</span> <span class="n">ex</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">75</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">76</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">$&#34;[异常] 客户端运行出错: {ex.Message}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">77</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">78</span><span class="cl">        <span class="k">finally</span>
+</span></span><span class="line"><span class="ln">79</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">80</span><span class="cl">            <span class="c1">//5.释放连接资源</span>
+</span></span><span class="line"><span class="ln">81</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Shutdown</span><span class="p">(</span><span class="n">SocketShutdown</span><span class="p">.</span><span class="n">Both</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">82</span><span class="cl">            <span class="n">socketTcp</span><span class="p">.</span><span class="n">Close</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">83</span><span class="cl">            <span class="n">Console</span><span class="p">.</span><span class="n">WriteLine</span><span class="p">(</span><span class="s">&#34;[系统] 客户端已完全关闭&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">84</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">85</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">86</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
+<h2 id="三多客户端acceptasync--每个客户端一个-task">三、多客户端：<code>AcceptAsync</code> + 每个客户端一个 <code>Task</code>
+</h2><p>要同时服务多个客户端，关键在于服务器的那层 <strong><code>while</code> 循环</strong>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="k">while</span> <span class="p">(</span><span class="n">isRunning</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl">    <span class="n">Socket</span> <span class="n">socketConnect</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">AcceptAsync</span><span class="p">();</span>   <span class="c1">// 等下一个客户端</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl">    <span class="n">_</span> <span class="p">=</span> <span class="n">HandleClientAsync</span><span class="p">(</span><span class="n">socketConnect</span><span class="p">);</span>                   <span class="c1">// 丢给独立 Task</span>
+</span></span><span class="line"><span class="ln">5</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p style="color:#e11d48;font-weight:600">//AcceptAsync不会阻塞主线程,当有客户端访问时,跳转回来返回socketConnect对象</p>
+<p style="color:#e11d48;font-weight:600">//每次调用Accept只会接入一个客户端:客户端连接->Accept返回对象->语句结束没法继续检测</p>
+<p>也就是说：</p>
+<ul>
+<li><code>AcceptAsync</code> 一次<strong>只接入一个</strong>客户端，返回后这条语句就结束了；</li>
+<li>想接入第二个，必须<strong>回到循环里再 <code>AcceptAsync</code> 一次</strong>——这就是 <code>while</code> 的意义；</li>
+<li><code>await</code> 期间主线程是空闲的（不阻塞），所以 <code>Main</code> 里还能继续读控制台输入、其他客户端也能同时连进来。</li>
+</ul>
+<p style="color:#e11d48;font-weight:600">//5.【核心方法】为每个客户端开启独立Task处理通信,让服务器和多个客户端聊天互不干扰</p>
+<p><code>HandleClientAsync(socketConnect)</code> 用 <code>_ =</code> 直接启动、不 <code>await</code>，意味着：</p>
+<ul>
+<li>主循环<strong>立刻</strong>回去接下一个客户端；</li>
+<li>每个客户端的收发在各自的 <code>Task</code> 里跑，互不阻塞；</li>
+<li>谁先断开只影响自己，不会拖累其他人。</li>
+</ul>
+<hr>
+<h2 id="四多消息循环-receiveasync">四、多消息：循环 <code>ReceiveAsync</code>
+</h2><p>一个客户端连上之后，<code>HandleClientAsync</code> 里还有一层 <code>while</code>：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="k">while</span> <span class="p">(</span><span class="n">isRunning</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln">3</span><span class="cl">    <span class="kt">int</span> <span class="n">len</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketConnect</span><span class="p">.</span><span class="n">ReceiveAsync</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="n">len</span> <span class="p">==</span> <span class="m">0</span><span class="p">)</span> <span class="k">break</span><span class="p">;</span>          <span class="c1">// 客户端断开</span>
+</span></span><span class="line"><span class="ln">5</span><span class="cl">    <span class="p">...</span><span class="err">处理消息、回复</span><span class="p">...</span>
+</span></span><span class="line"><span class="ln">6</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><ul>
+<li>如果不写这层循环、只 <code>Receive</code> 一次，那就是「发一条就结束」；</li>
+<li>循环之后，同一个客户端可以<strong>一直发</strong>，服务器一直收、一直回。</li>
+</ul>
+<p style="color:#e11d48;font-weight:600">//长度为0表示客户端正常断开(TCP规定len==0代表优雅关闭)</p>
+<p><code>ReceiveAsync</code> 返回 <strong>0</strong> 不是「收到空消息」，而是 <strong>对端已经优雅关闭连接</strong>（TCP 的 FIN）。所以 <code>len == 0</code> 要 <code>break</code> 出循环，然后走 <code>finally</code> 里的 <code>Shutdown</code> / <code>Close</code> 收尾。</p>
+<hr>
+<h2 id="五异步的意义为什么全用-async-方法">五、异步的意义：为什么全用 <code>Async</code> 方法
+</h2><div class="table-wrapper"><table>
+  <thead>
+      <tr>
+          <th>同步写法</th>
+          <th>异步写法</th>
+          <th>区别</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>Accept()</code></td>
+          <td><code>AcceptAsync()</code></td>
+          <td>等连接时不占线程</td>
+      </tr>
+      <tr>
+          <td><code>Receive()</code></td>
+          <td><code>ReceiveAsync()</code></td>
+          <td>等数据时不占线程</td>
+      </tr>
+      <tr>
+          <td><code>Send()</code></td>
+          <td><code>SendAsync()</code></td>
+          <td>发数据时不占线程</td>
+      </tr>
+      <tr>
+          <td><code>Connect()</code></td>
+          <td><code>ConnectAsync()</code></td>
+          <td>连服务器时不占线程</td>
+      </tr>
+  </tbody>
+</table></div>
+<ul>
+<li>同步方法在等待时会<strong>阻塞当前线程</strong>（<code>Accept</code> 甚至会把整个程序卡住）；</li>
+<li>异步方法在等待期间把线程让出来，由操作系统内核/网卡在后台完成，完成后继续执行下一句；</li>
+<li>对服务器尤其重要：如果用同步 <code>Accept</code>，一个客户端没发数据，整个服务器就卡死在那，别的客户端连都连不进来。</li>
+</ul>
+<blockquote>
+<p>一个细节：服务器 <code>Main</code> 里先 <code>_ = SocketServerAsync();</code> 把服务器扔到后台跑，主线程继续 <code>Console.ReadLine()</code> 等 <code>quit</code>——这样「服务器在听」和「控制台能输入」互不阻塞。</p>
+</blockquote>
+<hr>
+<h2 id="六客户端发送和接收必须配对">六、客户端：发送和接收必须配对
+</h2><p>客户端的主循环是「发一条 → 收一条」：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln">1</span><span class="cl"><span class="k">if</span> <span class="p">(</span><span class="kt">string</span><span class="p">.</span><span class="n">IsNullOrWhiteSpace</span><span class="p">(</span><span class="n">input</span><span class="p">))</span> <span class="k">continue</span><span class="p">;</span>   <span class="c1">// 空消息直接跳过</span>
+</span></span><span class="line"><span class="ln">2</span><span class="cl">
+</span></span><span class="line"><span class="ln">3</span><span class="cl"><span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">SendAsync</span><span class="p">(...);</span>                    <span class="c1">// 先发</span>
+</span></span><span class="line"><span class="ln">4</span><span class="cl"><span class="n">len</span> <span class="p">=</span> <span class="k">await</span> <span class="n">socketTcp</span><span class="p">.</span><span class="n">ReceiveAsync</span><span class="p">(</span><span class="n">result</span><span class="p">);</span>        <span class="c1">// 再收</span>
+</span></span></code></pre></div><p style="color:#e11d48;font-weight:600">//如果这个写在continue会导致消息错位,永久阻塞,协议崩溃</p>
+<p>为什么 <code>continue</code> 的位置很关键：</p>
+<ul>
+<li>服务端是「收到一条 → 回一条」的<strong>一问一答</strong>协议；</li>
+<li>如果客户端发了消息却不收回复（比如在发送前就 <code>continue</code> 掉），服务端的回复就会堆在缓冲区；</li>
+<li>下一次客户端再收，读到的就是<strong>上一条的旧回复</strong>，两边节奏彻底错位，最后互相等待 → 永久阻塞。</li>
+</ul>
+<p>所以：<strong>发和收必须成对出现</strong>，跳过发送就不要再单独跳过一次接收。</p>
+<hr>
+<h2 id="七运行方式">七、运行方式
+</h2><ol>
+<li>先启动<strong>服务端</strong>，看到 <code>服务器已就绪，监听 127.0.0.1:8080</code>；</li>
+<li>再启动<strong>多个客户端</strong>，每个都会收到欢迎消息；</li>
+<li>任意客户端发消息，服务端控制台都会打印 <code>[收到] [地址]: 内容</code>，并回复「服务器已收到」；</li>
+<li>客户端输入 <code>quit</code> 正常断开；服务端输入 <code>quit</code> 关闭整个服务器。</li>
+</ol>
+<blockquote>
+<p>先起服务端、后起客户端。反过来客户端会拿到 <code>10061</code>（连接被拒绝），代码里已经单独提示了。</p>
+</blockquote>
+<hr>
+<h2 id="八小结">八、小结
+</h2><div class="table-wrapper"><table>
+  <thead>
+      <tr>
+          <th>需求</th>
+          <th>关键写法</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>接多个客户端</td>
+          <td><code>while</code> 里反复 <code>await AcceptAsync()</code></td>
+      </tr>
+      <tr>
+          <td>客户端之间互不干扰</td>
+          <td>每个连接 <code>_ = HandleClientAsync(socketConnect)</code> 独立 Task</td>
+      </tr>
+      <tr>
+          <td>一个客户端发多条</td>
+          <td><code>HandleClientAsync</code> 里 <code>while</code> 循环 <code>await ReceiveAsync()</code></td>
+      </tr>
+      <tr>
+          <td>检测客户端断开</td>
+          <td><code>ReceiveAsync</code> 返回 <code>len == 0</code></td>
+      </tr>
+      <tr>
+          <td>不卡线程</td>
+          <td>全部用 <code>Async</code> 版本（Accept/Receive/Send/Connect）</td>
+      </tr>
+      <tr>
+          <td>服务端能输命令</td>
+          <td><code>Main</code> 里 <code>_ = SocketServerAsync()</code>，主线程留给控制台</td>
+      </tr>
+  </tbody>
+</table></div>
+<blockquote>
+<p>一句话记忆：<strong>外层 <code>while</code> 接人，内层 <code>while</code> 收信，每个连接一个 <code>Task</code>，<code>len==0</code> 就是对方走了。</strong></p>
+</blockquote>
+
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>
+        
+            <a href="/tags/dotnet/">Dotnet</a>
+        
+            <a href="/tags/socket/">Socket</a>
+        
+            <a href="/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/">网络编程</a>
+        
+            <a href="/tags/%E5%BC%82%E6%AD%A5/">异步</a>
+        
+            <a href="/tags/tcp/">TCP</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>KK57-0803.0815</span>
+    </section>
+    </footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/dotnet-async-cancellation/">
+      <span class="app-related-t">C# 异步取消示例（CancellationTokenSource / CancellationToken / Task.Delay）</span>
+      <span class="app-related-m">2026-11-18</span>
+    </a>
+    <a class="app-related-item" href="/p/socket-client-server-connection/">
+      <span class="app-related-t">Socket套接字实现连接中客户端和服务器的写法</span>
+      <span class="app-related-m">2026-11-16</span>
+    </a>
+    <a class="app-related-item" href="/p/dotnet-logging-example/">
+      <span class="app-related-t">Dotnet 日志输出示例（ILogger / AddLogging / 日志级别 / 结构化日志）</span>
+      <span class="app-related-m">2026-11-14</span>
+    </a>
+    <a class="app-related-item" href="/p/dependency-injection-example/">
+      <span class="app-related-t">依赖注入代码示例（DI / ServiceCollection / 构造函数注入）</span>
+      <span class="app-related-m">2026-09-17</span>
+    </a>
+    <a class="app-related-item" href="/p/dotnet-config-reading-example/">
+      <span class="app-related-t">Dotnet 配置读取示例（Json / Options / 命令行 / UserSecret）</span>
+      <span class="app-related-m">2026-09-17</span>
+    </a>
+  </div>
+</aside>
+
+
+     
+    
+        
+    
+
+    
+
+            </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一服务器-servercs">一、服务器 Server.cs</a></li>
+    <li><a href="#二客户端-clientcs">二、客户端 Client.cs</a></li>
+    <li><a href="#三多客户端acceptasync--每个客户端一个-task">三、多客户端：<code>AcceptAsync</code> + 每个客户端一个 <code>Task</code></a></li>
+    <li><a href="#四多消息循环-receiveasync">四、多消息：循环 <code>ReceiveAsync</code></a></li>
+    <li><a href="#五异步的意义为什么全用-async-方法">五、异步的意义：为什么全用 <code>Async</code> 方法</a></li>
+    <li><a href="#六客户端发送和接收必须配对">六、客户端：发送和接收必须配对</a></li>
+    <li><a href="#七运行方式">七、运行方式</a></li>
+    <li><a href="#八小结">八、小结</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.85c2f5bca0520a2fd76601ba7e90d1aa29ff9fd53ca3e867a3afacf18679d31d.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+<style>
+  #backTopBtn {
+    position: fixed;
+    bottom: 30px;
+    right: 20px;
+    z-index: 99;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    background-image: url('https://kimkitsuragi0571.github.io/icons/backTop.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: none;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+  }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    
+    function initTocHide() {
+      const toc = document.querySelector(".widget--toc");
+      if (!toc) return;
+
+      let timer = null;
+      window.addEventListener('scroll', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          
+          document.querySelectorAll('.open').forEach(el => el.classList.remove('open'));
+
+          
+          const activeLink = document.querySelector(
+            ".toc-link.active, .toc-link.active-class, .active, .active-class"
+          );
+          if (!activeLink) return;
+
+          
+          const nextSibling = activeLink.nextElementSibling;
+          if (nextSibling && (nextSibling.tagName === 'UL' || nextSibling.tagName === 'OL')) {
+            nextSibling.classList.add('open');
+          }
+
+          
+          let parent = activeLink.parentElement;
+          while (parent && parent.parentElement) {
+            if (parent.tagName === 'UL' || parent.tagName === 'OL') {
+              parent.classList.add('open');
+            }
+            parent = parent.parentElement;
+          }
+        }, 80);
+      });
+    }
+
+    
+    function initScrollTop() {
+      const btn = document.createElement("div");
+      btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
+      btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      document.body.appendChild(btn);
+
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
+    }
+
+    
+    function initReadProgress() {
+      const bar = document.querySelector('.read-progress');
+      if (!bar) return;
+      const doc = document.documentElement;
+      let ticking = false;
+      const upd = () => {
+        const max = doc.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+        ticking = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      window.addEventListener('resize', upd);
+      upd();
+    }
+
+    
+    function initLightbox() {
+      const imgs = document.querySelectorAll('.article-content img');
+      if (!imgs.length) return;
+      const box = document.createElement('div');
+      box.className = 'app-lightbox';
+      const big = document.createElement('img');
+      box.appendChild(big);
+      document.body.appendChild(box);
+      const close = () => box.classList.remove('show');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      imgs.forEach(img => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          box.classList.add('show');
+        });
+      });
+    }
+
+    
+    initTocHide();
+    initScrollTop();
+    initReveal();
+    initReadProgress();
+    initLightbox();
+  });
+</script>
+
+
+
+<style>
+    .highlight {
+        max-height: 400px;
+        overflow: hidden;
+        position: relative;  
+    }
+
+    .code-show {
+        max-height: none !important;
+    }
+
+    .code-more-box {
+        width: 100%;
+        padding-top: 40px;
+        background-image: linear-gradient(to bottom, rgba(244,245,247,0), #f4f5f7);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    [data-scheme="dark"] .code-more-box {
+        background-image: linear-gradient(to bottom, rgba(22,27,38,0), #161b26);
+    }
+
+    .code-more-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 20px;
+        margin: 0 auto;
+        background: var(--a-bg, #fff);
+        border: 1px solid var(--a-sep, #e9edf2);
+        border-radius: 100px;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .code-more-btn:hover {
+        background: var(--a-side, #f5f6f8);
+    }
+
+    .code-more-img {
+        cursor: pointer !important;
+        display: block;
+        width: 14px;
+        height: auto;
+        opacity: .65;
+    }
+</style>
+
+<script>
+  function initCodeMoreBox() {
+    document.querySelectorAll(".highlight").forEach(codeBlock => {
+      if (codeBlock.querySelector('.code-more-box')) return;
+      if (codeBlock.scrollHeight <= codeBlock.clientHeight) return;
+
+      const codeMoreBox = document.createElement('div');
+      codeMoreBox.classList.add('code-more-box');
+
+      const codeMoreBtn = document.createElement('span');
+      codeMoreBtn.classList.add('code-more-btn');
+      codeMoreBtn.addEventListener('click', () => {
+        codeBlock.classList.add('code-show');
+        codeMoreBox.style.display = 'none';
+      });
+
+      const img = document.createElement('img');
+      img.classList.add('code-more-img');
+      
+      img.src = "/icons/codeMore.png";
+
+      codeMoreBtn.appendChild(img);
+      codeMoreBox.appendChild(codeMoreBtn);
+      codeBlock.appendChild(codeMoreBox);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCodeMoreBox);
+</script>
+
+
+<div id="toast-stack"></div>
+
+<script>
+ 
+(() => {
+  const toastStack = document.getElementById('toast-stack');
+  let toastCount = 0;
+  const MAX_TOAST = 5;
+  const DURATION  = 2500;
+
+   
+  let lastText = '';
+  let lastTime = 0;
+
+  window.pushToast = function (msg = '✅ 复制成功 ') {
+    const now = Date.now();
+    if (msg === lastText && now - lastTime < 500) return; 
+    lastText = msg;
+    lastTime = now;
+
+     
+    if (toastCount >= MAX_TOAST) toastStack.firstElementChild?.closeToast();
+
+    const item = document.createElement('div');
+    item.className = 'snack-left-top';
+    item.textContent = msg;
+
+    let closeTimer = null;
+    function closeToast() {
+      if (item.isClosing) return;
+      item.isClosing = true;
+      item.classList.remove('show');
+      item.addEventListener('transitionend', () => {
+        item.remove();
+        toastCount--;
+      }, { once: true });
+      clearTimeout(closeTimer);
+    }
+    item.closeToast = closeToast;
+
+    toastStack.appendChild(item);
+    toastCount++;
+    void item.offsetWidth;
+    item.classList.add('show');
+    closeTimer = setTimeout(closeToast, DURATION);
+  };
+
+   
+  document.addEventListener('copy', e => {
+    const text = window.getSelection().toString().trim();
+    if (!text) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(text)
+      .then(() => pushToast())
+      .catch(console.warn);
+  });
+
+   
+  const container = document.querySelector('.article-content');
+  if (container) {
+    container.addEventListener('click', e => {
+      if (!e.target.matches('.copyCodeButton')) return;
+      const wrap = e.target.closest('pre, .highlight');
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
+      navigator.clipboard.writeText(txt)
+        .then(() => pushToast())
+        .catch(err => alert('复制失败：' + err));
+    });
+  }
+})();
+</script>
+
+<style>
+ 
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
+}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
+
+ 
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
+}
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
+}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
+</style>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">29</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">82.50</span>k 字</span>
+    </div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
+  </div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
+
+    </body>
+</html>

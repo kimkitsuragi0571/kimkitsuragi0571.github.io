@@ -6,7 +6,7 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8await%E5%AE%9E%E7%8E%B0/'>
 
-<link rel="stylesheet" href="/scss/style.min.2211e728b3a5cfdd1aaa62e1cd684b14651e2eed4150a3bd42ea7eb4790a7e3f.css"><meta property='og:title' content="Unity 资源加载模块(使用await实现)">
+<link rel="stylesheet" href="/scss/style.min.e2b201ccb6ae3d86894bb1aee8eabcd9ddd4363c8beb113caf34490223b9fd1c.css"><meta property='og:title' content="Unity 资源加载模块(使用await实现)">
 <meta property='og:description' content="上一篇用 callback 解决了协程无法返回值的问题。C# 的 async/await 模式可以让异步代码像同步代码一样线性编写：直接 return 返回值，不用在回调和协程里面绕，还能用标准 try/catch 捕获异常。\n">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97%E4%BD%BF%E7%94%A8await%E5%AE%9E%E7%8E%B0/'>
 <meta property='og:site_name' content='IBN5100'>
@@ -60,7 +60,8 @@
         }
     })();
 </script>
-<div class="read-progress" aria-hidden="true"></div>
+<div class="bg-ink" aria-hidden="true"></div>
+        <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
   <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
@@ -486,6 +487,10 @@
       <span class="app-related-t">Unity 资源加载模块(使用旧版callback实现)</span>
       <span class="app-related-m">2026-08-26</span>
     </a>
+    <a class="app-related-item" href="/p/dotnet-async-cancellation/">
+      <span class="app-related-t">C# 异步取消示例（CancellationTokenSource / CancellationToken / Task.Delay）</span>
+      <span class="app-related-m">2026-11-18</span>
+    </a>
     <a class="app-related-item" href="/p/socket-client-server-connection/">
       <span class="app-related-t">Socket套接字实现连接中客户端和服务器的写法</span>
       <span class="app-related-m">2026-11-16</span>
@@ -497,10 +502,6 @@
     <a class="app-related-item" href="/p/csharp-dict-principle/">
       <span class="app-related-t">C# 字典底层实现原理</span>
       <span class="app-related-m">2026-09-08</span>
-    </a>
-    <a class="app-related-item" href="/p/unity-json-%E7%9B%B8%E5%85%B3-apijsonutility-/-litjson/">
-      <span class="app-related-t">Unity JSON 相关 API（JsonUtility / LitJson）</span>
-      <span class="app-related-m">2026-09-01</span>
     </a>
   </div>
 </aside>
@@ -953,9 +954,9 @@
     <div class="app-footer-stats">
       <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
       <span class="app-sep">·</span>
-      <span>共 <span class="app-num">27</span> 篇文章</span>
+      <span>共 <span class="app-num">29</span> 篇文章</span>
       <span class="app-sep">·</span>
-      <span>总计 <span class="app-num">76.82</span>k 字</span>
+      <span>总计 <span class="app-num">82.50</span>k 字</span>
     </div>
     <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>

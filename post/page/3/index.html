@@ -6,11 +6,11 @@
 
 <link rel='canonical' href='https://kimkitsuragi0571.github.io/post/'>
 
-<link rel="stylesheet" href="/scss/style.min.2211e728b3a5cfdd1aaa62e1cd684b14651e2eed4150a3bd42ea7eb4790a7e3f.css"><meta property='og:title' content="Posts">
+<link rel="stylesheet" href="/scss/style.min.e2b201ccb6ae3d86894bb1aee8eabcd9ddd4363c8beb113caf34490223b9fd1c.css"><meta property='og:title' content="Posts">
 <meta property='og:description' content="记录C#,Unity及.Net相关技术">
 <meta property='og:url' content='https://kimkitsuragi0571.github.io/post/'>
 <meta property='og:site_name' content='IBN5100'>
-<meta property='og:type' content='website'><meta property='og:updated_time' content=' 2026-11-16T09:00:00&#43;08:00 '/>
+<meta property='og:type' content='website'><meta property='og:updated_time' content=' 2026-11-18T14:00:00&#43;08:00 '/>
 <meta name="twitter:title" content="Posts">
 <meta name="twitter:description" content="记录C#,Unity及.Net相关技术"><link rel="alternate" type="application/rss&#43;xml" href="https://kimkitsuragi0571.github.io/post/index.xml"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
 <style>
@@ -57,7 +57,8 @@
         }
     })();
 </script>
-<div class="read-progress" aria-hidden="true"></div>
+<div class="bg-ink" aria-hidden="true"></div>
+        <div class="read-progress" aria-hidden="true"></div>
         <div class="app"><aside class="app-left">
   <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
     <a class="app-name" href="/">IBN5100</a>
@@ -120,6 +121,18 @@
     </div>
     
     <div class="app-list"><article class="app-item">
+    <a class="app-item-main" href="/p/unity-%E5%9C%BA%E6%99%AF%E5%8A%A0%E8%BD%BD%E6%A8%A1%E5%9D%97/">
+        <div class="app-item-t">Unity 场景加载模块</div><div class="app-item-e">Unity 原生 SceneManager.LoadScene 同步加载会卡住主线程，大场景加载时画面会冻结。异步加载 LoadSceneAsync 可以在后台加载，但需要协程配合 …</div><div class="app-item-m">
+            <span>2026-08-26</span><span class="app-dot"></span><span>Unity</span></div>
+    </a>
+</article>
+<article class="app-item">
+    <a class="app-item-main" href="/p/unity-%E6%99%AE%E9%80%9A%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E4%BB%85%E6%94%AF%E6%8C%81%E6%97%A0%E5%8F%82%E5%87%BD%E6%95%B0%E8%AE%A2%E9%98%85/">
+        <div class="app-item-t">Unity 普通事件中心(仅支持无参函数订阅)</div><div class="app-item-e">事件中心模块解决的核心问题是脚本间强耦合：比如怪物死亡时要触发玩家奖励、播放动画、任务记录等多种逻辑，传统做法是在怪物 Dead() 方法中获取 Player 物体再调用其方法，脚 …</div><div class="app-item-m">
+            <span>2026-08-25</span><span class="app-dot"></span><span>Unity</span></div>
+    </a>
+</article>
+<article class="app-item">
     <a class="app-item-main" href="/p/unity-%E6%94%AF%E6%8C%81%E6%B3%9B%E5%9E%8B%E7%9A%84%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83%E6%A8%A1%E5%9D%97/">
         <div class="app-item-t">Unity 支持泛型的事件中心模块</div><div class="app-item-e">前面的事件中心模块中，UnityAction 只能存放无参数类型的函数。升级为泛型版本后，事件可以携带参数（比如怪物死亡时传递怪物类型、玩家攻击时传递伤害值），同时兼容无参数版本。 …</div><div class="app-item-m">
             <span>2026-08-25</span><span class="app-dot"></span><span>Unity</span></div>
@@ -149,19 +162,7 @@
             <span>2026-08-11</span><span class="app-dot"></span><span>Unity</span></div>
     </a>
 </article>
-<article class="app-item">
-    <a class="app-item-main" href="/p/unity%E4%B8%ADlua%E6%96%87%E4%BB%B6%E9%87%8D%E5%AE%9A%E5%90%91%E7%AE%A1%E7%90%86%E5%99%A8/">
-        <div class="app-item-t">Unity中Lua文件重定向管理器</div><div class="app-item-e">在 Unity 中使用 xLua 时，luaEnv.DoString(&quot;require 'main'&quot;) 默认只会到 xLua 内置的几个路径查找 Lua 文件 …</div><div class="app-item-m">
-            <span>2026-07-19</span><span class="app-dot"></span><span>Unity</span></div>
-    </a>
-</article>
-<article class="app-item">
-    <a class="app-item-main" href="/p/unity-ab%E5%8C%85%E7%AE%A1%E7%90%86%E5%99%A8/">
-        <div class="app-item-t">Unity AB包管理器</div><div class="app-item-e">AssetBundle（AB包）是 Unity 用于资源热更新和动态加载的核心机制。本文实现一个通用的 AB 包管理器，封装主包加载、依赖加载、同步/异步资源加载和包卸载等常用逻辑 …</div><div class="app-item-m">
-            <span>2026-07-19</span><span class="app-dot"></span><span>Unity</span></div>
-    </a>
-</article>
-</div><nav class="app-pagination" aria-label="pagination"><a class="app-page-link" href="/post/">1</a><a class="app-page-link" href="/post/page/2/">2</a><a class="app-page-link is-current" href="/post/page/3/" aria-current="page">3</a><a class="app-page-link" href="/post/page/4/">4</a></nav>
+</div><nav class="app-pagination" aria-label="pagination"><a class="app-page-link" href="/post/">1</a><a class="app-page-link" href="/post/page/2/">2</a><a class="app-page-link is-current" href="/post/page/3/" aria-current="page">3</a><a class="app-page-link" href="/post/page/4/">4</a><a class="app-page-link" href="/post/page/5/">5</a></nav>
             </main>
     <aside class="app-right"><div class="app-block">
       <div class="app-bh">搜索</div>
@@ -171,16 +172,16 @@
       </form>
     </div><div class="app-block">
       <div class="app-bh">标签</div>
-      <div class="app-tags"><a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><a href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">设计模式</a><a href="/tags/%E5%A7%94%E6%89%98/">委托</a><a href="/tags/assetbundle/">AssetBundle</a><a href="/tags/dotnet/">Dotnet</a><a href="/tags/xlua/">XLua</a><a href="/tags/%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83/">事件中心</a><a href="/tags/%E5%8D%8F%E7%A8%8B/">协程</a><a href="/tags/di/">DI</a><a href="/tags/lua/">Lua</a></div>
+      <div class="app-tags"><a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a><a href="/tags/%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">设计模式</a><a href="/tags/dotnet/">Dotnet</a><a href="/tags/%E5%A7%94%E6%89%98/">委托</a><a href="/tags/assetbundle/">AssetBundle</a><a href="/tags/xlua/">XLua</a><a href="/tags/%E4%BA%8B%E4%BB%B6%E4%B8%AD%E5%BF%83/">事件中心</a><a href="/tags/%E5%8D%8F%E7%A8%8B/">协程</a><a href="/tags/async/">Async</a><a href="/tags/await/">Await</a></div>
       <a class="app-tags-more" href="/tags/">全部标签 →</a>
     </div><div class="app-block">
       <div class="app-bh">归档</div>
-      <div class="app-rows"><a href="/archives/#2026"><span>2026</span><span class="c">27</span></a></div>
+      <div class="app-rows"><a href="/archives/#2026"><span>2026</span><span class="c">29</span></a></div>
     </div>
 
     <div class="app-block">
       <div class="app-bh">分类</div>
-      <div class="app-rows"><a href="/categories/unity/"><span>Unity</span><span class="c">23</span></a><a href="/categories/.net%E5%BC%80%E5%8F%91/"><span>.NET开发</span><span class="c">3</span></a><a href="/categories/%E5%8D%9A%E5%AE%A2%E7%9B%B8%E5%85%B3/"><span>博客相关</span><span class="c">1</span></a></div>
+      <div class="app-rows"><a href="/categories/unity/"><span>Unity</span><span class="c">23</span></a><a href="/categories/.net%E5%BC%80%E5%8F%91/"><span>.NET开发</span><span class="c">5</span></a><a href="/categories/%E5%8D%9A%E5%AE%A2%E7%9B%B8%E5%85%B3/"><span>博客相关</span><span class="c">1</span></a></div>
     </div></aside>
 
 
@@ -575,9 +576,9 @@
     <div class="app-footer-stats">
       <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
       <span class="app-sep">·</span>
-      <span>共 <span class="app-num">27</span> 篇文章</span>
+      <span>共 <span class="app-num">29</span> 篇文章</span>
       <span class="app-sep">·</span>
-      <span>总计 <span class="app-num">76.82</span>k 字</span>
+      <span>总计 <span class="app-num">82.50</span>k 字</span>
     </div>
     <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
   </div>

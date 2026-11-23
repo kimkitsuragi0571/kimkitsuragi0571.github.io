@@ -3,18 +3,54 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kimkitsuragi0571.github.io/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/categories/.net%E5%BC%80%E5%8F%91/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/dotnet/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/post/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/socket/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
-    <loc>https://kimkitsuragi0571.github.io/p/socket-client-server-connection/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
+    <loc>https://kimkitsuragi0571.github.io/p/socket-async-multi-client-server/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/tcp/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E7%AC%94%E8%AE%B0/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/categories/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E5%BC%82%E6%AD%A5/</loc>
+    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/async/</loc>
+    <lastmod>2026-11-18T09:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/await/</loc>
+    <lastmod>2026-11-18T09:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/p/dotnet-async-cancellation/</loc>
+    <lastmod>2026-11-18T09:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/cancellationtoken/</loc>
+    <lastmod>2026-11-18T09:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/p/socket-client-server-connection/</loc>
     <lastmod>2026-11-16T09:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/categories/unity/</loc>
@@ -23,25 +59,7 @@
     <loc>https://kimkitsuragi0571.github.io/tags/unity/</loc>
     <lastmod>2026-11-16T09:00:00+08:00</lastmod>
   </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E7%AC%94%E8%AE%B0/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/categories/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/categories/.net%E5%BC%80%E5%8F%91/</loc>
-    <lastmod>2026-11-14T10:00:00+08:00</lastmod>
-  </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/di/</loc>
-    <lastmod>2026-11-14T10:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/dotnet/</loc>
     <lastmod>2026-11-14T10:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/p/dotnet-logging-example/</loc>
@@ -175,12 +193,6 @@
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/%E7%82%B9%E5%87%BB%E4%BA%8B%E4%BB%B6/</loc>
     <lastmod>2026-08-28T16:30:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/async/</loc>
-    <lastmod>2026-08-26T10:20:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/await/</loc>
-    <lastmod>2026-08-26T10:20:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/resources/</loc>
     <lastmod>2026-08-26T10:20:00+08:00</lastmod>
