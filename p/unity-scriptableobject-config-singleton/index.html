@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en-us" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="ScriptableObject 是 Unity 里的「数据资产」：它不挂在场景里，可以像普通资源一样在 Project 面板创建、在 Inspector 里编辑、被多个对象共享。非常适合做游戏配置表。\n这篇把配置串起来：\nWeaponConfig：一条武器配置（ScriptableObject）； WeaponDataMgr：继承已有的 MonoSingletonBase&lt;T&gt; 单例基类，启动时把配置收进字典，运行时按 ID 查； WeaponDataMgrTest：使用示例（装备武器、攻击）。 一、WeaponConfig.cs —— 一条配置 1using UnityEngine; 2 3[CreateAssetMenu(fileName = &#34;创建武器配置&#34;, menuName = &#34;游戏配置/武器&#34;)] 4public class WeaponConfig : ScriptableObject 5{ 6 [Header(&#34;基础属性&#34;)] 7 public string weaponName = &#34;铁剑&#34;; 8 public int damage = 10; 9 public float attackSpeed = 1.0f; 10 public string weaponId = &#34;weapon_001&#34;; 11 12 [Header(&#34;资源引用&#34;)] 13 public GameObject weaponPrefab; // 武器模型预制体 14 public AudioClip swingSound; // 挥砍音效 15 public Sprite icon; // UI图标 16} [CreateAssetMenu] 让你能在 Project 面板右键 Create → 游戏配置 → 武器 创建配置资产。\n">
+<title>Unity 用 ScriptableObject 做配置数据源（单例管理 &#43; 字典查找）</title>
+
+<link rel='canonical' href='https://kimkitsuragi0571.github.io/p/unity-scriptableobject-config-singleton/'>
+
+<link rel="stylesheet" href="/scss/style.min.4ed6b532fd25893028b1fc4fe9e658d042099e72a2da64248483158284a2b0fe.css"><meta property='og:title' content="Unity 用 ScriptableObject 做配置数据源（单例管理 + 字典查找）">
+<meta property='og:description' content="ScriptableObject 是 Unity 里的「数据资产」：它不挂在场景里，可以像普通资源一样在 Project 面板创建、在 Inspector 里编辑、被多个对象共享。非常适合做游戏配置表。\n这篇把配置串起来：\nWeaponConfig：一条武器配置（ScriptableObject）； WeaponDataMgr：继承已有的 MonoSingletonBase&lt;T&gt; 单例基类，启动时把配置收进字典，运行时按 ID 查； WeaponDataMgrTest：使用示例（装备武器、攻击）。 一、WeaponConfig.cs —— 一条配置 1using UnityEngine; 2 3[CreateAssetMenu(fileName = &#34;创建武器配置&#34;, menuName = &#34;游戏配置/武器&#34;)] 4public class WeaponConfig : ScriptableObject 5{ 6 [Header(&#34;基础属性&#34;)] 7 public string weaponName = &#34;铁剑&#34;; 8 public int damage = 10; 9 public float attackSpeed = 1.0f; 10 public string weaponId = &#34;weapon_001&#34;; 11 12 [Header(&#34;资源引用&#34;)] 13 public GameObject weaponPrefab; // 武器模型预制体 14 public AudioClip swingSound; // 挥砍音效 15 public Sprite icon; // UI图标 16} [CreateAssetMenu] 让你能在 Project 面板右键 Create → 游戏配置 → 武器 创建配置资产。\n">
+<meta property='og:url' content='https://kimkitsuragi0571.github.io/p/unity-scriptableobject-config-singleton/'>
+<meta property='og:site_name' content='IBN5100'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='笔记' /><meta property='article:tag' content='Unity' /><meta property='article:tag' content='ScriptableObject' /><meta property='article:tag' content='单例' /><meta property='article:tag' content='配置' /><meta property='article:published_time' content='2026-12-06T21:30:00&#43;08:00'/><meta property='article:modified_time' content='2026-12-06T21:30:00&#43;08:00'/>
+<meta name="twitter:title" content="Unity 用 ScriptableObject 做配置数据源（单例管理 + 字典查找）">
+<meta name="twitter:description" content="ScriptableObject 是 Unity 里的「数据资产」：它不挂在场景里，可以像普通资源一样在 Project 面板创建、在 Inspector 里编辑、被多个对象共享。非常适合做游戏配置表。\n这篇把配置串起来：\nWeaponConfig：一条武器配置（ScriptableObject）； WeaponDataMgr：继承已有的 MonoSingletonBase&lt;T&gt; 单例基类，启动时把配置收进字典，运行时按 ID 查； WeaponDataMgrTest：使用示例（装备武器、攻击）。 一、WeaponConfig.cs —— 一条配置 1using UnityEngine; 2 3[CreateAssetMenu(fileName = &#34;创建武器配置&#34;, menuName = &#34;游戏配置/武器&#34;)] 4public class WeaponConfig : ScriptableObject 5{ 6 [Header(&#34;基础属性&#34;)] 7 public string weaponName = &#34;铁剑&#34;; 8 public int damage = 10; 9 public float attackSpeed = 1.0f; 10 public string weaponId = &#34;weapon_001&#34;; 11 12 [Header(&#34;资源引用&#34;)] 13 public GameObject weaponPrefab; // 武器模型预制体 14 public AudioClip swingSound; // 挥砍音效 15 public Sprite icon; // UI图标 16} [CreateAssetMenu] 让你能在 Project 面板右键 Create → 游戏配置 → 武器 创建配置资产。\n"><link rel="preload" href="/font/JianShouMengWaChaoCuYuanTi-2.ttf" as="font" type="font/ttf" crossorigin>
+<style>
+  @font-face {
+    font-family: 'MengWaXiYuan';
+    src: url('/font/JianShouMengWaChaoCuYuanTi-2.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --font-primary: 'MengWaXiYuan', sans-serif; }
+  html, body,
+  .article-content,
+  .single__contents,
+  .widget--toc,
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-primary) !important;
+  }
+  .article-content *:not(code):not(pre):not(.chroma):not(.highlight) {
+    font-family: inherit !important;
+  }
+</style>
+    </head>
+    <body class="
+    article-page
+    
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "light");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<svg class="wave-background" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="wave-water" x2="85%" y2="100%">
+            <stop stop-color="var(--water-light)"/>
+            <stop offset="1" stop-color="var(--water-dark)"/>
+        </linearGradient>
+        <linearGradient id="wave-ribbon" x1="6%" x2="94%" y2="100%">
+            <stop stop-color="var(--wave-shadow)" stop-opacity=".82"/>
+            <stop offset=".46" stop-color="var(--wave-crest)" stop-opacity=".92"/>
+            <stop offset=".60" stop-color="var(--wave-crest)" stop-opacity=".42"/>
+            <stop offset="1" stop-color="var(--wave-shadow)" stop-opacity=".86"/>
+        </linearGradient>
+        <linearGradient id="wave-ribbon-crest" x2="100%" y2="90%">
+            <stop stop-color="var(--wave-crest)" stop-opacity=".12"/>
+            <stop offset=".62" stop-color="var(--wave-crest)" stop-opacity=".94"/>
+            <stop offset="1" stop-color="var(--wave-crest)" stop-opacity=".14"/>
+        </linearGradient>
+        <linearGradient id="wave-leaf-ink" x1="28%" x2="75%" y2="100%">
+            <stop stop-color="var(--leaf-light)"/>
+            <stop offset="1" stop-color="var(--leaf-dark)"/>
+        </linearGradient>
+        <g id="wave-willow-leaf">
+            <path fill="url(#wave-leaf-ink)" d="M-34 4 C-22 -7 -7 -10 7 -8 C20 -6 31 -1 42 7 C27 2 20 3 9 5 C-6 9 -21 12 -34 4Z"/>
+            <path fill="none" stroke="var(--leaf-vein)" stroke-width=".85" stroke-linecap="round" d="M-43 7 Q-38 6 -34 4 Q-6 -4 37 5"/>
+        </g>
+    </defs>
+
+    <rect width="1600" height="1000" fill="url(#wave-water)"/>
+
+    <g class="wave-ribbons">
+        <path fill="url(#wave-ribbon)" opacity=".33" d="M-160 232 C137 70 356 354 653 273 C976 185 1025 -87 1347 12 C1532 69 1630 191 1760 128 L1760 368 C1540 393 1455 210 1244 206 C1055 202 953 355 687 401 C359 458 167 223 -160 438Z"/>
+        <path fill="url(#wave-ribbon)" opacity=".66" d="M-160 497 C168 245 348 519 604 477 C837 437 955 238 1144 305 C1345 377 1422 578 1760 350 L1760 670 C1421 795 1314 524 1092 499 C919 478 819 629 595 634 C322 642 192 463 -160 727Z"/>
+        <path fill="url(#wave-ribbon-crest)" opacity=".57" d="M-160 536 C155 278 374 568 616 499 C836 437 962 300 1146 340 C1341 383 1432 575 1760 399 L1760 547 C1432 684 1326 469 1111 434 C946 407 821 561 619 587 C363 619 157 399 -160 624Z"/>
+        <path fill="url(#wave-ribbon)" opacity=".72" d="M-160 880 C135 588 332 859 620 775 C863 704 1002 575 1237 700 C1424 800 1523 846 1760 650 L1760 1160 H-160Z"/>
+        <path fill="url(#wave-ribbon-crest)" opacity=".42" d="M-160 924 C156 689 348 914 640 803 C875 714 1012 663 1211 762 C1438 875 1542 922 1760 711 L1760 831 C1559 1009 1413 962 1180 856 C987 768 857 823 654 884 C336 978 174 815 -160 1030Z"/>
+
+        <g fill="none" stroke="var(--ripple-light)" stroke-width="1.2" opacity=".53">
+            <path d="M-160 317 C158 91 345 392 656 311 C958 233 1031 12 1280 52 C1485 85 1582 269 1760 192"/>
+            <path d="M-160 552 C166 319 383 571 615 519 C852 465 951 314 1158 367 C1348 417 1460 607 1760 423"/>
+            <path d="M-160 573 C167 345 377 587 617 539 C849 492 946 336 1149 387 C1357 440 1457 634 1760 454"/>
+            <path d="M-160 950 C159 699 339 922 651 811 C882 730 1019 688 1227 792 C1434 898 1574 910 1760 746"/>
+        </g>
+        <g fill="none" stroke="var(--ripple-dark)" stroke-width="1" opacity=".3">
+            <path d="M-160 405 C161 203 354 457 685 377 C947 315 1021 147 1234 167 C1439 185 1551 375 1760 298"/>
+            <path d="M-160 655 C178 435 365 650 612 615 C836 583 940 458 1107 468 C1337 486 1424 731 1760 588"/>
+            <path d="M-160 993 C157 792 336 991 661 869 C884 785 1021 760 1199 843 C1430 950 1555 970 1760 802"/>
+        </g>
+    </g>
+
+    <g class="wave-leaf" opacity=".82" style="--drift-route: path('M-132 240 C310 330 461 128 832 174 C1201 220 1373 366 1732 252'); --drift-duration: 78s; --drift-delay: -31s; --drift-start: 40%; --drift-angle: -20deg; --sway-duration: 5.1s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.76)"/>
+    </g>
+    <g class="wave-leaf" opacity=".89" style="--drift-route: path('M-132 411 C290 320 562 518 880 429 C1183 344 1483 489 1732 410'); --drift-duration: 92s; --drift-delay: -46s; --drift-start: 50%; --drift-angle: 29deg; --sway-duration: 6.8s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(1.13)"/>
+    </g>
+    <g class="wave-leaf" opacity=".70" style="--drift-route: path('M-132 550 C250 642 437 539 748 605 C1091 679 1464 541 1732 628'); --drift-duration: 107s; --drift-delay: -63s; --drift-start: 59%; --drift-angle: 69deg; --sway-duration: 5.7s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.67)"/>
+    </g>
+    <g class="wave-leaf" opacity=".77" style="--drift-route: path('M-132 765 C331 888 520 687 879 762 C1171 823 1428 705 1732 787'); --drift-duration: 85s; --drift-delay: -17s; --drift-start: 20%; --drift-angle: -27deg; --sway-duration: 7.2s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.96)"/>
+    </g>
+    <g class="wave-leaf" opacity=".64" style="--drift-route: path('M-132 850 C252 779 568 963 853 872 C1187 777 1457 982 1732 900'); --drift-duration: 104s; --drift-delay: -82s; --drift-start: 79%; --drift-angle: -52deg; --sway-duration: 6.3s">
+        <use class="wave-leaf-sway" href="#wave-willow-leaf" transform="scale(.56)"/>
+    </g>
+</svg>
+<div class="read-progress" aria-hidden="true"></div>
+        <div class="app"><aside class="app-left">
+  <div class="app-profile"><a class="app-avatar" href="/"><img src="/img/avatar_hu_9d0a24df581c99.png" alt="IBN5100"></a>
+    <a class="app-name" href="/">IBN5100</a>
+  </div><div class="app-social"><a href="https://space.bilibili.com/3546865758898959?spm_id_from=333.788.0.0" title="BiliBili" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-bilibili"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 10a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4v-6z" /><path d="M8 3l2 3" /><path d="M16 3l-2 3" /><path d="M9 13v-2" /><path d="M15 11v2" /></svg></a><a href="https://github.com/kimkitsuragi0571/hugo-main/actions" title="GitAction" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file-upload"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /><path d="M12 11v6" /><path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></svg></a><a href="https://github.com/CaiJimmy/hugo-theme-stack" title="GitHub" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+</a><a href="https://steamcommunity.com/profiles/76561199047374887/" title="Steam" target="_blank" rel="me"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brand-steam"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.5 5a4.5 4.5 0 1 1 -.653 8.953l-4.347 3.009l0 .038a3 3 0 0 1 -2.824 3l-.176 0a3 3 0 0 1 -2.94 -2.402l-2.56 -1.098v-3.5l3.51 1.755a2.989 2.989 0 0 1 2.834 -.635l2.727 -3.818a4.5 4.5 0 0 1 4.429 -5.302z" /><circle cx="16.5" cy="9.5" r="1" fill="currentColor" /></svg></a></div><div class="app-lbl">导航</div>
+  <nav class="app-menu">
+    <a href="/" class="">
+      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+<span>首页</span>
+    </a>
+    <a href="/about/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+<span>关于</span></a>
+    <a href="/archives/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+<span>归档</span></a>
+    <a href="/categories/"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+<span>分类</span></a>
+  </nav><div class="app-toggle" id="dark-mode-toggle">
+    <span>深色模式</span>
+    <span class="app-sw"></span>
+  </div></aside>
+<main class="app-main">
+    <article class="main-article">
+    <header class="article-header">
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            <a href="/categories/unity/" >
+                Unity
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/unity-scriptableobject-config-singleton/">Unity 用 ScriptableObject 做配置数据源（单例管理 &#43; 字典查找）</a>
+        </h2>
+    
+        
+    </div>
+
+    
+    
+    
+    
+    <footer class="article-time">
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                <time class="article-time--published" datetime='2026-12-06T21:30:00&#43;08:00'>2026-12-06</time>
+            </div>
+        
+
+        
+            <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                <time class="article-time--reading">
+                    阅读时长: 3 分钟
+                </time>
+            </div>
+        
+    </footer>
+    
+
+    
+</div>
+
+</header>
+
+    <section class="article-content">
+    
+    
+    <p><code>ScriptableObject</code> 是 Unity 里的「数据资产」：它不挂在场景里，可以像普通资源一样在 Project 面板创建、在 Inspector 里编辑、被多个对象共享。非常适合做<strong>游戏配置表</strong>。</p>
+<p>这篇把配置串起来：</p>
+<ul>
+<li><code>WeaponConfig</code>：一条武器配置（ScriptableObject）；</li>
+<li><code>WeaponDataMgr</code>：继承已有的 <code>MonoSingletonBase&lt;T&gt;</code> 单例基类，启动时把配置收进字典，运行时按 ID 查；</li>
+<li><code>WeaponDataMgrTest</code>：使用示例（装备武器、攻击）。</li>
+</ul>
+<hr>
+<h2 id="一weaponconfigcs--一条配置">一、WeaponConfig.cs —— 一条配置
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="na">
+</span></span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="na">[CreateAssetMenu(fileName = &#34;创建武器配置&#34;, menuName = &#34;游戏配置/武器&#34;)]</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">WeaponConfig</span> <span class="p">:</span> <span class="n">ScriptableObject</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl"><span class="na">    [Header(&#34;基础属性&#34;)]</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">weaponName</span> <span class="p">=</span> <span class="s">&#34;铁剑&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">    <span class="kd">public</span> <span class="kt">int</span> <span class="n">damage</span> <span class="p">=</span> <span class="m">10</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="kd">public</span> <span class="kt">float</span> <span class="n">attackSpeed</span> <span class="p">=</span> <span class="m">1.0f</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">weaponId</span> <span class="p">=</span> <span class="s">&#34;weapon_001&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">11</span><span class="cl"><span class="na">
+</span></span></span><span class="line"><span class="ln">12</span><span class="cl"><span class="na">    [Header(&#34;资源引用&#34;)]</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">    <span class="kd">public</span> <span class="n">GameObject</span> <span class="n">weaponPrefab</span><span class="p">;</span>   <span class="c1">// 武器模型预制体</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">    <span class="kd">public</span> <span class="n">AudioClip</span> <span class="n">swingSound</span><span class="p">;</span>      <span class="c1">// 挥砍音效</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">    <span class="kd">public</span> <span class="n">Sprite</span> <span class="n">icon</span><span class="p">;</span>               <span class="c1">// UI图标</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><p><code>[CreateAssetMenu]</code> 让你能在 Project 面板右键 <strong>Create → 游戏配置 → 武器</strong> 创建配置资产。</p>
+<p style="color:#e11d48;font-weight:600">//WeaponConfig 是 ScriptableObject 资产，不能挂到场景物体上，只能 Create 出来放进 Assets</p>
+<hr>
+<h2 id="二weapondatamgrcs--配置管理器">二、WeaponDataMgr.cs —— 配置管理器
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">System.Collections.Generic</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">WeaponDataMgr</span> <span class="p">:</span> <span class="n">MonoSingletonBase</span><span class="p">&lt;</span><span class="n">WeaponDataMgr</span><span class="p">&gt;</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl">    <span class="kd">private</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="n">WeaponConfig</span><span class="p">&gt;</span> <span class="n">_map</span> <span class="p">=</span> <span class="k">new</span> <span class="n">Dictionary</span><span class="p">&lt;</span><span class="kt">string</span><span class="p">,</span> <span class="n">WeaponConfig</span><span class="p">&gt;();</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl"><span class="na">
+</span></span></span><span class="line"><span class="ln"> 8</span><span class="cl"><span class="na">    [Header(&#34;把所有武器配置拖这里&#34;)]</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="kd">public</span> <span class="n">WeaponConfig</span><span class="p">[]</span> <span class="n">allConfigs</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">
+</span></span><span class="line"><span class="ln">11</span><span class="cl">    <span class="kd">protected</span> <span class="kd">override</span> <span class="k">void</span> <span class="n">Awake</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">        <span class="k">base</span><span class="p">.</span><span class="n">Awake</span><span class="p">();</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">
+</span></span><span class="line"><span class="ln">15</span><span class="cl">        <span class="k">foreach</span> <span class="p">(</span><span class="kt">var</span> <span class="n">config</span> <span class="k">in</span> <span class="n">allConfigs</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">16</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">config</span> <span class="p">!=</span> <span class="kc">null</span> <span class="p">&amp;&amp;</span> <span class="p">!</span><span class="n">_map</span><span class="p">.</span><span class="n">ContainsKey</span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">weaponId</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">                <span class="n">_map</span><span class="p">.</span><span class="n">Add</span><span class="p">(</span><span class="n">config</span><span class="p">.</span><span class="n">weaponId</span><span class="p">,</span> <span class="n">config</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">20</span><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">
+</span></span><span class="line"><span class="ln">24</span><span class="cl">    <span class="kd">public</span> <span class="n">WeaponConfig</span> <span class="n">Get</span><span class="p">(</span><span class="kt">string</span> <span class="n">id</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">26</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">_map</span><span class="p">.</span><span class="n">TryGetValue</span><span class="p">(</span><span class="n">id</span><span class="p">,</span> <span class="k">out</span> <span class="kt">var</span> <span class="n">config</span><span class="p">))</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">            <span class="k">return</span> <span class="n">config</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">29</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">        <span class="k">return</span> <span class="kc">null</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">31</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">32</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><ul>
+<li>继承 <code>MonoSingletonBase&lt;T&gt;</code>，通过 <code>WeaponDataMgr.Instance</code> 访问；</li>
+<li>启动时把 <code>allConfigs</code> 里的配置按 <code>weaponId</code> 建字典；</li>
+<li><code>Get(id)</code> 是 O(1) 查找，查不到返回 <code>null</code>。</li>
+</ul>
+<p style="color:#e11d48;font-weight:600">//weaponId 必须唯一：重复的会被静默跳过（先放进去的赢），不会报错</p>
+<hr>
+<h2 id="三weapondatamgrtestcs--使用示例">三、WeaponDataMgrTest.cs —— 使用示例
+</h2><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-csharp" data-lang="csharp"><span class="line"><span class="ln"> 1</span><span class="cl"><span class="k">using</span> <span class="nn">UnityEngine</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 2</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 3</span><span class="cl"><span class="kd">public</span> <span class="k">class</span> <span class="nc">WeaponDataMgrTest</span> <span class="p">:</span> <span class="n">MonoBehaviour</span>
+</span></span><span class="line"><span class="ln"> 4</span><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="ln"> 5</span><span class="cl"><span class="na">    [Header(&#34;配置&#34;)]</span>
+</span></span><span class="line"><span class="ln"> 6</span><span class="cl">    <span class="kd">public</span> <span class="kt">string</span> <span class="n">initialWeaponId</span> <span class="p">=</span> <span class="s">&#34;weapon_001&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 7</span><span class="cl">
+</span></span><span class="line"><span class="ln"> 8</span><span class="cl">    <span class="kd">private</span> <span class="n">GameObject</span> <span class="n">currentWeaponModel</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln"> 9</span><span class="cl">    <span class="kd">private</span> <span class="n">WeaponConfig</span> <span class="n">currentConfig</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">10</span><span class="cl">
+</span></span><span class="line"><span class="ln">11</span><span class="cl">    <span class="k">void</span> <span class="n">Start</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">12</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">13</span><span class="cl">        <span class="n">EquipWeapon</span><span class="p">(</span><span class="n">initialWeaponId</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">14</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">15</span><span class="cl">
+</span></span><span class="line"><span class="ln">16</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">EquipWeapon</span><span class="p">(</span><span class="kt">string</span> <span class="n">weaponId</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">17</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">18</span><span class="cl">        <span class="n">WeaponConfig</span> <span class="n">newConfig</span> <span class="p">=</span> <span class="n">WeaponDataMgr</span><span class="p">.</span><span class="n">Instance</span><span class="p">.</span><span class="n">Get</span><span class="p">(</span><span class="n">weaponId</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">19</span><span class="cl">
+</span></span><span class="line"><span class="ln">20</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">newConfig</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">21</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">22</span><span class="cl">            <span class="n">Debug</span><span class="p">.</span><span class="n">LogError</span><span class="p">(</span><span class="s">$&#34;未找到ID为 &#39;{weaponId}&#39; 的武器配置&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">23</span><span class="cl">            <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">24</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">25</span><span class="cl">
+</span></span><span class="line"><span class="ln">26</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">currentWeaponModel</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">27</span><span class="cl">            <span class="n">Destroy</span><span class="p">(</span><span class="n">currentWeaponModel</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">28</span><span class="cl">
+</span></span><span class="line"><span class="ln">29</span><span class="cl">        <span class="n">currentConfig</span> <span class="p">=</span> <span class="n">newConfig</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">30</span><span class="cl">
+</span></span><span class="line"><span class="ln">31</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">currentConfig</span><span class="p">.</span><span class="n">weaponPrefab</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">32</span><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="ln">33</span><span class="cl">            <span class="n">currentWeaponModel</span> <span class="p">=</span> <span class="n">Instantiate</span><span class="p">(</span>
+</span></span><span class="line"><span class="ln">34</span><span class="cl">                <span class="n">currentConfig</span><span class="p">.</span><span class="n">weaponPrefab</span><span class="p">,</span>
+</span></span><span class="line"><span class="ln">35</span><span class="cl">                <span class="n">transform</span><span class="p">.</span><span class="n">position</span><span class="p">,</span>
+</span></span><span class="line"><span class="ln">36</span><span class="cl">                <span class="n">Quaternion</span><span class="p">.</span><span class="n">identity</span><span class="p">,</span>
+</span></span><span class="line"><span class="ln">37</span><span class="cl">                <span class="n">transform</span>
+</span></span><span class="line"><span class="ln">38</span><span class="cl">            <span class="p">);</span>
+</span></span><span class="line"><span class="ln">39</span><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="ln">40</span><span class="cl">
+</span></span><span class="line"><span class="ln">41</span><span class="cl">        <span class="n">Debug</span><span class="p">.</span><span class="n">Log</span><span class="p">(</span><span class="s">$&#34;成功装备: {currentConfig.weaponName} | 伤害:{currentConfig.damage}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">42</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">43</span><span class="cl">
+</span></span><span class="line"><span class="ln">44</span><span class="cl">    <span class="kd">public</span> <span class="k">void</span> <span class="n">Attack</span><span class="p">()</span>
+</span></span><span class="line"><span class="ln">45</span><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="ln">46</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">currentConfig</span> <span class="p">==</span> <span class="kc">null</span><span class="p">)</span> <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="ln">47</span><span class="cl">
+</span></span><span class="line"><span class="ln">48</span><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">currentConfig</span><span class="p">.</span><span class="n">swingSound</span> <span class="p">!=</span> <span class="kc">null</span><span class="p">)</span>
+</span></span><span class="line"><span class="ln">49</span><span class="cl">            <span class="n">AudioSource</span><span class="p">.</span><span class="n">PlayClipAtPoint</span><span class="p">(</span><span class="n">currentConfig</span><span class="p">.</span><span class="n">swingSound</span><span class="p">,</span> <span class="n">transform</span><span class="p">.</span><span class="n">position</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">50</span><span class="cl">
+</span></span><span class="line"><span class="ln">51</span><span class="cl">        <span class="n">Debug</span><span class="p">.</span><span class="n">Log</span><span class="p">(</span><span class="s">$&#34;发动攻击！攻速:{currentConfig.attackSpeed} 伤害:{currentConfig.damage}&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="ln">52</span><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="ln">53</span><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><hr>
+<h2 id="四怎么用">四、怎么用
+</h2><ol>
+<li>Project 面板右键 → <strong>Create → 游戏配置 → 武器</strong>，建几个配置资产（改 <code>weaponId</code>、数值、拖预制体/音效/图标）；</li>
+<li>场景里建一个空物体，挂 <strong><code>WeaponDataMgr</code></strong>，把所有武器配置拖进 <code>allConfigs</code> 数组；</li>
+<li>再建一个空物体，挂 <strong><code>WeaponDataMgrTest</code></strong>，<code>initialWeaponId</code> 填初始武器；</li>
+<li>运行：启动时自动装备初始武器；调用 <code>EquipWeapon(id)</code> 可以动态换武器。</li>
+</ol>
+<hr>
+<h2 id="五注意点">五、注意点
+</h2><p><strong>1. <code>weaponId</code> 必须唯一</strong></p>
+<p><code>WeaponDataMgr.Awake</code> 里重复 ID 是<strong>静默跳过</strong>的（先放进去的赢），不会报错。建议在编辑器里加校验，或者给 <code>WeaponConfig</code> 加 <code>OnValidate</code> 检查。</p>
+<p><strong>2. <code>WeaponConfig.cs</code> 里有重复的 <code>using</code></strong></p>
+<p>原代码里 <code>using UnityEngine;</code> 写了两遍（还有两个没用到的 <code>System.Collections</code>），编译能过但可以删掉，本文已清理。</p>
+<p><strong>3. 配置资产要拖进 <code>allConfigs</code></strong></p>
+<p><code>WeaponDataMgr</code> 不会自动扫描项目里的配置，必须手动把所有 <code>WeaponConfig</code> 资产拖进 <code>allConfigs</code> 数组；漏拖的配置在运行时查不到。</p>
+<hr>
+<h2 id="六小结">六、小结
+</h2><div class="table-wrapper"><table>
+  <thead>
+      <tr>
+          <th>文件</th>
+          <th>作用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>WeaponConfig</code></td>
+          <td>ScriptableObject，一条配置数据</td>
+      </tr>
+      <tr>
+          <td><code>WeaponDataMgr</code></td>
+          <td>继承单例基类，启动建字典，<code>Get(id)</code> 查配置</td>
+      </tr>
+      <tr>
+          <td><code>WeaponDataMgrTest</code></td>
+          <td>装备 / 攻击的使用示例</td>
+      </tr>
+  </tbody>
+</table></div>
+<blockquote>
+<p>一句话记忆：<strong>配置存成 ScriptableObject，启动时收进字典，运行时按 ID 查——改数值不用改代码。</strong></p>
+</blockquote>
+
+</section>
+
+
+    <footer class="article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/%E7%AC%94%E8%AE%B0/">笔记</a>
+        
+            <a href="/tags/unity/">Unity</a>
+        
+            <a href="/tags/scriptableobject/">ScriptableObject</a>
+        
+            <a href="/tags/%E5%8D%95%E4%BE%8B/">单例</a>
+        
+            <a href="/tags/%E9%85%8D%E7%BD%AE/">配置</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>KK57-0803.0815</span>
+    </section>
+    </footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside class="app-related">
+  <div class="app-bh">相关文章</div>
+  <div class="app-related-list">
+    <a class="app-related-item" href="/p/unity-socket-async-mono/">
+      <span class="app-related-t">Unity 中 Socket 异步通信（服务器 &#43; 客户端，MonoBehaviour）</span>
+      <span class="app-related-m">2026-12-01</span>
+    </a>
+    <a class="app-related-item" href="/p/socket-client-server-connection/">
+      <span class="app-related-t">Socket套接字实现连接中客户端和服务器的写法</span>
+      <span class="app-related-m">2026-11-16</span>
+    </a>
+    <a class="app-related-item" href="/p/unity-%E4%B8%8D%E7%BB%A7%E6%89%BFmono%E5%AE%9E%E7%8E%B0update%E5%92%8C%E5%8D%8F%E7%A8%8B/">
+      <span class="app-related-t">Unity 不继承Mono实现Update和协程</span>
+      <span class="app-related-m">2026-08-23</span>
+    </a>
+    <a class="app-related-item" href="/p/unity-mono%E6%A8%A1%E5%9D%97/">
+      <span class="app-related-t">Unity Mono模块</span>
+      <span class="app-related-m">2026-08-23</span>
+    </a>
+    <a class="app-related-item" href="/p/puremvc-framework-example/">
+      <span class="app-related-t">Unity PureMVC 框架示例</span>
+      <span class="app-related-m">2026-09-17</span>
+    </a>
+  </div>
+</aside>
+
+
+     
+    
+        
+    
+
+    
+
+            </main>
+    <aside class="app-right"><div class="app-block">
+        <div class="app-bh">本页目录</div>
+        <div class="app-toc"><nav id="TableOfContents">
+  <ol>
+    <li><a href="#一weaponconfigcs--一条配置">一、WeaponConfig.cs —— 一条配置</a></li>
+    <li><a href="#二weapondatamgrcs--配置管理器">二、WeaponDataMgr.cs —— 配置管理器</a></li>
+    <li><a href="#三weapondatamgrtestcs--使用示例">三、WeaponDataMgrTest.cs —— 使用示例</a></li>
+    <li><a href="#四怎么用">四、怎么用</a></li>
+    <li><a href="#五注意点">五、注意点</a></li>
+    <li><a href="#六小结">六、小结</a></li>
+  </ol>
+</nav></div>
+      </div>
+      <script>
+      (function(){
+        var toc=document.querySelector('.app-toc');
+        if(!toc) return;
+        var pairs=[].slice.call(toc.querySelectorAll('a')).map(function(a){
+          var id=decodeURIComponent((a.getAttribute('href')||'').replace('#',''));
+          var el=id?document.getElementById(id):null;
+          return el?{a:a,el:el}:null;
+        }).filter(Boolean);
+        if(!pairs.length) return;
+        function upd(){
+          var y=window.scrollY+140, idx=-1;
+          pairs.forEach(function(p,i){ if(p.el.getBoundingClientRect().top+window.scrollY<=y) idx=i; });
+          pairs.forEach(function(p,i){ p.a.classList.toggle('active', i===idx); });
+        }
+        window.addEventListener('scroll',upd,{passive:true});
+        upd();
+      })();
+      </script></aside>
+
+
+        </div>
+        <script 
+                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
+                
+                >
+            </script><script type="text/javascript" src="/ts/main.85c2f5bca0520a2fd76601ba7e90d1aa29ff9fd53ca3e867a3afacf18679d31d.js" defer></script>
+<script>
+    (function () {
+        const customFont = document.createElement('link');
+        customFont.href = "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap";
+
+        customFont.type = "text/css";
+        customFont.rel = "stylesheet";
+
+        document.head.appendChild(customFont);
+    }());
+</script>
+
+<style>
+  #backTopBtn {
+    position: fixed;
+    bottom: 30px;
+    right: 20px;
+    z-index: 99;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    background-image: url('https://kimkitsuragi0571.github.io/icons/backTop.svg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border: none;
+    outline: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity .25s ease, transform .25s ease, visibility .25s ease;
+  }
+  #backTopBtn.show { opacity: 1; visibility: visible; transform: none; }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    
+    function initTocHide() {
+      const toc = document.querySelector(".widget--toc");
+      if (!toc) return;
+
+      let timer = null;
+      window.addEventListener('scroll', () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          
+          document.querySelectorAll('.open').forEach(el => el.classList.remove('open'));
+
+          
+          const activeLink = document.querySelector(
+            ".toc-link.active, .toc-link.active-class, .active, .active-class"
+          );
+          if (!activeLink) return;
+
+          
+          const nextSibling = activeLink.nextElementSibling;
+          if (nextSibling && (nextSibling.tagName === 'UL' || nextSibling.tagName === 'OL')) {
+            nextSibling.classList.add('open');
+          }
+
+          
+          let parent = activeLink.parentElement;
+          while (parent && parent.parentElement) {
+            if (parent.tagName === 'UL' || parent.tagName === 'OL') {
+              parent.classList.add('open');
+            }
+            parent = parent.parentElement;
+          }
+        }, 80);
+      });
+    }
+
+    
+    function initScrollTop() {
+      const btn = document.createElement("div");
+      btn.id = "backTopBtn";
+      btn.setAttribute("aria-label", "回到顶部");
+      btn.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      document.body.appendChild(btn);
+
+      let ticking = false;
+      const upd = () => {
+        btn.classList.toggle("show", window.scrollY > 240);
+        ticking = false;
+      };
+      window.addEventListener("scroll", () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      upd();
+    }
+
+    
+    function initReveal() {
+      const els = document.querySelectorAll(".app-right .app-block");
+      if (!els.length) return;
+      if (!("IntersectionObserver" in window)) {
+        els.forEach(el => el.classList.add("in"));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+      els.forEach(el => { el.classList.add("reveal"); io.observe(el); });
+    }
+
+    
+    function initReadProgress() {
+      const bar = document.querySelector('.read-progress');
+      if (!bar) return;
+      const doc = document.documentElement;
+      let ticking = false;
+      const upd = () => {
+        const max = doc.scrollHeight - window.innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        bar.style.transform = 'scaleX(' + p + ')';
+        ticking = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(upd); }
+      }, { passive: true });
+      window.addEventListener('resize', upd);
+      upd();
+    }
+
+    
+    function initLightbox() {
+      const imgs = document.querySelectorAll('.article-content img');
+      if (!imgs.length) return;
+      const box = document.createElement('div');
+      box.className = 'app-lightbox';
+      const big = document.createElement('img');
+      box.appendChild(big);
+      document.body.appendChild(box);
+      const close = () => box.classList.remove('show');
+      box.addEventListener('click', close);
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      imgs.forEach(img => {
+        img.addEventListener('click', () => {
+          big.src = img.currentSrc || img.src;
+          box.classList.add('show');
+        });
+      });
+    }
+
+    
+    initTocHide();
+    initScrollTop();
+    initReveal();
+    initReadProgress();
+    initLightbox();
+  });
+</script>
+
+
+
+<style>
+    .highlight {
+        max-height: 400px;
+        overflow: hidden;
+        position: relative;  
+    }
+
+    .code-show {
+        max-height: none !important;
+    }
+
+    .code-more-box {
+        width: 100%;
+        padding-top: 40px;
+        background-image: linear-gradient(to bottom, rgba(244,245,247,0), #f4f5f7);
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    [data-scheme="dark"] .code-more-box {
+        background-image: linear-gradient(to bottom, rgba(22,27,38,0), #161b26);
+    }
+
+    .code-more-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 20px;
+        margin: 0 auto;
+        background: var(--a-bg, #fff);
+        border: 1px solid var(--a-sep, #e9edf2);
+        border-radius: 100px;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+
+    .code-more-btn:hover {
+        background: var(--a-side, #f5f6f8);
+    }
+
+    .code-more-img {
+        cursor: pointer !important;
+        display: block;
+        width: 14px;
+        height: auto;
+        opacity: .65;
+    }
+</style>
+
+<script>
+  function initCodeMoreBox() {
+    document.querySelectorAll(".highlight").forEach(codeBlock => {
+      if (codeBlock.querySelector('.code-more-box')) return;
+      if (codeBlock.scrollHeight <= codeBlock.clientHeight) return;
+
+      const codeMoreBox = document.createElement('div');
+      codeMoreBox.classList.add('code-more-box');
+
+      const codeMoreBtn = document.createElement('span');
+      codeMoreBtn.classList.add('code-more-btn');
+      codeMoreBtn.addEventListener('click', () => {
+        codeBlock.classList.add('code-show');
+        codeMoreBox.style.display = 'none';
+      });
+
+      const img = document.createElement('img');
+      img.classList.add('code-more-img');
+      
+      img.src = "/icons/codeMore.png";
+
+      codeMoreBtn.appendChild(img);
+      codeMoreBox.appendChild(codeMoreBtn);
+      codeBlock.appendChild(codeMoreBox);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', initCodeMoreBox);
+</script>
+
+
+<div id="toast-stack"></div>
+
+<script>
+ 
+(() => {
+  const toastStack = document.getElementById('toast-stack');
+  let toastCount = 0;
+  const MAX_TOAST = 5;
+  const DURATION  = 2500;
+
+   
+  let lastText = '';
+  let lastTime = 0;
+
+  window.pushToast = function (msg = '✅ 复制成功 ') {
+    const now = Date.now();
+    if (msg === lastText && now - lastTime < 500) return; 
+    lastText = msg;
+    lastTime = now;
+
+     
+    if (toastCount >= MAX_TOAST) toastStack.firstElementChild?.closeToast();
+
+    const item = document.createElement('div');
+    item.className = 'snack-left-top';
+    item.textContent = msg;
+
+    let closeTimer = null;
+    function closeToast() {
+      if (item.isClosing) return;
+      item.isClosing = true;
+      item.classList.remove('show');
+      item.addEventListener('transitionend', () => {
+        item.remove();
+        toastCount--;
+      }, { once: true });
+      clearTimeout(closeTimer);
+    }
+    item.closeToast = closeToast;
+
+    toastStack.appendChild(item);
+    toastCount++;
+    void item.offsetWidth;
+    item.classList.add('show');
+    closeTimer = setTimeout(closeToast, DURATION);
+  };
+
+   
+  document.addEventListener('copy', e => {
+    const text = window.getSelection().toString().trim();
+    if (!text) return;
+    e.preventDefault();
+    navigator.clipboard.writeText(text)
+      .then(() => pushToast())
+      .catch(console.warn);
+  });
+
+   
+  const container = document.querySelector('.article-content');
+  if (container) {
+    container.addEventListener('click', e => {
+      if (!e.target.matches('.copyCodeButton')) return;
+      const wrap = e.target.closest('pre, .highlight');
+      const codeEl = wrap?.querySelector('code[data-lang]') || wrap;
+      if (!codeEl) return;
+      const clone = codeEl.cloneNode(true);
+      clone.querySelectorAll('.ln, .lnt').forEach(el => el.remove());
+      const txt = clone.textContent.trim();
+      navigator.clipboard.writeText(txt)
+        .then(() => pushToast())
+        .catch(err => alert('复制失败：' + err));
+    });
+  }
+})();
+</script>
+
+<style>
+ 
+.article-content .highlight .copyCodeButton{
+  position:absolute;
+  top:10px;
+  right:10px;
+  border:1px solid var(--a-sep);
+  border-radius:100px;
+  background:var(--a-bg);
+  color:var(--a-text2);
+  padding:3px 12px;
+  font-size:12px;
+  font-weight:500;
+  line-height:1.6;
+  box-shadow:none !important;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity .2s, background .15s, color .15s, border-color .15s;
+  z-index:2;
+}
+.article-content .highlight:hover .copyCodeButton{opacity:1;}
+.article-content .highlight .copyCodeButton:hover{background:var(--a-side);color:var(--a-text);}
+
+ 
+#toast-stack{
+  position:fixed;
+  left:50%;
+  bottom:24px;
+  transform:translateX(-50%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  z-index:9999;
+  pointer-events:none;
+}
+.snack-left-top{
+  pointer-events:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  max-width:80vw;
+  padding:9px 18px;
+  border-radius:100px;
+  background:#2b2f36;
+  color:#fff;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.4;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);
+  opacity:0;
+  transform:translateY(12px);
+  transition:opacity .22s ease, transform .22s ease;
+}
+.snack-left-top.show{opacity:1;transform:translateY(0);}
+[data-scheme="dark"] .snack-left-top{background:#e6e9ef;color:#1f2937;}
+</style>
+        <footer class="site-footer">
+  <div class="app-footer">
+    <div class="app-footer-stats">
+      <span>本站稳定运行 <span class="app-num" id="ds">0</span> 天 <span class="app-num" id="hs">0</span> 小时 <span class="app-num" id="ms">0</span> 分钟</span>
+      <span class="app-sep">·</span>
+      <span>共 <span class="app-num">31</span> 篇文章</span>
+      <span class="app-sep">·</span>
+      <span>总计 <span class="app-num">85.92</span>k 字</span>
+    </div>
+    <div class="app-footer-copy">© 2025–2026 KimKitsuragi</div>
+  </div>
+  <script>
+  (function(){
+    var startDate = '2025-12-21';
+    var s1 = new Date(startDate.replace(/-/g,'/'));
+    var diff = Date.now() - s1.getTime();
+    if (diff < 0) diff = 0;
+    var d = Math.floor(diff/86400000),
+        h = Math.floor((diff%86400000)/3600000),
+        m = Math.floor((diff%3600000)/60000);
+    var ds=document.getElementById('ds'), hs=document.getElementById('hs'), ms=document.getElementById('ms');
+    if(ds) ds.textContent=d; if(hs) hs.textContent=h; if(ms) ms.textContent=m;
+  })();
+  </script>
+</footer>
+
+    </body>
+</html>

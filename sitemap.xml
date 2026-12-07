@@ -3,7 +3,49 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://kimkitsuragi0571.github.io/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/post/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/scriptableobject/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/categories/unity/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/unity/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/p/unity-scriptableobject-config-singleton/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E7%AC%94%E8%AE%B0/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E5%8D%95%E4%BE%8B/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E9%85%8D%E7%BD%AE/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/categories/</loc>
+    <lastmod>2026-12-06T21:30:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/socket/</loc>
+    <lastmod>2026-12-01T21:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/p/unity-socket-async-mono/</loc>
+    <lastmod>2026-12-01T21:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/</loc>
+    <lastmod>2026-12-01T21:00:00+08:00</lastmod>
+  </url><url>
+    <loc>https://kimkitsuragi0571.github.io/tags/%E5%BC%82%E6%AD%A5/</loc>
+    <lastmod>2026-12-01T21:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/categories/.net%E5%BC%80%E5%8F%91/</loc>
     <lastmod>2026-11-18T14:00:00+08:00</lastmod>
@@ -11,31 +53,10 @@
     <loc>https://kimkitsuragi0571.github.io/tags/dotnet/</loc>
     <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
-    <loc>https://kimkitsuragi0571.github.io/post/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/socket/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
     <loc>https://kimkitsuragi0571.github.io/p/socket-async-multi-client-server/</loc>
     <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/tcp/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E7%AC%94%E8%AE%B0/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E7%BD%91%E7%BB%9C%E7%BC%96%E7%A8%8B/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/categories/</loc>
-    <lastmod>2026-11-18T14:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E5%BC%82%E6%AD%A5/</loc>
     <lastmod>2026-11-18T14:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/async/</loc>
@@ -51,12 +72,6 @@
     <lastmod>2026-11-18T09:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/p/socket-client-server-connection/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/categories/unity/</loc>
-    <lastmod>2026-11-16T09:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/unity/</loc>
     <lastmod>2026-11-16T09:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/di/</loc>
@@ -93,9 +108,6 @@
     <lastmod>2026-09-17T10:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/usersecrets/</loc>
-    <lastmod>2026-09-17T10:00:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E9%85%8D%E7%BD%AE/</loc>
     <lastmod>2026-09-17T10:00:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/mvc/</loc>
@@ -258,9 +270,6 @@
     <lastmod>2026-08-23T18:44:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/tags/update/</loc>
-    <lastmod>2026-08-23T18:44:00+08:00</lastmod>
-  </url><url>
-    <loc>https://kimkitsuragi0571.github.io/tags/%E5%8D%95%E4%BE%8B/</loc>
     <lastmod>2026-08-23T18:44:00+08:00</lastmod>
   </url><url>
     <loc>https://kimkitsuragi0571.github.io/p/unity-mono%E6%A8%A1%E5%9D%97/</loc>
